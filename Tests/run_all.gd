@@ -7,6 +7,7 @@ const EventsScript = preload("res://Core/Events.gd")
 const SettingsScript = preload("res://Core/Settings.gd")
 const AudioScript = preload("res://Core/Audio.gd")
 const PoolScript = preload("res://Core/Pool.gd")
+const SplashScene = preload("res://UI/Splash.tscn")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -42,6 +43,7 @@ func _init() -> void:
 	await _test_settings()
 	_test_audio()
 	_test_pool()
+	await _test_splash_scene()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -266,6 +268,24 @@ func _test_pool() -> void:
 	_expect(not pool.call("release", acquired_first), "Pool should reject a duplicate release")
 	_expect(pool.call("acquire") == acquired_first, "Pool should reuse a released item")
 	_expect(not pool.call("release", []), "Pool should reject an item it did not issue")
+
+
+func _test_splash_scene() -> void:
+	var splash: Control = SplashScene.instantiate()
+	_expect(splash != null, "Splash scene should instantiate")
+	if splash == null:
+		return
+	var title: Label = splash.get_node_or_null("Content/Title")
+	var underline: ColorRect = splash.get_node_or_null("Content/Underline")
+	var version: Label = splash.get_node_or_null("Version")
+	_expect(title != null and title.text == "STRIKELINE", "Splash should show the game title")
+	_expect(underline != null and is_equal_approx(underline.custom_minimum_size.y, 6.0), "Splash underline should be 6 px")
+	_expect(version != null, "Splash should include a version label")
+	root.add_child(splash)
+	await process_frame
+	_expect(title.get_theme_font_size("font_size") == 16, "Splash scene should load the title node theme")
+	splash.queue_free()
+	await process_frame
 
 
 func _expect(condition: bool, message: String) -> bool:
