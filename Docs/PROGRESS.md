@@ -70,6 +70,13 @@ done: attached script to Splash scene applying ink background, Rajdhani Bold 72 
 files: UI/Splash.gd, UI/Splash.tscn, Tests/run_all.gd
 next: M00-T10 — set Splash as main_scene and verify FPS display in project.godot.
 
+## M00-T10 · Splash as main_scene with FPS display
+done: set `run/main_scene="res://UI/Splash.tscn"` in project.godot; added FPSLabel to Splash scene
+      anchored at (40, 232) updating via Engine.get_frames_per_second(); headless tests verify
+      project.godot setting, scene instantiation, and FPSLabel node presence.
+files: project.godot, UI/Splash.gd, UI/Splash.tscn, Tests/run_all.gd
+next: M0 acceptance — CI green, APK ≤ 90 MB, install test on phone (landscape fullscreen, shows FPS).
+
 ## M00-T07 · SafeArea bounds helper
 done: added a static SafeArea service that queries `DisplayServer.get_display_safe_area()` on Android
       (falls back to full 1280×720 in headless), with helpers for top/bottom/left/right insets and

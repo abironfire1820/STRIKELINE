@@ -8,6 +8,7 @@ const GameConfigScript = preload("res://Core/GameConfig.gd")
 @onready var title: Label = %Title
 @onready var underline: ColorRect = %Underline
 @onready var version_label: Label = %Version
+@onready var fps_label: Label = %FPSLabel
 
 var _tween: Tween
 var _underline_target_width: float = 0.0
@@ -18,6 +19,17 @@ func _ready() -> void:
 	_apply_data_driven_styles()
 	_animate_underline()
 	_show_version()
+
+	var hud_data: Dictionary = GameConfigScript.get_data("hud_default")
+	if not hud_data.is_empty():
+		var colors: Dictionary = hud_data.get("colors", {})
+		var text_cfg: Dictionary = hud_data.get("text", {})
+		var label_font_path: String = text_cfg.get("label_font", "")
+		if label_font_path != "" and ResourceLoader.exists(label_font_path):
+			var font: FontFile = ResourceLoader.load(label_font_path)
+			fps_label.add_theme_font_override("font", font)
+		fps_label.add_theme_font_size_override("font_size", 12)
+		fps_label.add_theme_color_override("font_color", Color(colors.get("text", "#F4F6F8")))
 
 
 func _apply_data_driven_styles() -> void:
@@ -73,3 +85,7 @@ func _show_version() -> void:
 func _on_destroyed() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
+
+
+func _process(_delta: float) -> void:
+	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()

@@ -47,6 +47,7 @@ func _init() -> void:
 	_test_pool()
 	_test_safe_area()
 	await _test_splash_scene()
+	_test_main_scene()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -317,6 +318,18 @@ func _test_splash_scene() -> void:
 
 func _color_equals(a: Color, b: Color) -> bool:
 	return is_equal_approx(a.r, b.r) and is_equal_approx(a.g, b.g) and is_equal_approx(a.b, b.b) and is_equal_approx(a.a, b.a)
+
+
+func _test_main_scene() -> void:
+	var project_text: String = FileAccess.get_file_as_string("res://project.godot")
+	_expect(project_text.contains("run/main_scene=\"res://UI/Splash.tscn\""), "project.godot main_scene should be set to Splash.tscn")
+
+	var splash: Control = SplashScene.instantiate()
+	_expect(splash != null, "Splash scene should instantiate from main_scene")
+	if splash != null:
+		var fps_label: Label = splash.get_node_or_null("FPSLabel")
+		_expect(fps_label != null, "Splash scene should have FPSLabel node")
+		splash.queue_free()
 
 
 func _expect(condition: bool, message: String) -> bool:
