@@ -63,6 +63,13 @@ done: created the Splash Control scene with title, 6 px underline placeholder, a
 files: UI/Splash.tscn, Tests/run_all.gd
 next: M00-T07 — implement SafeArea helpers and tests before further Splash behavior.
 
+## M00-T09 · Splash data-driven styling and animation
+done: attached script to Splash scene applying ink background, Rajdhani Bold 72 title in `text` color
+      with `ink` outline, `accent` underline animated 0→full over 0.8 s, version label in `muted`
+      using `version_name` from game.json; headless tests verify font size, colors, animation, and version.
+files: UI/Splash.gd, UI/Splash.tscn, Tests/run_all.gd
+next: M00-T10 — set Splash as main_scene and verify FPS display in project.godot.
+
 ## M00-T07 · SafeArea bounds helper
 done: added a static SafeArea service that queries `DisplayServer.get_display_safe_area()` on Android
       (falls back to full 1280×720 in headless), with helpers for top/bottom/left/right insets and

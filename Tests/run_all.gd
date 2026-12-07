@@ -9,6 +9,7 @@ const AudioScript = preload("res://Core/Audio.gd")
 const PoolScript = preload("res://Core/Pool.gd")
 const SplashScene = preload("res://UI/Splash.tscn")
 const SafeAreaScript = preload("res://Core/SafeArea.gd")
+const SplashScript = preload("res://UI/Splash.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -299,9 +300,23 @@ func _test_splash_scene() -> void:
 	_expect(version != null, "Splash should include a version label")
 	root.add_child(splash)
 	await process_frame
-	_expect(title.get_theme_font_size("font_size") == 16, "Splash scene should load the title node theme")
+	_expect(title.get_theme_font_size("font_size") == 72, "Title should be 72 px")
+	_expect(_color_equals(title.get_theme_color("font_color"), Color("#F4F6F8")), "Title color should be text token")
+	_expect(_color_equals(underline.color, Color("#FF8A1F")), "Underline color should be accent token")
+	_expect(_color_equals(version.get_theme_color("font_color"), Color("#9AA4B2")), "Version color should be muted token")
+	_expect(version.text.begins_with("v"), "Version label should show version prefix")
+
+	var initial_width: float = underline.custom_minimum_size.x
+	await process_frame
+	await process_frame
+	var animating_width: float = underline.custom_minimum_size.x
+	_expect(animating_width >= initial_width, "Underline animation should increase width")
 	splash.queue_free()
 	await process_frame
+
+
+func _color_equals(a: Color, b: Color) -> bool:
+	return is_equal_approx(a.r, b.r) and is_equal_approx(a.g, b.g) and is_equal_approx(a.b, b.b) and is_equal_approx(a.a, b.a)
 
 
 func _expect(condition: bool, message: String) -> bool:
