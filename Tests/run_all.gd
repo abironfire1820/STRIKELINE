@@ -1,6 +1,8 @@
 extends SceneTree
 
-# Validates the v1.1 data contract and required reference-image files.
+# Validates the v1.1 data contract, required reference images, and GameConfig loader.
+
+const GameConfigScript = preload("res://Core/GameConfig.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -31,6 +33,7 @@ func _init() -> void:
 	_test_hud_palette()
 	_test_reference_images()
 	_test_no_legacy_team_tokens()
+	_test_game_config()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -132,6 +135,21 @@ func _test_no_legacy_team_tokens() -> void:
 			not contents.contains("\"blue\"") and not contents.contains("\"red\""),
 			"%s contains a legacy blue/red team token" % path
 		)
+
+
+func _test_game_config() -> void:
+	GameConfigScript.clear_cache()
+	_expect(GameConfigScript.load_all(), "GameConfig.load_all() should load all approved data files")
+	var game_data: Dictionary = GameConfigScript.get_data("game")
+	_expect(game_data.get("title", "") == "STRIKELINE", "GameConfig should return game.json data")
+	var match_data: Dictionary = GameConfigScript.get_data("match")
+	_expect(match_data.get("team_size", 0) == 4, "GameConfig should return match.json data")
+	game_data["cache_probe"] = true
+	_expect(
+		GameConfigScript.get_data("game").get("cache_probe", false),
+		"GameConfig should return the cached dictionary"
+	)
+	GameConfigScript.clear_cache()
 
 
 func _expect(condition: bool, message: String) -> bool:

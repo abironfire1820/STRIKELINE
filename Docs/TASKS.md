@@ -48,7 +48,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | ID | Goal · PRD sections · files · pass check | Status |
 |---|---|---|
 | M00-T01 | Add the headless data-contract runner · PRD §0.1, §20.1, §21.1 · `Tests/run_all.gd` · `GODOT_SILENCE_ROOT_WARNING=1 godot --headless --path . --script res://Tests/run_all.gd` | **done locally**; push will verify CI |
-| M00-T02 | Add the central JSON `GameConfig` loader · PRD §0.2, §5, §21.1 · `Core/GameConfig.gd` + `Tests/run_all.gd` · same headless runner | next |
+| M00-T02 | Add the central JSON `GameConfig` loader · PRD §0.2, §5, §21.1 · `Core/GameConfig.gd` + `Tests/run_all.gd` · same headless runner | **done locally**; CI push pending |
 
 ---
 
@@ -62,7 +62,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
   without a gradle build), `aapt2 dump badging` step.
 - Verified from the built APK (run 47843900019, probe branch): package `com.strikeline.game`, version
   0.1.0/1, minSdk 24, targetSdk 35, `native-code: 'arm64-v8a'`, exactly 4 LAN permissions, 33.6 MB.
-- At the time of the original setup push, the headless test runner was still missing; M00-T01 below adds it.
+- At the original setup push, the test runner was missing; M00-T01 subsequently added it and CI run 47850432893 passed with artifact `Strikeline-v11`.
 - The temporary probe branch used to validate export without tests was deleted afterwards.
 
 ### 2026-12-07 · PRD v1.1 (Teams CYAN/AMBER, one black-stealth operative)

@@ -25,7 +25,13 @@ next: M00-T01 — but first push to github.com/abironfire1820/STRIKELINE and con
 done: replaced the ad-hoc runner with typed checks that fail once and exit non-zero on invalid JSON,
       wrong CYAN/AMBER team records, wrong single Shade operative, missing references, or legacy tokens.
 files: Tests/run_all.gd
-next: M00-T02 — implement the central JSON GameConfig loader in Core/GameConfig.gd and test its reads.
+next: M00-T02 — add GameConfig and test loading, cache reads, and data-file lookup.
+
+## M00-T02 · central JSON GameConfig loader
+done: implemented typed JSON loading for all nine approved Data files, dictionary-root validation, contextual
+      errors, lazy reads, whole-set loading, and a clearable cache; headless runner passes locally.
+files: Core/GameConfig.gd, Tests/run_all.gd
+next: M00-T03 — Events autoload signals and focused headless tests.
 
 ## 2026-12-07 · M0-setup (CI + push)
 done: pushed the repo to github.com/abironfire1820/STRIKELINE and made the CI pipeline work end to end —
