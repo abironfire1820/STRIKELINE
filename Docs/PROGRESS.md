@@ -31,7 +31,13 @@ next: M00-T02 — add GameConfig and test loading, cache reads, and data-file lo
 done: implemented typed JSON loading for all nine approved Data files, dictionary-root validation, contextual
       errors, lazy reads, whole-set loading, and a clearable cache; headless runner passes locally.
 files: Core/GameConfig.gd, Tests/run_all.gd
-next: M00-T03 — Events autoload signals and focused headless tests.
+next: M00-T03 — add the typed Events autoload publisher and signal-delivery test.
+
+## M00-T03 · Events autoload signal publisher
+done: added the Events node as a project autoload with one typed event_published signal and a publish helper;
+      headless test verifies the autoload setting, signal emission, event name, and payload.
+files: Core/Events.gd, project.godot, Tests/run_all.gd
+next: M00-T04 — implement and test the Settings persistence service.
 
 ## 2026-12-07 · M0-setup (CI + push)
 done: pushed the repo to github.com/abironfire1820/STRIKELINE and made the CI pipeline work end to end —

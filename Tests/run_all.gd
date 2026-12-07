@@ -3,6 +3,7 @@ extends SceneTree
 # Validates the v1.1 data contract, required reference images, and GameConfig loader.
 
 const GameConfigScript = preload("res://Core/GameConfig.gd")
+const EventsScript = preload("res://Core/Events.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -34,6 +35,7 @@ func _init() -> void:
 	_test_reference_images()
 	_test_no_legacy_team_tokens()
 	_test_game_config()
+	_test_events()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -150,6 +152,31 @@ func _test_game_config() -> void:
 		"GameConfig should return the cached dictionary"
 	)
 	GameConfigScript.clear_cache()
+
+
+func _test_events() -> void:
+	var autoload_setting: Variant = ProjectSettings.get_setting("autoload/Events", "")
+	_expect(
+		str(autoload_setting).ends_with("res://Core/Events.gd"),
+		"Events autoload must point to Core/Events.gd"
+	)
+
+	var events: Node = EventsScript.new()
+	root.add_child(events)
+	var received: Array[Dictionary] = []
+	events.connect(
+		"event_published",
+		func(event_name: StringName, payload: Dictionary) -> void:
+			received.append({"event_name": event_name, "payload": payload})
+	)
+	var payload: Dictionary = {"source": "test", "count": 2}
+	events.call("publish", &"test_event", payload)
+	_expect(received.size() == 1, "Events.publish should emit exactly once")
+	if received.size() == 1:
+		_expect(received[0]["event_name"] == &"test_event", "Events should preserve the event name")
+		_expect(received[0]["payload"] == payload, "Events should preserve the payload")
+	events.queue_free()
+	await process_frame
 
 
 func _expect(condition: bool, message: String) -> bool:

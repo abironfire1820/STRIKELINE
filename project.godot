@@ -17,6 +17,10 @@ config/custom_user_dir_name="strikeline"
 boot_splash/bg_color=Color(0.054902, 0.066667, 0.086275, 1)
 boot_splash/show_image=false
 
+[autoload]
+
+Events="*res://Core/Events.gd"
+
 [audio]
 
 buses/default_bus_layout="res://Audio/default_bus_layout.tres"

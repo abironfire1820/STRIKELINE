@@ -48,7 +48,8 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | ID | Goal · PRD sections · files · pass check | Status |
 |---|---|---|
 | M00-T01 | Add the headless data-contract runner · PRD §0.1, §20.1, §21.1 · `Tests/run_all.gd` · `GODOT_SILENCE_ROOT_WARNING=1 godot --headless --path . --script res://Tests/run_all.gd` | **done locally**; push will verify CI |
-| M00-T02 | Add the central JSON `GameConfig` loader · PRD §0.2, §5, §21.1 · `Core/GameConfig.gd` + `Tests/run_all.gd` · same headless runner | **done locally**; CI push pending |
+| M00-T02 | Add the central JSON `GameConfig` loader · PRD §0.2, §5, §21.1 · `Core/GameConfig.gd` + `Tests/run_all.gd` · same headless runner | done; CI run 47854832494 passed |
+| M00-T03 | Add the typed `Events` autoload publisher · PRD §5, §21.1 · `Core/Events.gd`, `project.godot`, `Tests/run_all.gd` · same headless runner | **done locally**; CI push pending |
 
 ---
 
