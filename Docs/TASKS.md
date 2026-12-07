@@ -28,7 +28,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 
 | Milestone | State | Next action |
 |---|---|---|
-| M0 repo/CI/skeleton | **in progress** — repo, data files, docs, CI, export preset, audio buses written; no game code yet | add `Core/*`, `UI/Splash.tscn` + FPS label, `Tests/run_all.gd`; push to `github.com/abironfire1820/STRIKELINE`; CI green |
+| M0 repo/CI/skeleton | **in progress** — repo pushed to `github.com/abironfire1820/STRIKELINE`, data/docs/CI/preset/buses done, CI proven end to end (APK 33.6 MB, arm64, 4 permissions); only "Headless tests" is red because `Tests/run_all.gd` does not exist yet | add `Core/*`, `UI/Splash.tscn` + FPS label, `Tests/run_all.gd`; then CI green |
 | M1 input/HUD shell | not started | needs M0 done; **theme tokens are `team_a`/`team_b`, never `blue`/`red`**; `accent` is menu decoration only |
 | M2 player controller | not started | **placeholder visual = `PLACEHOLDER_do_not_ship` of §7.9** (black capsule, glowing visor box, team-colour shader) |
 | M3 character import | blocked on user assets | **in this order:** (1) check `Characters/reference/` has the 4 images, else list them as missing; (2) import mesh; (3) `Tools/validate_character.gd` checks 1–9; (4) `Characters/operative_team.gdshader` + `set_team_color` + `set_expression`; (5) clip gallery PNGs; (6) `Preview/team_colors_front.png` + `Preview/team_colors_back.png`; (7) `D-ART-1` in `DECISIONS.md` |
@@ -46,6 +46,18 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 ---
 
 ## Changelog
+
+### 2026-12-07 · M0-setup, CI brought to green-minus-tests
+- Pushed to `github.com/abironfire1820/STRIKELINE` (branch `main`); the repository is **SHA-256**, so
+  `actions/checkout` cannot fetch it — the workflow clones by branch name with the workflow token.
+- Fixed, each confirmed by a CI run: export-template install path, runner's preinstalled Android SDK
+  (`android-actions/setup-android@v3` fails there), export preset (`min/target` SDK cannot be overridden
+  without a gradle build), `aapt2 dump badging` step.
+- Verified from the built APK (run 47843900019, probe branch): package `com.strikeline.game`, version
+  0.1.0/1, minSdk 24, targetSdk 35, `native-code: 'arm64-v8a'`, exactly 4 LAN permissions, 33.6 MB.
+- Remaining red step: **Headless tests** — `Tests/run_all.gd` is added in the M0 code task (on purpose).
+- The probe branch `ci-export-probe` existed only to run the export without the missing test runner and
+  was deleted afterwards.
 
 ### 2026-12-07 · PRD v1.1 (Teams CYAN/AMBER, one black-stealth operative)
 - `Docs/PRD.md` → version 1.1: §7 replaced (7.1–7.10), new §0.1 (small-task rules for weaker models),

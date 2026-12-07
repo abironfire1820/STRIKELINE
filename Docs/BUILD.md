@@ -6,6 +6,12 @@ Two builds exist: **CI** (the one the player installs) and a **local headless** 
 
 ## 1. CI build (the only build that produces the APK)
 
+**State on 2026-12-07:** the repository exists (`github.com/abironfire1820/STRIKELINE`, private), the setup
+and PRD v1.1 commits are pushed, and the pipeline is proven end to end: checkout → SDK → Godot + templates
+(SHA-512 verified) → asset licence check → import → APK export → APK inspection → 90 MB gate → artifact
+`Strikeline-v<n>`. The only red step is **Headless tests**, which fails on purpose until `Tests/run_all.gd`
+exists (milestone M0 code).
+
 `.github/workflows/android.yml` runs on every push to `main`, on pull requests, and on manual run.
 It checks the asset licences, imports the project, runs the headless tests, exports a debug-signed
 arm64 APK, checks the size, and uploads `Strikeline-v<run>.apk` + `Docs/PERF.md` as artifacts.
@@ -14,24 +20,34 @@ arm64 APK, checks the size, and uploads `Strikeline-v<run>.apk` + `Docs/PERF.md`
 
 | Item | Value | Verified? |
 |---|---|---|
-| Godot | `4.5-stable` (SHA-512 pinned in the workflow) | yes — hashes copied from the official `SHA512-SUMS.txt` |
+| Godot | `4.5-stable` (SHA-512 pinned in the workflow) | **yes** — both SHA-512 checks printed `OK` in CI run 47843900019 |
 | Java | 17 (temurin) | yes |
-| Build-tools | `34.0.0` | **NOT VERIFIED** — confirm from Godot 4.5 Android export docs |
-| Platform | `android-34` | **NOT VERIFIED** |
-| NDK | not needed (export preset uses `use_gradle_build=false`) | yes |
-| min / target SDK | 24 / 34 | yes (PRD §19.1) |
-| Architectures | arm64-v8a only | yes |
+| Build-tools | `34.0.0` (used for `aapt2`, not for the export) | **yes** — installed on the runner |
+| Platform | `android-34` | **yes** — installed on the runner |
+| NDK | not needed (`use_gradle_build=false`) | yes |
+| min / target SDK in the APK | **24 / 35** | **yes** — `aapt2 dump badging` of the built APK (DEC-024) |
+| Architectures | arm64-v8a only | **yes** — `native-code: 'arm64-v8a'` |
+| Permissions in the APK | exactly 4 LAN permissions | **yes** — dumped from the APK |
+| Export | `--export-debug "Android"` | **yes** — 35,273,728 bytes = 33.6 MB (DEC-025) |
 
-Everything NOT VERIFIED is a single `env:` value at the top of the workflow file: change it there, not in
-a step.
+The runner image already contains the Android SDK, so the workflow no longer uses
+`android-actions/setup-android` (it fails on that image with `Failed to find package 'tools'`);
+`sdkmanager` is called directly. Everything configurable is an `env:` value at the top of the workflow.
+
+### That the repository is SHA-256 (important)
+
+`github.com/abironfire1820/STRIKELINE` was created with the **SHA-256** object format. `actions/checkout@v4`
+cannot fetch such a repository (`couldn't find remote ref <64-hex sha>`), so the workflow clones with
+`git clone --branch "${GITHUB_REF_NAME}"` and the workflow token instead. Do not "simplify" that step back
+to `actions/checkout` unless the repository was re-created as SHA-1.
 
 ### Steps in the job
 
 1. checkout → 2. Java 17 → 3. Android SDK + build-tools/platform → 4. cached Godot editor + export
 templates (SHA-512 verified) → 5. `Tools/check_assets.py` → 6. `--import` → 7. headless tests
 (`Tests/run_all.gd`, non-zero exit fails the job) → 8. keystore (GitHub secret `ANDROID_KEYSTORE_BASE64`
-or a generated debug key) → 9. `--export-debug "Android" build/Strikeline.apk` → 10. size gate 90 MB →
-11. upload artifacts.
+or a generated debug key) → 9. `--export-debug "Android" build/Strikeline.apk` → 10. `aapt2 dump badging`
+prints package, SDK levels, ABI and permissions → 11. size gate 90 MB → 12. upload artifacts.
 
 ### Signing secrets (optional)
 

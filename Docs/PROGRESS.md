@@ -20,3 +20,12 @@ team means a team, red kept for damage/warning, `accent` no longer means "me".
 files: Docs/PRD.md, Data/operatives.json, Data/match.json, Data/hud_default.json, Docs/DECISIONS.md,
 Docs/TASKS.md, Docs/PROGRESS.md.
 next: M00-T01 — but first push to github.com/abironfire1820/STRIKELINE and confirm the SDK env values.
+
+## 2026-12-07 · M0-setup (CI + push)
+done: pushed the repo to github.com/abironfire1820/STRIKELINE and made the CI pipeline work end to end —
+      SHA-256 clone workaround, runner SDK, export preset fix, APK inspection step; APK exported
+      (33.6 MB, arm64-v8a, minSdk 24/targetSdk 35, 4 LAN permissions).
+files: .github/workflows/android.yml, export_presets.cfg, Docs/BUILD.md, Docs/PERF.md, Docs/DECISIONS.md,
+      Docs/TASKS.md, Docs/PRD.md (§19.1 pointer).
+next: M00-T01 — Core autoloads + `UI/Splash.tscn` with the title and FPS label + `Tests/run_all.gd`
+      (then CI can be green).

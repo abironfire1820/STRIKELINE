@@ -209,3 +209,23 @@ to them; the original files were not renamed, moved or edited.
 one-line update of §7.3 (fins and pouches on the character's right) plus a DEC entry — never a mesh edit.
 **Reason:** the drawing is the approved look and the patch forbids redesigning the model; a silent mirror
 would produce a mesh that contradicts the sheet the user approved.
+
+### DEC-024 · 2026-12-07 · Android target SDK of the shipped APK
+§19.1 asks minSdk 24 / targetSdk 34 without a gradle build. Godot 4.5's official prebuilt export template
+is compiled against **compileSdk 35 / targetSdk 35**; with `use_gradle_build=false` the preset's
+`gradle_build/min_sdk` and `gradle_build/target_sdk` values are rejected
+("can only be overridden when Use Gradle Build is enabled"). Measured from the built APK
+(`aapt2 dump badging`, CI run 47843900019):
+`package com.strikeline.game`, `sdkVersion:'24'`, `targetSdkVersion:'35'`, `native-code: 'arm64-v8a'`,
+4 permissions (INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE).
+**Decision:** keep `use_gradle_build=false` and ship the official template's **min 24 / target 35**.
+**Reason:** a gradle build would add the Android source template, the NDK and gradle downloads to every CI
+run only to move one integer; target 35 is newer than 34, never older, and no PRD behaviour depends on it.
+
+### DEC-025 · 2026-12-07 · M0's "APK ≤ 20 MB" is not achievable
+§20.1 M0 asks for an APK ≤ 20 MB while §19.3 estimates the engine alone at 25–30 MB and S3 allows 90 MB.
+The first real export (run 47843900019) produced **35,273,728 bytes = 33.6 MB** with no assets in it.
+**Decision:** the APK gate stays **90 MB (S3)**; the M0 report records the measured 33.6 MB and M0 does not
+claim ≤ 20 MB.
+**Reason:** 20 MB is arithmetically impossible with the stripped arm64 template; the number that matters is
+S3, and an APK-size test that can never pass is worse than none.

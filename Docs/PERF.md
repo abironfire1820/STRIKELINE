@@ -9,7 +9,7 @@ written when a tool produced it. `NOT MEASURED` is the honest default.
 |---|---|---|---|
 | S1 | cold start → main menu ≤ 6 s | — | NOT MEASURED |
 | S2 | 4v4 median ≥ 55 FPS, 1 % low ≥ 30 FPS (Medium) | — | NOT MEASURED |
-| S3 | APK ≤ 90 MB | — | NOT MEASURED |
+| S3 | APK ≤ 90 MB | 33.6 MB (35,273,728 B, run 47843900019, **no assets yet**) | PASS at M0-setup, re-check after M7/M10 |
 | S4 | RAM in match ≤ 700 MB | — | NOT MEASURED |
 | S5 | two phones, 10 min, no disconnect (3 runs) | — | NOT RUN (user) |
 | S6 | no T-pose / twisted limb / floating foot / detached gun | — | NOT VERIFIED (needs video) |
@@ -35,13 +35,13 @@ MT6768, ≈ 3.7 GB RAM).
 
 | Part | Estimate | Real |
 |---|---|---|
-| Engine | 25–30 MB | — |
+| Engine | 25–30 MB | **33.6 MB** (whole APK, arm64-v8a template + project data, run 47843900019) |
 | Characters + weapons | ≈ 4 MB | — |
 | Animations | ≈ 6 MB | — |
 | Audio | ≈ 12 MB | — |
 | Map | ≈ 3 MB | — |
 | UI | ≈ 2 MB | — |
-| **Total** | **≤ 90 MB** | — |
+| **Total** | **≤ 90 MB** | **33.6 MB at setup, no assets yet** |
 
 ## Weapon TTK table (computed from `Data/weapons.json`)
 
