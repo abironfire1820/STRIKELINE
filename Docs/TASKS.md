@@ -1,17 +1,19 @@
 # TASKS
 
 Live checklist + changelog. Updated at every milestone.
+Task format (PRD §0.1): `ID · goal (one sentence) · PRD sections to read · files · pass check · status`.
+One task = at most 2 files created or edited (plus its test). After every task: 3 lines in `Docs/PROGRESS.md`
+(`done:` / `files:` / `next:`) and a commit `Mxx-Tyy: <title>`.
 
 ## Inputs missing from the user (blocking only the milestone in brackets)
 
 | # | Input | Needed by | Notes |
 |---|---|---|---|
-| 1 | OP01 reference drawing (the "approved" one of PRD §6.3) | M3 | needed before any character art is accepted |
-| 2 | Character mesh + ~30 Mixamo clips on **one** skeleton | M3 | the phone's browser is logged into Mixamo (user statement); download happens through that session, in place, never by password |
+| 1 | Character reference images | ~~M3~~ **done** | `Characters/reference/` now holds the 4 images (cyan/amber, front/back) plus the original uploads; see `DECISIONS.md` DEC-023 for the open left/right question |
+| 2 | Character mesh + ~30 Mixamo clips on **one** skeleton, matching the reference images | M3 | the phone's browser is logged into Mixamo (user statement); download happens through that session, in place, never by password |
 | 3 | 17 weapon models (or approval to ship primitives) | M5/M6 | `PLACEHOLDER_*` until then |
 | 4 | CC0 gunshot / footstep / impact packs | M10 | licence text per file |
-| 5 | GitHub repo URL + push access | M0 (CI green) | user says a repo exists; URL still needed |
-| 6 | Two phones for the LAN test | M11/M13 | manual script below |
+| 5 | Two phones for the LAN test | M11/M13 | manual script below |
 
 ## Manual two-phone test script (user runs this, PRD §14.6)
 
@@ -26,24 +28,41 @@ Live checklist + changelog. Updated at every milestone.
 
 | Milestone | State | Next action |
 |---|---|---|
-| M0 repo/CI/skeleton | **in progress** — repo, data files, docs, CI, export preset, audio buses written; no game code yet | add `Core/*`, `UI/Splash.tscn` + FPS label, `Tests/run_all.gd`; push to the user's repo; CI green |
-| M1 input/HUD shell | not started | needs M0 done |
-| M2 player controller | not started | — |
-| M3 character import | blocked on user assets | download Mixamo clips, `validate_character.gd` |
+| M0 repo/CI/skeleton | **in progress** — repo, data files, docs, CI, export preset, audio buses written; no game code yet | add `Core/*`, `UI/Splash.tscn` + FPS label, `Tests/run_all.gd`; push to `github.com/abironfire1820/STRIKELINE`; CI green |
+| M1 input/HUD shell | not started | needs M0 done; **theme tokens are `team_a`/`team_b`, never `blue`/`red`**; `accent` is menu decoration only |
+| M2 player controller | not started | **placeholder visual = `PLACEHOLDER_do_not_ship` of §7.9** (black capsule, glowing visor box, team-colour shader) |
+| M3 character import | blocked on user assets | **in this order:** (1) check `Characters/reference/` has the 4 images, else list them as missing; (2) import mesh; (3) `Tools/validate_character.gd` checks 1–9; (4) `Characters/operative_team.gdshader` + `set_team_color` + `set_expression`; (5) clip gallery PNGs; (6) `Preview/team_colors_front.png` + `Preview/team_colors_back.png`; (7) `D-ART-1` in `DECISIONS.md` |
 | M4 locomotion | not started | — |
-| M5 first weapons | not started | — |
+| M5 first weapons | not started | the reload takes the new magazine from the **left chest pouches** (§7.3); nothing else changes |
 | M6 all weapons | not started | — |
 | M7 map | not started | — |
-| M8 match offline | not started | — |
+| M8 match offline | not started | scoreboard, banners, killfeed use **CYAN/AMBER** and the §16.1 `team_a`/`team_b` tokens |
 | M9 bots/training | not started | — |
 | M10 audio | blocked on CC0 packs | — |
-| M11 LAN | not started | — |
-| M12 menus/polish | not started | — |
+| M11 LAN | not started | lobby labels **CYAN / AMBER**, single operative card |
+| M12 menus/polish | not started | main-menu 3D showcase = black operative + **team-colour switch** |
 | M13 perf/release | not started | — |
 
 ---
 
 ## Changelog
+
+### 2026-12-07 · PRD v1.1 (Teams CYAN/AMBER, one black-stealth operative)
+- `Docs/PRD.md` → version 1.1: §7 replaced (7.1–7.10), new §0.1 (small-task rules for weaker models),
+  D14/D15 added, §2.1 gains "more than one operative (P2)".
+- Renamed Blue/Red → **CYAN (`team_a` `#2FD0FF`)** / **AMBER (`team_b` `#FFB020`)** in §13, §15.2, §15.3,
+  §16.1, §16.2, §17.3 (training setup, room lobby), §20.1 M2/M3, §22.
+- Kept **red** where it means warning/damage: `hp_low` health bar, damage arc (`hp_low`), red kill X,
+  red ping dot, `reddot` sight, flesh puff, red crosshair option, red vignette under 25 HP.
+- "Me / my kill" accents changed from `accent` `#FF8A1F` to `text` `#F4F6F8` (killfeed highlight,
+  minimap arrow); `accent` stays menu decoration only.
+- `Data/operatives.json` v2: one entry `OP01 "Shade"` with `glow_energy_by_state` and
+  `glow_hue_min/max`; all skin/hair/scarf/jacket/mustache fields removed; suit QA targets kept (DEC-019).
+- `Data/match.json`: `teams` is now an array of `{id,name,color}` with `team_a`/`team_b`.
+- `Data/hud_default.json`: palette tokens `team_a`/`team_b` (DEC-020).
+- `Docs/DECISIONS.md`: D14, D15, D16, DEC-019 … DEC-023; G14/G15 added to the gap table.
+- `Characters/reference/`: the 4 user sheets are present; canonical-named copies made (originals untouched).
+- Not started on purpose: any milestone code.
 
 ### 2026-12-07 · M0-setup (repository skeleton, no game code)
 - Created the exact folder layout of PRD §5 (`Core`, `Data`, `Characters/{rig,anims,tex,mesh}`,
@@ -54,12 +73,10 @@ Live checklist + changelog. Updated at every milestone.
 - `export_presets.cfg`: Android, APK, arm64-v8a only, min 24 / target 34, immersive, the four LAN
   permissions and nothing else, export exclusions.
 - `Audio/default_bus_layout.tres`: Master → SFX/UI/Music/Ambient.
-- All nine `Data/*.json` files written from the PRD numbers: 17 weapons (with TTK targets), 8 operatives,
-  controls/camera/sights/spread/recoil, bots (3 difficulties), match rules, 26 HUD elements, audio (57
-  sound ids), network.
-- Docs: `PRD.md` (verbatim copy), `DECISIONS.md` (18 decisions + the §22 gap table), `ASSETS.md`
-  (slots + licence rules), `BUILD.md` (CI + phone-browser steps + local headless), `PERF.md`,
-  `TASKS.md`.
+- All nine `Data/*.json` files written from the PRD numbers: 17 weapons (with TTK targets), controls,
+  bots (3 difficulties), match rules, HUD elements, audio (57 sound ids), network.
+- Docs: `PRD.md` (copy), `DECISIONS.md` (decisions + the §22 gap table), `ASSETS.md` (slots + licence
+  rules), `BUILD.md` (CI + phone-browser steps + local headless), `PERF.md`, `TASKS.md`.
 - CI: `.github/workflows/android.yml` (SHA-512 pinned Godot and templates, asset check, tests, APK, 90 MB
   gate, artifacts) and `Tools/check_assets.py`.
 - Verified: all nine data files parse; all 17 TTK values reproduce the PRD table within 0.02 s

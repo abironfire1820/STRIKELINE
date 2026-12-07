@@ -12,7 +12,7 @@ ASSETS_MD = os.path.join(ROOT, "Docs", "ASSETS.md")
 WATCHED_DIRS = ["Audio", "Characters", "Weapons", "World"]
 IGNORED_NAMES = {".gitkeep", ".DS_Store", "Thumbs.db"}
 IGNORED_EXT = {".import", ".md", ".tmp"}
-ALLOWED_LICENCES = {"CC0", "CC-BY-4.0", "OFL-1.1", "OWN", "MIXAMO", "PLACEHOLDER"}
+ALLOWED_LICENCES = {"CC0", "CC-BY-4.0", "OFL-1.1", "OWN", "MIXAMO", "PLACEHOLDER", "USER-OWNED"}
 
 # Table rows look like: | `Audio/sfx/fire_ar.ogg` | url | author | CC0 | path | 2026-12-07 | notes |
 ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|(.*)\|\s*$")

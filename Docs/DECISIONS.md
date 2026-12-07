@@ -151,3 +151,61 @@ The PRD's first milestone is `M0`. The repository-skeleton commit before any gam
 | G11 | Rendering evidence | **Partly resolved** — headless yes, pixels no (DEC-010) |
 | G12 | Mixamo clip names/lengths | **Open** — measured at M3 |
 | G13 | ufbx import of Mixamo FBX | **Open** — measured at M3 |
+| G14 | Glow recolor of 7.6 on the real texture | **Open** — measured at M3; hue range may need D-ART-2 |
+| G15 | Left/right orientation of the real mesh | **Open** — checked at M3 (7.9 item 7) |
+
+---
+
+## PRD v1.1 additions (2026-12-07)
+
+### D14 · Teams are CYAN vs AMBER
+`team_a` `#2FD0FF` and `team_b` `#FFB020`; red/blue are never team colours. Red stays only as a
+warning/damage colour (`hp_low`, damage arc, kill X, ping dot, red-dot sight, flesh puff).
+
+### D15 · One v1 operative
+OP01 **"Shade"**: black stealth suit, full-face helmet, no skin/face/hair. OP02–OP08 removed from
+`Data/operatives.json` (P2).
+
+### D16 · PRD v1.1 applied
+Black stealth operative + Cyan/Amber teams. Patch applied in this order: header → section 7 replaced →
+Part C edits → section 0.1 inserted → data/docs updates. No milestone work started in that commit.
+
+### DEC-019 · 2026-12-07 · Shape of `Data/operatives.json` v2
+The patch names the single operative entry as `{id, name, glow_energy_by_state, glow_hue_min, glow_hue_max}`
+but §7.1/7.2/7.3/7.5/7.8 still need numbers (height, triangle budget per part, suit QA hexes, finger
+lengths, nameplate scale, self-fade).
+**Decision:** keep one JSON object with `shared`, `triangle_budget_by_part`, `suit`, `boots`, `hands`,
+`glow` and a one-element `operatives` array that carries exactly the patch fields (the glow values are not
+duplicated). `suit` holds the §7.3 hexes **as QA targets**, not as paint instructions.
+**Reason:** rule 0.2 forbids hard-coded numbers; the patch only forbids skin/hair/scarf fields.
+
+### DEC-020 · 2026-12-07 · HUD palette token rename
+`Data/hud_default.json` colour tokens `blue`/`red` became `team_a`/`team_b` with the new hexes, matching
+§16.1 and the PRD text; `hp_low` keeps `#FF3B30` for damage.
+**Reason:** the draft HUD theme would otherwise expose the old team colours to `Theme` code at M1.
+
+### DEC-021 · 2026-12-07 · Main-menu showcase control
+§17.3 item 2 still described "3 colour swatches" from v1.0, which cannot exist with one operative.
+**Decision:** the showcase shows the operative name plus a CYAN / AMBER team-colour switch (also required by
+Part E, M12 row).
+**Reason:** a colour swatch list of one operative has no meaning; the team switch is the v1.1 requirement.
+
+### DEC-022 · 2026-12-07 · v1.0 text that the patch referenced but did not carryPatch §7.1 said "Table 7.1 of v1.0 stays" and §7.9 item 2 / §7.10 said "as in v1.0", but the replacement
+of section 7 deleted the table, the normalized-bone-name rule and the asset-pipeline paragraph.
+**Decision:** all three were copied from v1.0 into the v1.1 document (table with the three v1.1 row changes,
+pipeline paragraph plus the new comparison sentence). Nothing else from v1.0's section 7 was restored.
+**Reason:** without the table the M3 acceptance has no numbers, and rule 0.1 forbids guessing them.
+
+
+### DEC-023 · 2026-12-07 · The four reference images (gap G2/G15)
+The user's four character sheets were written into `Characters/reference/` by the app with generated file
+names (`file_00000000…png`, 1084 × 1451, T-pose, cyan and amber variants). Byte-identical copies named as
+§7 requires (`front_team_a.png`, `back_team_a.png`, `front_team_b.png`, `back_team_b.png`) were made next
+to them; the original files were not renamed, moved or edited.
+**Open point:** in both front views the 3-fin shoulder pad and the two magazine pouches sit on the
+**viewer's left**, i.e. the character's **right**, while §7.3 puts them on the character's **left**.
+**Decision:** do not mirror or repaint either source. At M3 `validate_character.gd` prints the x-sign of
+`LeftShoulder` and the user confirms on the M3 video (G15). If the mesh follows the drawing, the fix is a
+one-line update of §7.3 (fins and pouches on the character's right) plus a DEC entry — never a mesh edit.
+**Reason:** the drawing is the approved look and the patch forbids redesigning the model; a silent mirror
+would produce a mesh that contradicts the sheet the user approved.

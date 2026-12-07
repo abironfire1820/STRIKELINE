@@ -11,6 +11,27 @@ Columns: file · source URL · author · licence · licence text path · downloa
 No third-party asset is in the repository yet. Everything listed under "Planned slots" is a **slot**, not
 a file: nothing of it may be reported as done until the row is filled and the file exists.
 
+## Reference images supplied by the user (PRD §7)
+
+The four images arrived in `Characters/reference/` with generated names; byte-identical copies with the
+names the PRD uses were made next to them, so both sets are kept and the originals are untouched.
+
+| File | Source | Author | Licence | Licence text | Downloaded | Used for |
+|---|---|---|---|---|---|---|
+| `Characters/reference/front_team_a.png` | copy of `file_00000000999882119b1b4b440b81b864.png` | user | USER-OWNED | — | 2026-12-07 | cyan front view, OP01 "Shade" |
+| `Characters/reference/back_team_a.png` | copy of `file_00000000242082118acedd5a1e2aaa64.png` | user | USER-OWNED | — | 2026-12-07 | cyan back view |
+| `Characters/reference/front_team_b.png` | copy of `file_00000000c1fc8211adc206f007e3a979.png` | user | USER-OWNED | — | 2026-12-07 | amber front view |
+| `Characters/reference/back_team_b.png` | copy of `file_0000000083d082118be1c84f704d5c48.png` | user | USER-OWNED | — | 2026-12-07 | amber back view |
+| `Characters/reference/file_00000000999882119b1b4b440b81b864.png` | user upload (chat) | user | USER-OWNED | — | 2026-12-07 | original cyan front sheet |
+| `Characters/reference/file_00000000242082118acedd5a1e2aaa64.png` | user upload (chat) | user | USER-OWNED | — | 2026-12-07 | original cyan back sheet |
+| `Characters/reference/file_00000000c1fc8211adc206f007e3a979.png` | user upload (chat) | user | USER-OWNED | — | 2026-12-07 | original amber front sheet |
+| `Characters/reference/file_0000000083d082118be1c84f704d5c48.png` | user upload (chat) | user | USER-OWNED | — | 2026-12-07 | original amber back sheet |
+
+All four are 1084 × 1451 px, T-pose, plain light-grey background, 3/4-lit, team colour as glow only.
+**Visible difference from §7.3, to be settled at M3 (G15):** in the front views the 3-fin pad and the two
+magazine pouches are on the **viewer's left**, which is the character's **right** — §7.3 puts both on the
+character's left. The drawing is the approved look; the agent must not mirror it silently.
+
 ## Own files (created by this project)
 
 | File | Source | Author | Licence | Licence text | Downloaded | Used for |
@@ -21,7 +42,7 @@ a file: nothing of it may be reported as done until the row is filled and the fi
 
 | Slot | Needed by | Source | Licence target | Status |
 |---|---|---|---|---|
-| OP01–OP08 character mesh (one shared mesh + atlas per operative) | M3 | user's image-to-3D + Mixamo auto-rig | user-owned / CC0 | **open (user)** |
+| OP01 "Shade" character mesh (one shared mesh + one 1024² atlas) | M3 | user's image-to-3D tool, matching `Characters/reference/` | user-owned / CC0 | **open (user)** |
 | ~30 animation clips of PRD §8.3 | M3 | Mixamo, same skeleton (D12) | Mixamo terms, user's own session | **open (user)** |
 | 17 weapon meshes | M5/M6 | `PLACEHOLDER_*` primitives or supplied models | own / CC0 | placeholders |
 | gunshot set `fire_*` | M10 | The Free Firearm Sound Library (OpenGameArt) | CC0 | **open** |

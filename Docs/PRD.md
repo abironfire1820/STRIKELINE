@@ -1,6 +1,6 @@
 # PRD: "STRIKELINE" — Offline LAN Team Deathmatch Shooter (Android)
 
-Document version: 1.0 · Date: 2026-12-07 · Status: Approved for build
+Document version: 1.1 · Date: 2026-12-07 · Status: Approved for build
 Working title: **STRIKELINE** (placeholder; change in `Data/game.json` only).
 
 ---
@@ -15,6 +15,19 @@ Working title: **STRIKELINE** (placeholder; change in `Data/game.json` only).
 6. One task at a time. Do not refactor or "improve" anything outside the current milestone.
 7. Any change that must be reverted must be reverted with git. Commit at the end of every milestone with the message `Mxx: <title>`.
 8. Words: **MUST** = required, **SHOULD** = required unless impossible (then log a decision), **MAY** = optional, **P0** = release blocker, **P1** = needed for release but after P0 is green, **P2** = later.
+9. Also follow section 0.1.
+
+---
+
+## 0.1 Rules for weaker or changing models (the user switches free models)
+
+1. **Small tasks.** Every milestone is split into tasks in `Docs/TASKS.md`. One task = at most **2 files** created or edited (plus its test). Task format: `ID (e.g. M04-T03) · Goal (one sentence) · PRD sections to read · Files · Pass check (one command) · Status`.
+2. **Read little.** Before a task, read only the PRD sections named in that task and `Docs/PROGRESS.md`. Do not reload the whole PRD.
+3. **Pass check.** After a task, run its pass check. If it fails, fix it, at most **3 attempts**. Then STOP and report the exact error. Do not widen the scope.
+4. **Progress file.** After every task, append 3 lines to `Docs/PROGRESS.md`: `done:` (what), `files:` (list), `next:` (the next task ID). A new or different model must be able to continue from `PROGRESS.md` and `TASKS.md` alone, without chat history. Commit after every task: `Mxx-Tyy: <title>`.
+5. **Hard files** (`PlayerController.gd`, `CharacterVisual.gd`, `Net.gd`, `BotBrain.gd`): first commit a **skeleton** (class, exported variables, signals, every function signature with a one-line doc comment and `pass`), run the syntax check (`godot --headless --check-only --script <file>`; if unsupported, log it in `DECISIONS.md` and load the scene headless instead). Then fill **one function per task**.
+6. **Never:** refactor outside the task · create files not named in the task · rename files or keys · guess a number (read it from `Data/`) · delete or weaken a test to make it pass · claim a visual result is correct without an image or video (write `NOT VERIFIED`) · add plugins or addons · use the network except the LAN · edit values in `Data/` without a `DECISIONS.md` entry · paste whole large files into the report.
+7. **Model choice (for the user).** Hardest tasks (M4 locomotion, M5 weapons/IK, M11 LAN) should be run with the strongest model available. Data, UI, audio and docs tasks can use a weaker model.
 
 ---
 
@@ -54,9 +67,11 @@ A fast, good-looking, lightweight 3D third-person **Team Deathmatch** game for A
 | D11 | Legal: no PUBG/other-game assets, names, logos, sounds, maps or UI art. "PUBG-like" is only a description of the control feel. |
 | D12 | Character skeleton: **one single Mixamo skeleton** for the character and for every animation, so no retargeting is needed (section 8.1). |
 | D13 | No shadows from lights on Low/Medium quality; blob shadows instead (section 4). |
+| D14 | Teams are CYAN (`team_a`, `#2FD0FF`) vs AMBER (`team_b`, `#FFB020`). Never use red/blue as team colors. |
+| D15 | The only v1 character is OP01 'Shade', a black stealth suit with a full-face helmet; no skin, face or hair is shown. |
 
 ### 2.1 Out of scope for v1
-Battle royale, vehicles, parachute, looting, inventory, voice chat, online/internet play, accounts, in-app purchases, clans, ranked mode, replays, first-person camera, destructible environment, weather, day/night, skins shop, tablets-specific UI, iOS, PC.
+Battle royale, vehicles, parachute, looting, inventory, voice chat, online/internet play, accounts, in-app purchases, clans, ranked mode, replays, first-person camera, destructible environment, weather, day/night, skins shop, tablets-specific UI, iOS, PC, more than one operative (P2).
 
 ---
 
@@ -87,7 +102,7 @@ Battle royale, vehicles, parachute, looting, inventory, voice chat, online/inter
 
 ### 4.2 Rendering rules
 - Cel shading: custom `ShaderMaterial` `toon_character.gdshader`: 3 light bands (thresholds 0.35 and 0.75), band colors multiply albedo by 0.62 / 0.85 / 1.00, rim light 0.15 strength with a 4 px-equivalent width, **no specular**.
-- Outline: inverted-hull outline, mesh scale along normals 0.012 m, color `#1D1210`, back-face culled front-face. Characters only. Weapons: outline 0.006 m. Map: no outline.
+- Outline: inverted-hull outline, mesh scale along normals 0.012 m, color `#0A0C10`, back-face culled front-face. Characters only. Weapons: outline 0.006 m. Map: no outline.
 - Shadows: Low and Medium quality = blob shadow (a dark quad decal 0.9 m × 0.9 m under each character, alpha 0.35, follows the ground normal, fades by height 0–1.5 m). High quality = one directional light shadow, 1024 map, max distance 40 m, only on characters and weapons.
 - Lights: exactly 1 `DirectionalLight3D` (energy 1.1, color `#FFF3DC`, direction (−0.5, −0.8, −0.3)). Ambient light color `#8FA6C4`, energy 0.55. No other lights. No `OmniLight3D` or `SpotLight3D` anywhere (muzzle flash is an unshaded sprite, not a light).
 - Sky: `ProceduralSkyMaterial`, top `#7FAEE8`, horizon `#DCEBFA`, ground `#B8A57A`. Fog off.
@@ -108,7 +123,7 @@ Battle royale, vehicles, parachute, looting, inventory, voice chat, online/inter
 | Materials in scene | ≤ 25 (characters share one material per operative, weapons share one atlas material) |
 | Character mesh | ≤ 7,000 triangles, ≤ 65 bones, ≤ 4 bone influences per vertex, 1 mesh, 1 material (+1 outline pass) |
 | Weapon mesh | ≤ 1,800 triangles each, 1 shared 512×512 atlas for all weapons |
-| Character texture | one 512×512 atlas per operative |
+| Character texture | one atlas, square, ≤ 1024×1024, per operative (one in v1) |
 | Map textures | one 1024×1024 atlas + one 256×256 detail ground texture |
 | Per-frame GDScript | no allocation inside `_process` or `_physics_process` (no `.keys()`, no new Arrays/Dictionaries/Vector3 arrays per frame; reuse) |
 | Object pools | muzzle flashes (8), tracers (24), impact decals (32), impact particles (16), damage numbers (12), dropped magazines (8) |
@@ -150,7 +165,7 @@ res://
 
 1. Weapon names, map names, UI icons, sound effects and character designs are original or CC0/CC-BY with recorded attribution.
 2. Do not copy a real game's HUD artwork pixel for pixel. Layout *conventions* (joystick left, fire right, minimap top-left) are fine.
-3. The default operative is a stylized cartoon character designed in this PRD from the user's own approved reference drawing. Do not use any other real person's likeness.
+3. The default operative "Shade" is an original sci-fi stealth soldier made from the user's own approved reference images. It must not copy any film or comic character: no animal ears, no claws, no necklace, no logos, no text.
 4. Real gun brand names and logos are forbidden.
 5. The attribution screen (Settings → About → Credits) MUST list every CC-BY asset.
 
@@ -158,18 +173,18 @@ res://
 
 ## 7. Character art specification
 
-All 8 operatives share **one base mesh and one skeleton**. They differ by texture, hair mesh, and a few color parameters (section 7.8). The default operative is **OP01 "Hero"**, described below to the last detail. The pixel values assume the operative atlas of 512×512 px.
+All operatives share **one base mesh and one skeleton**. **v1 ships exactly one operative: OP01 "Shade"** (OP02–OP08 are P2). The look is defined by the user's approved reference images in `Characters/reference/` (`front_team_a.png`, `back_team_a.png`, `front_team_b.png`, `back_team_b.png`; the user uploads them). The 3D model and its texture are produced by the user's image-to-3D tool. **The agent never repaints or redesigns the model.** Hex values below are QA targets (to compare against the real texture), not painting instructions. Pixel values assume the operative atlas of up to 1024×1024 px.
 
 ### 7.1 Body proportions (meters, T-pose, facing +Z in the source file, rotated to face −Z in game by `Operative.tscn`)
+This is Table 7.1 of v1.0 with the v1.1 changes already applied:
 | Measure | Value |
 |---|---|
-| Total height (sole to top of hair) | 1.75 |
+| Total height (sole to top of helmet shell) | 1.75 |
 | Floor to hip joint | 0.92 |
 | Hip joint to shoulder line | 0.50 |
 | Neck length | 0.07 |
-| Skull height (chin to crown, no hair) | 0.26 |
-| Skull width | 0.19 |
-| Face width at cheekbones | 0.15 |
+| Helmet height (chin guard to top of shell, crest excluded) | 0.26 |
+| Helmet width | 0.21 |
 | Shoulder width (acromion to acromion) | 0.40 |
 | Chest depth | 0.22 |
 | Waist width | 0.28 |
@@ -177,86 +192,76 @@ All 8 operatives share **one base mesh and one skeleton**. They differ by textur
 | Upper arm / forearm / hand (wrist to middle fingertip) | 0.28 / 0.25 / 0.17 |
 | Thigh / shin / ankle height | 0.43 / 0.42 / 0.08 |
 | Foot length / width | 0.26 / 0.10 |
-Body type: lean, athletic, anime proportion (about 6.5 heads tall). Shoulders slightly broader than hips. No exaggerated muscles, no exaggerated chest.
+Body type: **slim athletic stealth build, about 7 heads tall, legs about 52% of the height, shoulders slightly broader than hips, light plates (not bulky), no exaggerated muscles.**
+- The deleted v1.0 row is "Face width at cheekbones" (there is no face).
+- The table is a **target**. At M3 the agent measures the real mesh with `validate_character.gd`, writes the measured values to `Docs/DECISIONS.md` as `D-ART-1`, and the pose tests of 8.7 use the measured values (±8%). The agent must not stretch the mesh to match the table. If total height differs by more than 8% it applies one uniform scale in `Operative.tscn` and logs it.
 
 ### 7.2 Triangle budget (total ≤ 7,000)
-Head 1,400 · hair 700 · torso with jacket 1,100 · arms 900 · hands (both) 900 · legs with trousers 1,100 · boots 500 · scarf 250 · small parts (belt, pouches, earrings, armband) 150 = **7,000**.
+Helmet 1,300 · torso with plates 1,500 · arms with gauntlets 1,100 · hands (both) 900 · legs with plates 1,200 · boots 500 · shoulder pads and fins 250 · small parts (belt, pouches, back module) 250 = **7,000**.
 
-### 7.3 Skin (OP01)
-| Part | Hex |
+### 7.3 Suit and colors (OP01 "Shade", QA targets)
+| Part | Description and target hex |
 |---|---|
-| Skin base | `#C98A62` |
-| Skin shade (band 1) | `#A96C4B` |
-| Skin deep shade (creases, under chin) | `#8A5439` |
-| Cheek blush (alpha 25%) | `#D9806A` |
-| Outline | `#1D1210` |
-Skin has no texture noise; flat cel colors with hand-painted shade shapes.
+| Bodysuit | matte black `#14161A`, very fine hex-pattern texture (invisible at game distance, flat is acceptable) |
+| Armor plates | glossy black `#0B0C0F`; thin plates on shoulders, chest, forearms, thighs, knees, shins; not bulky |
+| Helmet | full-face, angular, glossy black; narrow slanted visor slit; chin guard with vents; no ears, no animal shape |
+| Glow lines | visor slit, thin circuit lines on chest, arms, legs, thin line on the boots. Texture is made in **Team A cyan `#2FD0FF`**; at runtime recolored per team (7.6) |
+| Left shoulder (character's LEFT) | larger pad with **3 small solid black angular fins**, thin edge line only, not transparent, not glass |
+| Right shoulder | smaller pad with one thin silver stripe `#B8BEC6` |
+| Magazine pouches | two on the lower **left** chest, `#2B3038`, each 0.07 × 0.10 × 0.03 (the reload takes the new magazine from here) |
+| Gloves | dark grey `#2A2E35` |
+| Fingertip caps | dark grey metal `#5B6068`, blocky rounded |
+| Belt | black, small round buckle `#5B6068`, no logo |
+| Boots | black, thin team-colored line |
+| Outline | `#0A0C10` (also change section 4.2: character outline color) |
+There is **no visible skin, no face, no hair, no scarf, no jacket, no armband, no collar stripe**. The team is shown only by the glow color.
 
-### 7.4 Face (OP01)
-- Eyes: large almond. Eye width 0.040, height 0.032, center-to-center spacing 0.062. White `#FFFFFF` with 5% grey shade at the top. Iris `#4A2616`, iris diameter 0.026, pupil `#0D0706` at 38% of the iris diameter. Two highlights: large (22% of iris diameter) at the upper right of each iris, small (8%) at the lower left, both `#FFFFFF`. Upper lid line `#1D1210`, 3 px thick at atlas scale, extends 2 px past the eye at the outer corner. Lower lid line 1 px `#7A4A33`.
-- Eyebrows: `#17100F`, 2.2 px thick, slight arch, inner end 6° lower than the outer end.
-- Nose: a simple L-shaped line `#A96C4B`, 2 px, no nostrils drawn.
-- Mouth (neutral): a closed line `#7C3B34`, 3 px, width 0.038, slight downward curve at the corners; lower lip hint line `#A96C4B` 2 px.
-- Mustache: thin, painted on the upper lip, `#3B2218`, width 0.050, thickness 0.004.
-- Ears: simple shape; both lobes have a small black stud earring, diameter 0.008, `#111111`.
-- Expressions use a 3×2 face-atlas grid of 5 cells, switched by UV offset: **E0** neutral, **E1** firing (brows down 3°, eyes narrowed 20%, mouth pressed), **E2** hurt (eyes squinted, small open mouth), **E3** dead (closed eyes, slightly open mouth), **E4** blink. Blink: E4 for 0.12 s, every random 3.0–5.0 s, only while in E0. E1 shows while firing and for 0.4 s after the last shot. E2 shows 0.35 s after taking damage. E3 on death.
+### 7.4 Head and visor (replaces "Face" and "Hair")
+No face, no blinking. `CharacterVisual.set_expression(id)` keeps its name (API stability) but now drives the **glow energy** shader parameter `glow_energy`:
+| id | Name | `glow_energy` | When |
+|---|---|---|---|
+| 0 | E0 normal | 1.0 | default |
+| 1 | E1 firing | 1.6 | while firing and for 0.4 s after the last shot |
+| 2 | E2 hurt | 2.4 (returns to the previous value after 0.15 s) | 0.15 s after taking damage |
+| 3 | E3 dead | 0.15 | on death |
+| 4 | E4 | unused (reserved) | — |
+All values live in `Data/operatives.json` (`glow_energy_by_state`).
 
-### 7.5 Hair (OP01)
-Short, wavy, black `#17100F`, painted highlight streaks `#4B3A3C` (3 streaks, 5 px wide). Volume 0.045 above the skull. Sideburns reach the middle of the ear. A short fringe lifted to the right. No physics, no transparency (opaque mesh only).
-
-### 7.6 Hands and fingers (OP01) — applies to every operative
-- Five fingers per hand, each visibly modeled with 3 segments and a rounded tip. Visible lengths: thumb 0.060, index 0.070, middle 0.078, ring 0.072, little 0.058. Finger thickness at the base: index 0.016, middle 0.017, ring 0.016, little 0.014, thumb 0.019.
-- Skin on fingers uses the skin colors of 7.3. Knuckle crease lines `#8A5439`, 1 px, one line at each finger joint on the back of the hand.
-- **Nails** are painted in the texture (no extra mesh) on the back of the last segment of every finger and the thumb: shape rounded-square, covering 38% of the length of the last visible segment and 70% of its width. Nail base `#E8B9A0`, nail glint (2×1 px spot near the base) `#FFF1E6`, white free edge (1 px crescent at the tip) `#F6E3D3`, nail outline `#7A4A33` 1 px (thinner than the body outline). Nails are short and clean, no polish.
-- **Fingerless gloves (default OP01 outfit):** black `#1E2228`, covering the wrist, palm and the back of the hand up to the finger bases. All fingers and the thumb are bare. Wrist cuff starts 0.03 above the wrist, with a 1 px orange stitch `#FF8A1F` along its upper edge. Back-of-hand knuckle pad `#2B3038`, flat, 0.05 × 0.03. A velcro wrist strap `#2B3038`, 0.012 wide.
+### 7.5 Hands and fingers (applies to every operative; replaces old 7.6)
+- Five fingers per hand, each visibly modeled with 3 segments and a rounded tip, separated by small gaps. Visible lengths: thumb 0.060, index 0.070, middle 0.078, ring 0.072, little 0.058. Thickness at the base: index 0.016, middle 0.017, ring 0.016, little 0.014, thumb 0.019.
+- The whole hand is covered by the dark grey glove; every fingertip has a blocky rounded metal cap. **No claws, no pointed tips, no nails, no skin.**
+- Glove wrist cuff starts 0.03 above the wrist.
 - Hand poses come only from animation. In the rest pose the fingers are slightly curled (about 15° at every joint).
 
-### 7.7 Outfit (OP01)
-| Item | Color and detail |
-|---|---|
-| Tactical jacket | base `#1B2A41`, shade `#121C2D`, highlight `#2B3F5E`; high collar; centre zip line `#8D8178`; two chest pockets with flaps; long sleeves with elastic cuffs; hem at the hip bone |
-| Shirt (visible at the neck) | white `#F4F1EC`, V of 0.05 at the collar |
-| Magazine pouches | two on the left chest, `#2B3038`, each 0.07 × 0.10 × 0.03 (the reload animation takes the new magazine from here) |
-| Scarf | a snug wrap around the neck, draped over both shoulders, front ends hanging 0.30 on the chest, rigidly skinned to Spine2 and shoulder bones (no cloth physics). Base `#A65D2C`; flower motif `#2A1210` with centre `#C27A3C`; swirl lines `#D18E50`; edge band `#3A1A12` 0.01 wide. Motif repeats every 0.12 |
-| Trousers | cargo, `#2F3440`, shade `#1B1E27`, knee seam line, two flap pockets on the thighs |
-| Belt | `#4A2B1B`, 0.03 wide; buckle `#C9A14A`, 0.035 square |
-| Boots | upper `#5A3421`, sole `#1B1512` (0.025 thick), laces `#D8CFC4`, height to 0.08 above the ankle |
-| Team armband | left upper arm, 0.06 wide; Blue team `#2F7BFF`, Red team `#FF4A3D` (shader parameter `team_color`, mask in the atlas alpha) |
-| Team collar stripe | 0.02 wide on the jacket collar edge, `team_color` |
-No helmet, no vest in v1 (P2: armor).
+### 7.6 Team color on the model (NEW)
+- File `Characters/operative_team.gdshader`, parameters: `team_color` (Color), `glow_energy` (float, default 1.0).
+- Glow detection inside the shader: convert the albedo to HSV; a pixel is "glow" if hue is within 170°–215°, saturation ≥ 0.45 and value ≥ 0.45. For glow pixels: `albedo = mix(albedo, team_color * value, 1.0)` and `emission = team_color * glow_energy`. All other pixels are unchanged.
+- `Data/match.json` holds the team colors (Part E). `CharacterVisual.set_team_color(c)` only sets the shader parameter.
+- If the real texture's glow hue is outside 170°–215°, the agent measures the real hue range, changes the numbers in `Data/operatives.json` (`glow_hue_min`, `glow_hue_max`) and logs `D-ART-2`. If the detection still fails (suit pixels turn colored, or glow pixels stay cyan), the agent writes `NOT VERIFIED` and asks the user for an alpha-mask texture. It does not guess.
+- Evidence: `Preview/team_colors_front.png` and `Preview/team_colors_back.png` showing both teams side by side. The glow must be readable at 30 m on the user's phone video.
 
-### 7.8 The eight operatives
-All share mesh, rig and animations. `Data/operatives.json` holds the fields. Default selected: OP01.
-| ID | Name | Skin base | Hair | Hair color | Jacket | Scarf | Notes |
-|---|---|---|---|---|---|---|---|
-| OP01 | Hero | `#C98A62` | H0 short wavy | `#17100F` | `#1B2A41` | copper pattern (7.7) | thin mustache, black studs |
-| OP02 | Nova | `#E0AC84` | H1 ponytail | `#5A2E1B` | `#3A4A2E` | none | no mustache, small gold studs `#C9A14A` |
-| OP03 | Rook | `#8A5A3B` | H2 buzz cut | `#0F0B0A` | `#4A4F57` | olive `#6B7A3A` plain | short beard stubble `#2A1C16` |
-| OP04 | Sable | `#F0C8A6` | H3 bob | `#1A1A2E` | `#5B2A3C` | none | cheek blush stronger 35% |
-| OP05 | Ash | `#B27A55` | H4 side-swept long | `#2B2B2B` | `#2F4F4F` | grey `#8A8D91` plain | eyes iris `#2E4A3B` |
-| OP06 | Ember | `#D49A73` | H5 spiky | `#7A2E1A` | `#6B3B1E` | none | iris `#7A3E1B` |
-| OP07 | Frost | `#EBC09A` | H0 short wavy | `#C9D3DC` | `#2E3F5A` | none | iris `#3D6E8F` |
-| OP08 | Gale | `#A06A48` | H2 buzz cut | `#17100F` | `#3F2E4A` | teal `#2F6F73` plain | thin mustache like OP01 |
-Team colors, nails, glove, boots, belt and trousers are the same for all.
+### 7.7 The operatives
+`Data/operatives.json` has **one** entry in v1: `OP01`, name `Shade`. The operative-select UI shows that single card (the list control stays, so P2 can add more). Bots use the same operative. OP02–OP08 are P2 (idea: different trim and shoulder-stripe patterns; never use cyan or amber for them).
 
-### 7.9 Display rules
-- Allied operatives: a small name plate above the head (text white, outline `#0E1116`, size 14 px equivalent, distance scaled 40–100%), visible through walls up to 50 m, with a blue downward triangle `#2F7BFF`.
-- Enemy operatives: **no name plate, no wallhack**. They are readable by the red `#FF4A3D` armband and collar stripe only.
-- The local player's own character: normal rendering; when the camera is closer than 0.9 m to the head (wall pushes it in), fade the character to alpha 0.35.
+### 7.8 Display rules (replaces old 7.9)
+- Allied operatives: a small name plate above the head (text white, outline `#0E1116`, size 14 px equivalent, distance scaled 40–100%), visible through walls up to 50 m, with a downward triangle in the **local team's color**.
+- Enemy operatives: **no name plate, no wallhack**. They are readable only by their glow color (the other team's color).
+- The local player's own character: normal rendering; when the camera is closer than 0.9 m to the head, fade the character to alpha 0.35.
 
-### 7.10 Model acceptance checklist (`Tools/validate_character.gd` MUST check and print)
+### 7.9 Model acceptance checklist (`Tools/validate_character.gd` MUST check and print)
 1. One MeshInstance3D, one material, ≤ 7,000 triangles.
 2. 65 bones, names equal the Mixamo humanoid names. Godot may rename `mixamorig:` to `mixamorig_`: the code MUST find bones by a normalized name (strip everything up to and including the first `:` or `_` after `mixamorig`), once at load, and print the lookup table.
-3. Height 1.75 ± 0.03 m, feet on y = 0, facing as expected.
-4. No bone has more than 4 influences on a vertex.
-5. Texture 512×512, import compression on.
+3. Height 1.75 ± 0.03 m (after the optional uniform scale of 7.1), feet on y = 0, facing as expected.
+4. No vertex has more than 4 bone influences.
+5. Texture is square, a power of two, **≤ 1024×1024**, import compression on.
 6. In the T-pose, both upper arms are within 8° of the horizontal.
-If any item fails, stop and report. **If the user has not yet supplied the character files, build a clearly named placeholder (`PLACEHOLDER_do_not_ship`) so the rest of the game can be built, and report that in every milestone report.**
+7. **Left/right (NEW):** the 3-fin shoulder and the magazine pouches are on the character's LEFT. In the source file (facing +Z) the character's left is **+X**. The script prints the x-sign of the bone `LeftShoulder`; the visual check is `Preview/validate_front.png` (front view with the text "LEFT" on the character's left). If rendering is impossible, write `NOT VERIFIED` and ask the user to confirm on the M3 video.
+8. **Fingers (NEW):** each of the 10 finger chains (5 per hand) has at least 10 vertices with weight > 0.5. If not, stop and report; fallback is the Mixamo 25-bone "no fingers" rig, which needs a user decision.
+9. **Team recolor (NEW):** 7.6 works for both teams (evidence images exist).
+If any item fails, stop and report. If the user has not yet supplied the character files, build a placeholder named `PLACEHOLDER_do_not_ship` (a black capsule with a glowing visor box and the same `team_color` shader) so the game can be built, and report it in every milestone report.
 
-### 7.11 Asset pipeline (the user's job, agent verifies)
-The user prepares the character with an image-to-3D tool, uploads it to Mixamo for auto-rigging, then downloads every clip of section 8.3 for that same character. Files go to `Characters/mesh/` (first download, with skin) and `Characters/anims/` (others, without skin). The agent MUST NOT download from Mixamo unless it demonstrably has the user's already-logged-in browser; it never asks for or stores a password and never works around a login or captcha. If it cannot download, it writes the checklist of missing files in `Docs/TASKS.md` and continues with the clips that exist.
-
----
+### 7.10 Asset pipeline (v1.0 section 7.11, unchanged)
+The user prepares the character with an image-to-3D tool, uploads it to Mixamo for auto-rigging, then downloads every clip of section 8.3 for that same character. Files go to `Characters/mesh/` (first download, with skin) and `Characters/anims/` (others, without skin). The agent MUST NOT download from Mixamo unless it demonstrably has the user's already-logged-in browser; it never asks for or stores a password and never works around a login or captcha. If it cannot download, it writes the checklist of missing files in `Docs/TASKS.md` and continues with the clips that exist. The agent first compares the imported mesh with the images in `Characters/reference/` and reports visible differences in the M3 report.
 
 ## 8. Rig and animation specification
 
@@ -297,7 +302,7 @@ All P0 clips MUST exist before milestone M4 is accepted. Missing P1 clips: the f
    - `Air`: sequence start → loop → land.
 2. **Upper-body overlay:** a `Blend2` with the filter ON for the bones Spine, Spine1, Spine2, Neck, Head, both Shoulders, Arms, ForeArms, Hands and all finger bones. Input B comes from a one-shot node set that plays `rifle_aim_hold` (ADS), `rifle_fire` (a one-shot per shot), `rifle_reload`, `rifle_equip`, `hit_chest`. Overlay weight smoothing: 0.08 s in, 0.15 s out.
 3. **Procedural modifiers** (after the tree): `AimPitchModifier` (8.2), `LeftHandIK` (8.6), recoil kick (11.6).
-Writing the tree: `CharacterVisual.gd` exposes exactly these methods: `set_move(local_dir: Vector2, speed: float)`, `set_stance(stance: StringName)`, `set_aim_pitch(deg: float)`, `set_ads(on: bool)`, `play_fire()`, `play_reload(reload_time: float, weapon: StringName)`, `cancel_reload()`, `play_jump()`, `play_death(hit_dir: Vector3, headshot: bool)`, `set_expression(id: int)`, `set_team_color(c: Color)`, `set_weapon(id: StringName)`. No other script touches the AnimationTree or Skeleton3D.
+Writing the tree: `CharacterVisual.gd` exposes exactly these methods: `set_move(local_dir: Vector2, speed: float)`, `set_stance(stance: StringName)`, `set_aim_pitch(deg: float)`, `set_ads(on: bool)`, `play_fire()`, `play_reload(reload_time: float, weapon: StringName)`, `cancel_reload()`, `play_jump()`, `play_death(hit_dir: Vector3, headshot: bool)`, `set_expression(id: int)`, `set_team_color(c: Color)`, `set_weapon(id: StringName)`. No other script touches the AnimationTree or Skeleton3D. `set_expression(id)` drives the glow energy of 7.4; `set_team_color(c)` only sets the shader parameter of 7.6.
 
 ### 8.5 Reload (body, hands, rifle, magazine). Rifle class with a 2.3 s reload. Times scale with the weapon's `reload_time` (clip scale = clip length ÷ reload_time, clamped 0.7–1.6; events below are fractions).
 | Time (fraction) | Right hand | Left hand | Rifle | Torso / head / legs | Event |
@@ -321,7 +326,7 @@ Rules: movement speed during reload is ×0.85; sprint does not cancel the reload
 - The finger bones of the left hand curl around the foregrip with fixed per-weapon finger curl values (`left_finger_curl`, default 55°), and the right-hand fingers curl around the grip (`right_finger_curl`, default 50°), the index finger of the right hand is straight along the trigger guard while not firing and bent 30° while firing.
 
 ### 8.7 Stance pose targets (acceptance numbers, measured by `Tools/pose_report.gd` at the idle frame)
-| Stance | Hip joint height | Eye height | Torso lean forward | Knee bend | Feet apart (heel centres) |
+| Stance | Hip joint height | Visor centre height | Torso lean forward | Knee bend | Feet apart (heel centres) |
 |---|---|---|---|---|---|
 | Stand | 0.92 ± 0.04 | 1.62 ± 0.05 | 4° ± 3° | 8° ± 4° | 0.30 ± 0.05 |
 | Crouch | 0.62 ± 0.05 | 1.20 ± 0.06 | 12° ± 4° | 100° ± 10° | 0.35 ± 0.06 |
@@ -562,7 +567,7 @@ Offline, 1 human + 3 bot teammates vs 4 bots, same rules and map as the LAN matc
 
 | Key | Value |
 |---|---|
-| `team_size` | 4 (Blue vs Red) |
+| `team_size` | 4 (Cyan vs Amber) |
 | `kill_limit` | 40 team kills |
 | `time_limit` | 600 s |
 | `countdown` | 5 s (players frozen but can look around) |
@@ -583,7 +588,7 @@ Spawn points: 8 per team (section 15.2). Selection: from the team's 8 points dis
 Team score = team kills. Personal points (for MVP): kill 100, headshot kill +25, assist 40 (damage ≥ 50 on the victim within 5 s before the kill, not the killer), death 0. Stats per player: K, D, A, headshots, damage, accuracy (hits ÷ shots), points. MVP = the highest points in the winning team (in a draw, the highest overall).
 
 ### 13.4 Killfeed and banners
-- Killfeed (top-right, under the settings icon): `[Killer name][weapon icon][headshot icon if any][Victim name]`; teammates in `#2F7BFF` (for the local team's perspective: allies blue, enemies red); max 4 rows, newest on top, each row 5 s, fade 0.4 s; the local player's kills are highlighted with a `#FF8A1F` outline.
+- Killfeed (top-right, under the settings icon): `[Killer name][weapon icon][headshot icon if any][Victim name]`; allies in the local team's color, enemies in the other team's color; max 4 rows, newest on top, each row 5 s, fade 0.4 s; the local player's kills are highlighted with a `text` outline.
 - Center banners (over the crosshair area, y = 28% of the height): "ENEMY DOWN" when you kill (0.8 s), "KILLED BY <name>" for 3 s when you die (with the weapon name), "FIRST BLOOD" on the first kill of the match (1.5 s), "MATCH POINT" when a team reaches 35 kills (once, 1.5 s), "30 SECONDS LEFT" (once, 1.5 s).
 - Streak counters: at 3 kills in 10 s "TRIPLE KILL" (1.2 s), at 5 without dying "RAMPAGE" (1.5 s).
 
@@ -613,7 +618,7 @@ Host-authoritative. The host phone runs the full simulation (players, bots, hits
 - Required Android permissions: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`. No other permission may be requested (no location, no camera, no microphone, no storage).
 
 ### 14.3 Room lobby sync (reliable)
-Team select (Blue/Red, max 4 each), operative select (OP01–OP08), loadout (primary, secondary), ready state, "Fill with bots" toggle (host, default ON), room name (host), the Start button (host, enabled when at least 1 human on each side or bots fill: the host alone may start a match against bots). When a human joins a team that has bots, a bot of that team leaves.
+Team select (Cyan/Amber, max 4 each), operative select (OP01 only in v1; the list control stays), loadout (primary, secondary), ready state, "Fill with bots" toggle (host, default ON), room name (host), the Start button (host, enabled when at least 1 human on each side or bots fill: the host alone may start a match against bots). When a human joins a team that has bots, a bot of that team leaves.
 
 ### 14.4 In-match replication
 - Server physics tick 60 Hz. Snapshots 20 Hz on channel 1. Client input 30 Hz on channel 2.
@@ -642,10 +647,10 @@ Team select (Blue/Red, max 4 each), operative select (OP01–OP08), loadout (pri
 ## 15. Map: "Dustline Yard"
 
 ### 15.1 Concept
-An abandoned desert industrial yard: two team bases at the north and south ends, a large warehouse in the middle, a tower on the west, a ruined building on the east, container rows and low cover between. Three lanes (west, centre, east) with different ranges. It is mirror-symmetric about the x axis (north↔south) so both teams are fair. Size 140 × 100 m (x from −70 to +70, z from −50 to +50). Blue base at **north (−z)**, Red base at **south (+z)**.
+An abandoned desert industrial yard: two team bases at the north and south ends, a large warehouse in the middle, a tower on the west, a ruined building on the east, container rows and low cover between. Three lanes (west, centre, east) with different ranges. It is mirror-symmetric about the x axis (north↔south) so both teams are fair. Size 140 × 100 m (x from −70 to +70, z from −50 to +50). Cyan base (`team_a`) at **north (−z)**, Amber base (`team_b`) at **south (+z)**.
 
 ### 15.2 Spawn points (8 per team, facing the map centre)
-Blue: `(x, 0, z)` with x ∈ {−14, −10, −6, −2, 2, 6, 10, 14} and z alternating −44, −40, −44, −40, −44, −40, −44, −40, yaw facing +z. Red: the same with z → −z (+44, +40, …), facing −z. The base yard is bordered by the perimeter wall behind and sandbag walls in front (15.3, S1–S4), so no spawn point is visible from the opposite base.
+Cyan (`team_a`): `(x, 0, z)` with x ∈ {−14, −10, −6, −2, 2, 6, 10, 14} and z alternating −44, −40, −44, −40, −44, −40, −44, −40, yaw facing +z. Amber (`team_b`): the same with z → −z (+44, +40, …), facing −z. The base yard is bordered by the perimeter wall behind and sandbag walls in front (15.3, S1–S4), so no spawn point is visible from the opposite base.
 
 ### 15.3 Objects (center x, z; size w × d × h in meters; y rests on the ground)
 | ID | Object | Position (x, z) | Size w×d×h | Notes |
@@ -655,20 +660,20 @@ Blue: `(x, 0, z)` with x ∈ {−14, −10, −6, −2, 2, 6, 10, 14} and z alte
 | W1c | Warehouse crates | (−6,−3), (−6,−1.6), (5,3), (5,1.6), (0,0) | 1.2 cubes (the centre one 2.4 × 1.2 × 1.2) | cover inside |
 | T1 | West tower | (−42, 0) | 8 × 8 × 9 | roof platform at 6.0 with a 1.0 m parapet; external stairs along the S wall (width 1.4, 12 steps of 0.5); inner room 3 m high with 1 door on the E side and 2 slits |
 | R1 | East ruined building | (42, 0) | 10 × 8 × 5 | the walls are broken to 1.2 m in places (partial cover); two intact corner pillars 1.0 × 1.0 × 5 |
-| K1–K4 | Containers, blue half | (−24,−22), (−10,−22), (10,−22), (24,−22) | 12 × 2.4 × 2.6 each | K2 and K3 have a second container stacked (not accessible) |
-| K5–K8 | Containers, red half | (−24, 22), (−10, 22), (10, 22), (24, 22) | same | mirror |
+| K1–K4 | Containers, cyan half (`team_a`) | (−24,−22), (−10,−22), (10,−22), (24,−22) | 12 × 2.4 × 2.6 each | K2 and K3 have a second container stacked (not accessible) |
+| K5–K8 | Containers, amber half (`team_b`) | (−24, 22), (−10, 22), (10, 22), (24, 22) | same | mirror |
 | B1–B10 | Concrete barriers | z = −12: x ∈ {−24, −12, 12, 24}; z = +12: the same; plus (−36, ±6) and (36, ±6) | 2.4 × 0.8 × 1.0 | crouch cover |
 | V1–V4 | Wrecked cars | (−30, 12), (30, −12), (−18, −32), (18, 32) | 4.2 × 1.8 × 1.5 | placed at 15° yaw |
 | S1–S4 | Base sandbag walls | (−8, −36), (8, −36), (−8, 36), (8, 36) | 3.0 × 0.6 × 1.0 | |
 | D1–D2 | Dunes | (−50, −25), (50, 25) | radius 12, height 1.5 | gentle slope under 12° |
 | P1–P6 | Ammo crates | (−28, −30), (28, −30), (−28, 30), (28, 30), (−13, 0), (13, 0) | 0.8 × 0.5 × 0.5 | a small orange `#FF8A1F` stripe on the lid |
 | Q1–Q8 | Barrel clusters (3 barrels r 0.3, h 0.9) | (−20, 0), (20, 0), (−34, −14), (34, 14), (−34, 14), (34, −14), (0, −26), (0, 26) | — | |
-| F1–F2 | Team banners | (0, −48) blue, (0, 48) red | 0.1 × 0.1 × 4 poles with a 1.5 × 1.0 flag | color per team |
+| F1–F2 | Team banners | (0, −48) cyan, (0, 48) amber | 0.1 × 0.1 × 4 poles with a 1.5 × 1.0 flag | color per team |
 | PW | Perimeter wall | the border rectangle | 4.0 high, 0.6 thick | an invisible collision to height 20 m behind it |
 Lanes: West lane x −60 to −25 (tower, dune, cars); Centre lane x −15 to +15 (warehouse, barriers); East lane x +25 to +60 (ruined building). Longest sightline: diagonal ≈ 120 m; sniper positions: T1 roof, W1 mezzanine.
 
 ### 15.4 Colors and materials (a single atlas, flat colors with a 6% noise overlay)
-Ground `#B8A57A`; ground detail near objects `#A8956A`; concrete `#9A9A94`; warehouse wall `#8E8A80` with a stripe `#C8A02F` at y = 1.0 (0.3 high); roof `#4B4F55`; perimeter wall `#A39F96`, top cap `#7E7A72`; containers rust `#A5472F`, teal `#2F6F73`, yellow `#C8A02F`, grey-blue `#566A7D` (rotate the colors across K1–K8); wood crates `#8A6A3F`; barrels `#B03A2E` and `#2F6F73`; sandbags `#B8A88A`; cars `#6B6F76` and `#7A4A2A` (rusted, no glass); blue banner `#2F7BFF`, red banner `#FF4A3D`.
+Ground `#B8A57A`; ground detail near objects `#A8956A`; concrete `#9A9A94`; warehouse wall `#8E8A80` with a stripe `#C8A02F` at y = 1.0 (0.3 high); roof `#4B4F55`; perimeter wall `#A39F96`, top cap `#7E7A72`; containers rust `#A5472F`, teal `#2F6F73`, yellow `#C8A02F`, grey-blue `#566A7D` (rotate the colors across K1–K8); wood crates `#8A6A3F`; barrels `#B03A2E` and `#2F6F73`; sandbags `#B8A88A`; cars `#6B6F76` and `#7A4A2A` (rusted, no glass); cyan banner `#2FD0FF`, amber banner `#FFB020`.
 
 ### 15.5 Technical
 - Visual meshes: boxes and simple extrusions only, ≤ 60,000 triangles total, merged per material where possible (`MeshInstance3D` count ≤ 120), one atlas material for all of them.
@@ -676,7 +681,7 @@ Ground `#B8A57A`; ground detail near objects `#A8956A`; concrete `#9A9A94`; ware
 - Navmesh: baked with agent radius 0.35, agent height 1.75, max slope 40°, step height 0.35, cell size 0.25; the mezzanine and tower roof are connected with the stairs.
 - Occlusion/culling: frustum culling only; `visibility_range_end` 160 m for small props (barrels, crates).
 - Ambient: wind loop (section 18). No dynamic objects other than characters.
-- The map file also stores `spawn_points_blue`, `spawn_points_red`, `ammo_crates`, `cover_points` as data nodes read by the code.
+- The map file also stores `spawn_points_team_a`, `spawn_points_team_b`, `ammo_crates`, `cover_points` as data nodes read by the code.
 - A map test MUST check: no spawn point inside a collider, every spawn point connected to every other by the navmesh, every ammo crate reachable, all stairs walkable by the player capsule (no stuck), no gap in the perimeter wall.
 
 ---
@@ -690,12 +695,12 @@ Ground `#B8A57A`; ground detail near objects `#A8956A`; concrete `#9A9A94`; ware
 | `navy` | `#1B2A41` | secondary button fill |
 | `accent` | `#FF8A1F` | primary accent, highlights |
 | `fire` | `#E8742A` | FIRE button fill |
-| `blue` | `#2F7BFF` | Blue team, allies |
-| `red` | `#FF4A3D` | Red team, enemies |
+| `team_a` | `#2FD0FF` | Cyan team |
+| `team_b` | `#FFB020` | Amber team |
 | `hp_good / hp_mid / hp_low` | `#3DDC84` / `#FFC531` / `#FF3B30` | health bar |
 | `text` | `#F4F6F8` | main text |
 | `muted` | `#9AA4B2` | secondary text |
-Fonts: Rajdhani Bold (numbers, titles), Rajdhani SemiBold (labels). Text always has a 2 px outline in `ink` at 80% alpha. Minimum text size 14 px (base space). Minimum touch target 44 × 44 px.
+Fonts: Rajdhani Bold (numbers, titles), Rajdhani SemiBold (labels). Text always has a 2 px outline in `ink` at 80% alpha. Minimum text size 14 px (base space). Minimum touch target 44 × 44 px. The two team colors are the only team indicator in the HUD.
 
 ### 16.2 Element table
 | Element | Position (centre) | Size | Detail |
@@ -711,8 +716,8 @@ Fonts: Rajdhani Bold (numbers, titles), Rajdhani SemiBold (labels). Text always 
 | FIRE-LEFT | (130, 400) | Ø 84 | same look as FIRE at 85% scale |
 | SHOULDER | (240, 400) | Ø 48 | fill `navy`, two-arrows icon |
 | GRENADE (P1) | (1100, 290) | Ø 64 | fill `navy`, grenade icon, count badge |
-| Minimap | (118, 118) | Ø 170 | border `text` 2 px alpha 70%; fill `ink` alpha 55%; radius 60 m; rotates with the camera (setting); local player: an `accent` arrow; allies: `blue` dots Ø 8; enemies: `red` dots Ø 8, shown **only for 1.5 s after they fire** an unsuppressed shot; ammo crates: small orange squares |
-| Score panel | (640, 34) | 300 × 44 | Blue score left (Ø 28 px, `blue`), time centre `MM:SS` (22 px, `text`; turns `hp_low` in the last 30 s), Red score right (`red`); below it small `muted` text "FIRST TO 40" |
+| Minimap | (118, 118) | Ø 170 | border `text` 2 px alpha 70%; fill `ink` alpha 55%; radius 60 m; rotates with the camera (setting); local player: a `text` arrow; allies: dots Ø 8 in the local team's color; enemies: dots Ø 8 in the other team's color, shown **only for 1.5 s after they fire** an unsuppressed shot; ammo crates: small orange squares |
+| Score panel | (640, 34) | 300 × 44 | `team_a` score left (Ø 28 px, `team_a`), time centre `MM:SS` (22 px, `text`; turns `hp_low` in the last 30 s), `team_b` score right (`team_b`); below it small `muted` text "FIRST TO 40" |
 | Ping text | (640, 66) | 12 px | LAN only, color by the ping scale (14.4) |
 | Settings icon | (1232, 40) | 48 × 48 | gear icon |
 | Scoreboard icon | (1176, 40) | 48 × 48 | list icon |
@@ -721,12 +726,12 @@ Fonts: Rajdhani Bold (numbers, titles), Rajdhani SemiBold (labels). Text always 
 | Health bar | (640, 676) | 360 × 14 | 10 segments of 36 × 14 with a 2 px gap (so the visible width is 342); color by health (`hp_good` ≥ 50, `hp_mid` 25–49, `hp_low` < 25); number to its left (20 px); on damage a white ghost segment shrinks over 0.4 s; below 25 health: a red vignette pulse (alpha 0.25 at 1.2 Hz) |
 | Ammo readout | (640, 580) | font 28 px | `30` in `text` and `/ 120` in `muted`; the magazine number turns `hp_low` at ≤ 30% of the magazine; "RELOADING" text (14 px, `accent`) at (640, 556); each weapon-bar slot also shows its own `mag/reserve` in 12 px `muted` |
 | Crosshair | (640, 360) | 4 arms 8 px long, 2 px thick, 1 px `ink` outline, centre dot 2 px | the gap = the current spread in pixels (min 6 px); style options cross/dot/circle; colors white, green `#3DDC84`, cyan `#7FD1FF`, yellow `#FFC531`, red `#FF3B30`, orange `#FF8A1F`; turns red when over an enemy hitbox |
-| Damage indicator | around the crosshair, radius 120 px | arc 40° wide | `red` at 80% alpha, points to the damage source, fades in 0.8 s |
+| Damage indicator | around the crosshair, radius 120 px | arc 40° wide | `hp_low` at 80% alpha, points to the damage source, fades in 0.8 s |
 | Banners | (640, 202) | 32 px text | section 13.4 |
 | Death banner | (640, 260) | 40 px | "KILLED BY <name>" + weapon name + the respawn timer ring |
 | Spawn protection | below the crosshair (640, 420) | 14 px | "PROTECTED" with a shrinking bar |
 | FPS counter | (40, 232) | 12 px | optional, off by default |
-| Teammate markers | in the world | — | blue triangle + name (7.9) |
+| Teammate markers | in the world | — | triangle in the local team's color + name (7.8) |
 Overlap rule: the default layout above has no overlapping touch areas. The HUD editor must warn if a control overlaps another.
 
 ### 16.3 HUD editor (P0 basic, P1 full)
@@ -751,10 +756,10 @@ Overlap rule: the default layout above has no overlapping touch areas. The HUD e
 
 ### 17.3 Screens
 1. **Splash:** `ink` background, the text "STRIKELINE" (Rajdhani Bold 72, `text`) with a 6 px `accent` underline growing left to right in 0.8 s; version text bottom centre (`muted`, 14). No third-party logos.
-2. **Main menu:** background vertical gradient `#0E1116` → `#1B2A41`, diagonal 6 px stripes in `accent` at 5% alpha every 48 px. Left column (x 80): title (Rajdhani Bold 64), then buttons PLAY LAN, TRAINING, LOADOUT, SETTINGS, EXIT (primary for PLAY LAN, secondary for the rest, vertical gap 16). Right half: a 3D showcase of the selected operative in `rifle_idle` on a round platform (Ø 1.6 m, `#2B3038`), a rim light, drag horizontally to turn (yaw only), arrows below to change the operative (name + 3 colour swatches). Top-right: the profile name (tap to edit: 2–16 characters of A–Z a–z 0–9 space and underscore; default `Player` + 4 digits). Bottom-left: version.
-3. **Training setup:** difficulty selector (Easy / Medium / Hard, default Medium), team selector (Blue/Red), Start. Shows "Offline — no network is used".
+2. **Main menu:** background vertical gradient `#0E1116` → `#1B2A41`, diagonal 6 px stripes in `accent` at 5% alpha every 48 px. Left column (x 80): title (Rajdhani Bold 64), then buttons PLAY LAN, TRAINING, LOADOUT, SETTINGS, EXIT (primary for PLAY LAN, secondary for the rest, vertical gap 16). Right half: a 3D showcase of the selected operative in `rifle_idle` on a round platform (Ø 1.6 m, `#2B3038`), a rim light, drag horizontally to turn (yaw only), below it the operative name and a CYAN / AMBER team-colour switch that recolours the glow. Top-right: the profile name (tap to edit: 2–16 characters of A–Z a–z 0–9 space and underscore; default `Player` + 4 digits). Bottom-left: version.
+3. **Training setup:** difficulty selector (Easy / Medium / Hard, default Medium), team selector (CYAN / AMBER), Start. Shows "Offline — no network is used".
 4. **LAN menu:** two cards "HOST ROOM" and "JOIN ROOM" (each 380 × 260). Host: room name field (default `<name>'s Room`), Create. Join: the discovered rooms list (rows 64 high: room, host, `n/8`, status, ping dot), Refresh (auto every 1 s), manual IP field + Join, the hint text of 14.2.
-5. **Room lobby:** top bar: room name and, for the host, "Your IP: x.x.x.x" (a copy button). Two columns BLUE (left) / RED (right), each 4 slot cards 260 × 64: operative icon, name, "BOT" tag or "READY" check; below each column a "JOIN BLUE" / "JOIN RED" button. Bottom row: loadout summary (tap = Loadout screen), READY toggle (clients), START (host), "Fill with bots" switch (host), LEAVE.
+5. **Room lobby:** top bar: room name and, for the host, "Your IP: x.x.x.x" (a copy button). Two columns CYAN (left) / AMBER (right), each 4 slot cards 260 × 64: operative icon, name, "BOT" tag or "READY" check; below each column a "JOIN CYAN" / "JOIN AMBER" button. Bottom row: loadout summary (tap = Loadout screen), READY toggle (clients), START (host), "Fill with bots" switch (host), LEAVE.
 6. **Loadout:** left: lists of primary weapons (all non-pistols) and secondary (pistols); right: a rotating 3D preview of the selected weapon and 4 stat bars (Damage, Fire rate, Range, Control) computed from the data and normalised to 0–1 over the roster; SELECT / BACK.
 7. **Settings:** tabs Controls / Graphics / Audio / HUD / About, items and defaults in section 17.4.
 8. **Loading:** `ink` background, progress bar 480 × 8 (`accent`), tip text (5 tips rotating each 3 s: "Tap ADS for the scope", "Crouch to steady your aim", "Reload behind cover", "Ammo crates refill your ammo", "Stick together with your team"), 4 s max.
@@ -828,8 +833,8 @@ APK ≤ 90 MB. Estimated: engine ≈ 25–30 MB, character + weapons ≈ 4 MB, a
 |---|---|---|---|---|
 | M0 | Repo, CI, skeleton | project, folders (section 5), `Docs/*`, CI producing an APK that shows the title and the FPS | CI green; APK ≤ 20 MB; tests runner works | install; opens landscape fullscreen; shows FPS |
 | M1 | Input and HUD shell | joystick, look, all buttons, safe area, fonts, theme, the HUD editor basics, haptics, multi-touch | touch simulation tests for 2 and 3 simultaneous fingers; no button steals the look finger | every button reacts; joystick floats; two thumbs at once |
-| M2 | Player controller on a graybox | capsule movement, stances, jump, camera rig with collision, aim point, placeholder visual | speed tests equal section 9.1 within 3%; camera never inside walls; the character projects within 0.28–0.40 of the screen width | movement feel, video |
-| M3 | Character import and validation | the user's mesh and clips, `validate_character.gd`, clip gallery PNGs, `anim_speeds.json` | section 7.10 checks pass; no clip has a T-pose, twist or floating-foot failure (8.9) | review the PNGs |
+| M2 | Player controller on a graybox | capsule movement, stances, jump, camera rig with collision, aim point, placeholder visual (7.9 `PLACEHOLDER_do_not_ship`) | speed tests equal section 9.1 within 3%; camera never inside walls; the character projects within 0.28–0.40 of the screen width | movement feel, video |
+| M3 | Character import and validation | the user's mesh and clips (compared against `Characters/reference/`), `validate_character.gd`, `Characters/operative_team.gdshader`, `Preview/validate_front.png`, `Preview/team_colors_front.png`, `Preview/team_colors_back.png`, clip gallery PNGs, `anim_speeds.json`, `D-ART-1` | checklist 7.9 items 1–9 pass; no clip has a T-pose, twist or floating-foot failure (8.9) | review the PNGs |
 | M4 | Locomotion | animation tree (8.4), 8-direction stand and crouch, sprint, jump, spine pitch, body yaw, foot-sliding < 0.05 m per step | tests of 8.7 and 8.9; the upper body faces the camera yaw within 3° in every direction | video: 8 directions × stand/crouch, sprint, jump |
 | M5 | First weapons | Kestrel AR and Sparrow P: attach, IK, fire, ADS, spread, recoil, reload (8.5), FX, hit confirm on dummies, swap | section 8.6 distances; the reload event order test; ammo only changes at `reload_complete`; TTK test | video: fire, ADS, reload standing and crouched |
 | M6 | All weapons and loadout | 17 weapons, loadout screen, stat bars | the weapon test of 11.10 for all 17; TTK table in `PERF.md` | try every weapon |
@@ -891,7 +896,7 @@ These are things this document could not prove. The agent must resolve or report
 | # | Item | Status |
 |---|---|---|
 | G1 | The user's real phone model, RAM and GPU | **unknown (user)** — the Device info screen records it; budgets in 1.1 assume a 4 GB mid-range phone |
-| G2 | The 3D character mesh (OP01 etc.) and the Mixamo clips of 8.3 | **(user)** — must be produced and downloaded by the user; Mixamo search terms are approximate |
+| G2 | The 3D character mesh (OP01 "Shade") and the Mixamo clips of 8.3 | **(user)** — the mesh must match the reference images in `Characters/reference/`; it is produced by the user, the clips are downloaded at M3 |
 | G3 | CC0 sound files for every sound of 18.2 | the agent may download CC0 files if it has network access, otherwise the user supplies them |
 | G4 | The 3D weapon meshes | the agent builds placeholders unless the user supplies models (CC0 sources recorded in `ASSETS.md`) |
 | G5 | Godot 4.5 IK node availability (`TwoBoneIK3D`) | the agent checks; the custom solver of 8.6 is the fallback |
@@ -903,3 +908,5 @@ These are things this document could not prove. The agent must resolve or report
 | G11 | Whether the agent's environment can render screenshots (GPU/Xvfb) | if not, visual evidence comes from the user's phone videos |
 | G12 | Exact Mixamo animation names and lengths | measured at M3 by the agent, recorded in `Docs/ASSETS.md` |
 | G13 | Whether ufbx imports the Mixamo FBX files with correct bone names and scale in Godot 4.5 | checked at M3 |
+| G14 | The glow recolor of 7.6 works on the real texture | checked at M3 |
+| G15 | Left/right orientation of the real mesh | checked at M3 (7.9 item 7) |

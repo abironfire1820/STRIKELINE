@@ -1,0 +1,22 @@
+# PROGRESS
+
+Append-only log so that a different (or weaker) model can continue without the chat history.
+Three lines per task: `done:` · `files:` · `next:`.
+
+---
+
+## 2026-12-07 · M0-setup
+done: repository skeleton for M0 — folder layout of PRD §5, project.godot, export preset, audio bus layout,
+nine Data/*.json files, Docs (PRD copy, DECISIONS, ASSETS, BUILD, PERF, TASKS), CI workflow,
+Tools/check_assets.py, first git commit `M0-setup`.
+files: project.godot, export_presets.cfg, Audio/default_bus_layout.tres, Data/*.json, Docs/*.md,
+.github/workflows/android.yml, Tools/check_assets.py, .gitignore, .gitkeep files.
+next: M00-T01 (see TASKS.md — Splash scene + FPS label + Core autoload + Tests/run_all.gd).
+
+## 2026-12-07 · PRD v1.1 (documentation/data only, no milestone code)
+done: applied PRD patch v1.1 — §7 rewritten for OP01 "Shade" (black stealth suit, full-face helmet),
+new §0.1 small-task rules, teams renamed CYAN `team_a` `#2FD0FF` / AMBER `team_b` `#FFB020` everywhere a
+team means a team, red kept for damage/warning, `accent` no longer means "me".
+files: Docs/PRD.md, Data/operatives.json, Data/match.json, Data/hud_default.json, Docs/DECISIONS.md,
+Docs/TASKS.md, Docs/PROGRESS.md.
+next: M00-T01 — but first push to github.com/abironfire1820/STRIKELINE and confirm the SDK env values.

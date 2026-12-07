@@ -2,7 +2,10 @@
   "schema_version": 1,
 
   "team_size": 4,
-  "teams": ["blue", "red"],
+  "teams": [
+    { "id": "team_a", "name": "CYAN",  "color": "#2FD0FF" },
+    { "id": "team_b", "name": "AMBER", "color": "#FFB020" }
+  ],
   "kill_limit": 40,
   "time_limit": 600.0,
   "countdown": 5.0,
