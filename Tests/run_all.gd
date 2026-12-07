@@ -1,0 +1,142 @@
+extends SceneTree
+
+# Validates the v1.1 data contract and required reference-image files.
+
+const DATA_FILES: Array[String] = [
+	"game",
+	"weapons",
+	"bots",
+	"match",
+	"operatives",
+	"hud_default",
+	"audio",
+	"controls",
+	"network",
+]
+const REFERENCE_FILES: Array[String] = [
+	"front_team_a.png",
+	"back_team_a.png",
+	"front_team_b.png",
+	"back_team_b.png",
+]
+
+var failures: int = 0
+
+
+func _init() -> void:
+	print("=== STRIKELINE TEST RUNNER ===")
+	_test_data_files()
+	_test_teams()
+	_test_operative()
+	_test_hud_palette()
+	_test_reference_images()
+	_test_no_legacy_team_tokens()
+
+	if failures > 0:
+		push_error("TESTS FAILED: %d check(s) failed" % failures)
+		quit(1)
+		return
+
+	print("=== ALL TESTS PASSED ===")
+	quit(0)
+
+
+func _test_data_files() -> void:
+	for file_name: String in DATA_FILES:
+		var path: String = "res://Data/%s.json" % file_name
+		if not FileAccess.file_exists(path):
+			_expect(false, "missing %s" % path)
+			continue
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		_expect(parsed != null, "%s is not valid JSON" % path)
+
+
+func _test_teams() -> void:
+	var match_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/match.json"))
+	if not _expect(match_data is Dictionary, "match.json root must be an object"):
+		return
+
+	var teams: Variant = match_data.get("teams", null)
+	if not _expect(teams is Array, "match.teams must be an array"):
+		return
+
+	var team_a_index: int = teams.find_custom(
+		func(team: Variant) -> bool:
+			return team is Dictionary and team.get("id", "") == "team_a"
+	)
+	var team_b_index: int = teams.find_custom(
+		func(team: Variant) -> bool:
+			return team is Dictionary and team.get("id", "") == "team_b"
+	)
+	if not _expect(team_a_index >= 0, "teams array must contain team_a"):
+		return
+	if not _expect(team_b_index >= 0, "teams array must contain team_b"):
+		return
+
+	var team_a: Dictionary = teams[team_a_index]
+	var team_b: Dictionary = teams[team_b_index]
+	_expect(team_a.get("name", "") == "CYAN", "team_a must be named CYAN")
+	_expect(team_a.get("color", "") == "#2FD0FF", "team_a must use #2FD0FF")
+	_expect(team_b.get("name", "") == "AMBER", "team_b must be named AMBER")
+	_expect(team_b.get("color", "") == "#FFB020", "team_b must use #FFB020")
+	_expect(int(match_data.get("team_size", 0)) == 4, "team_size must be 4")
+
+
+func _test_operative() -> void:
+	var operative_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/operatives.json"))
+	if not _expect(operative_data is Dictionary, "operatives.json root must be an object"):
+		return
+
+	var operatives: Variant = operative_data.get("operatives", null)
+	if not _expect(operatives is Array and operatives.size() == 1, "v1.1 requires exactly one operative"):
+		return
+	var operative: Variant = operatives[0]
+	if not _expect(operative is Dictionary, "operative entry must be an object"):
+		return
+	_expect(operative.get("id", "") == "OP01", "operative id must be OP01")
+	_expect(operative.get("name", "") == "Shade", "operative name must be Shade")
+	_expect(
+		operative.has("glow_energy_by_state")
+			and operative.has("glow_hue_min")
+			and operative.has("glow_hue_max"),
+		"operative is missing glow parameters"
+	)
+
+
+func _test_hud_palette() -> void:
+	var hud_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://Data/hud_default.json"))
+	if not _expect(hud_data is Dictionary, "hud_default.json root must be an object"):
+		return
+	var colors: Variant = hud_data.get("colors", null)
+	if not _expect(colors is Dictionary, "HUD colors must be an object"):
+		return
+	_expect(colors.has("team_a") and colors.has("team_b"), "HUD palette needs team_a and team_b")
+	_expect(colors.get("team_a", "") == "#2FD0FF", "HUD team_a color must be #2FD0FF")
+	_expect(colors.get("team_b", "") == "#FFB020", "HUD team_b color must be #FFB020")
+	_expect(not colors.has("blue") and not colors.has("red"), "HUD palette must not use blue/red team tokens")
+
+
+func _test_reference_images() -> void:
+	for file_name: String in REFERENCE_FILES:
+		var path: String = "res://Characters/reference/%s" % file_name
+		_expect(FileAccess.file_exists(path), "missing reference image %s" % path)
+
+
+func _test_no_legacy_team_tokens() -> void:
+	for file_name: String in DATA_FILES:
+		var path: String = "res://Data/%s.json" % file_name
+		if not FileAccess.file_exists(path):
+			continue
+		var contents: String = FileAccess.get_file_as_string(path)
+		_expect(
+			not contents.contains("\"blue\"") and not contents.contains("\"red\""),
+			"%s contains a legacy blue/red team token" % path
+		)
+
+
+func _expect(condition: bool, message: String) -> bool:
+	if not condition:
+		failures += 1
+		push_error("FAIL: %s" % message)
+		return false
+	return true

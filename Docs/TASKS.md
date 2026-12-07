@@ -28,7 +28,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 
 | Milestone | State | Next action |
 |---|---|---|
-| M0 repo/CI/skeleton | **in progress** — repo pushed to `github.com/abironfire1820/STRIKELINE`, data/docs/CI/preset/buses done, CI proven end to end (APK 33.6 MB, arm64, 4 permissions); only "Headless tests" is red because `Tests/run_all.gd` does not exist yet | add `Core/*`, `UI/Splash.tscn` + FPS label, `Tests/run_all.gd`; then CI green |
+| M0 repo/CI/skeleton | **in progress** — repository pushed; data/docs/CI/preset/buses done, APK export proven (33.6 MB, arm64, 4 permissions); data-contract test runner now passes locally | continue with M00-T02, central `GameConfig` loader; then Core services and Splash/FPS in bounded tasks |
 | M1 input/HUD shell | not started | needs M0 done; **theme tokens are `team_a`/`team_b`, never `blue`/`red`**; `accent` is menu decoration only |
 | M2 player controller | not started | **placeholder visual = `PLACEHOLDER_do_not_ship` of §7.9** (black capsule, glowing visor box, team-colour shader) |
 | M3 character import | blocked on user assets | **in this order:** (1) check `Characters/reference/` has the 4 images, else list them as missing; (2) import mesh; (3) `Tools/validate_character.gd` checks 1–9; (4) `Characters/operative_team.gdshader` + `set_team_color` + `set_expression`; (5) clip gallery PNGs; (6) `Preview/team_colors_front.png` + `Preview/team_colors_back.png`; (7) `D-ART-1` in `DECISIONS.md` |
@@ -43,6 +43,13 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | M12 menus/polish | not started | main-menu 3D showcase = black operative + **team-colour switch** |
 | M13 perf/release | not started | — |
 
+### M0 bounded tasks
+
+| ID | Goal · PRD sections · files · pass check | Status |
+|---|---|---|
+| M00-T01 | Add the headless data-contract runner · PRD §0.1, §20.1, §21.1 · `Tests/run_all.gd` · `GODOT_SILENCE_ROOT_WARNING=1 godot --headless --path . --script res://Tests/run_all.gd` | **done locally**; push will verify CI |
+| M00-T02 | Add the central JSON `GameConfig` loader · PRD §0.2, §5, §21.1 · `Core/GameConfig.gd` + `Tests/run_all.gd` · same headless runner | next |
+
 ---
 
 ## Changelog
@@ -55,9 +62,8 @@ One task = at most 2 files created or edited (plus its test). After every task: 
   without a gradle build), `aapt2 dump badging` step.
 - Verified from the built APK (run 47843900019, probe branch): package `com.strikeline.game`, version
   0.1.0/1, minSdk 24, targetSdk 35, `native-code: 'arm64-v8a'`, exactly 4 LAN permissions, 33.6 MB.
-- Remaining red step: **Headless tests** — `Tests/run_all.gd` is added in the M0 code task (on purpose).
-- The probe branch `ci-export-probe` existed only to run the export without the missing test runner and
-  was deleted afterwards.
+- At the time of the original setup push, the headless test runner was still missing; M00-T01 below adds it.
+- The temporary probe branch used to validate export without tests was deleted afterwards.
 
 ### 2026-12-07 · PRD v1.1 (Teams CYAN/AMBER, one black-stealth operative)
 - `Docs/PRD.md` → version 1.1: §7 replaced (7.1–7.10), new §0.1 (small-task rules for weaker models),
