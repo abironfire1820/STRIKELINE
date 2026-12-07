@@ -6,6 +6,7 @@ const GameConfigScript = preload("res://Core/GameConfig.gd")
 const EventsScript = preload("res://Core/Events.gd")
 const SettingsScript = preload("res://Core/Settings.gd")
 const AudioScript = preload("res://Core/Audio.gd")
+const PoolScript = preload("res://Core/Pool.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -40,6 +41,7 @@ func _init() -> void:
 	_test_events()
 	await _test_settings()
 	_test_audio()
+	_test_pool()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -245,6 +247,25 @@ func _test_audio() -> void:
 	_expect(AudioServer.is_bus_mute(sfx_index), "zero volume should mute the bus to avoid negative infinity")
 	_expect(audio_service.call("set_volume_percent", &"SFX", 100.0), "full volume should be accepted")
 	_expect(not AudioServer.is_bus_mute(sfx_index), "full volume should unmute the bus")
+
+
+func _test_pool() -> void:
+	var first_item: Dictionary = {"id": 1}
+	var second_item: Dictionary = {"id": 2}
+	var pool: RefCounted = PoolScript.new([first_item, second_item])
+	_expect(pool.call("capacity") == 2, "Pool should retain its initial capacity")
+	_expect(pool.call("available_count") == 2, "Pool should expose its initially available items")
+
+	var acquired_first: Variant = pool.call("acquire")
+	var acquired_second: Variant = pool.call("acquire")
+	_expect(acquired_first != null and acquired_second != null, "Pool should acquire available items")
+	_expect(acquired_first != acquired_second, "Pool should not issue one item twice while checked out")
+	_expect(pool.call("acquire") == null, "Pool should return null when exhausted")
+	_expect(pool.call("checked_out_count") == 2, "Pool should track checked-out items")
+	_expect(pool.call("release", acquired_first), "Pool should release an item it issued")
+	_expect(not pool.call("release", acquired_first), "Pool should reject a duplicate release")
+	_expect(pool.call("acquire") == acquired_first, "Pool should reuse a released item")
+	_expect(not pool.call("release", []), "Pool should reject an item it did not issue")
 
 
 func _expect(condition: bool, message: String) -> bool:

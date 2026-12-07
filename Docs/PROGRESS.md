@@ -49,7 +49,13 @@ next: M00-T05 — implement Audio bus defaults/runtime volume service and headle
 done: added a validated AudioService that reads the five bus defaults from audio.json, applies linear
       percentages as bus dB, mutes at zero, and supports runtime bus volume changes; headless tests pass.
 files: Core/Audio.gd, Tests/run_all.gd
-next: M00-T06 — implement and test the object Pool service.
+next: M00-T06 — implement the fixed-capacity object pool and test exhaustion/reuse.
+
+## M00-T06 · fixed-capacity object pool
+done: added a prefilled reusable object pool with acquire/release, optional reset hook, and capacity/exhaustion
+      tracking; headless tests verify uniqueness, exhaustion, duplicate/foreign release rejection, and reuse.
+files: Core/Pool.gd, Tests/run_all.gd
+next: M00-T07 — implement SafeArea helpers and tests.
 
 ## 2026-12-07 · M0-setup (CI + push)
 done: pushed the repo to github.com/abironfire1820/STRIKELINE and made the CI pipeline work end to end —
