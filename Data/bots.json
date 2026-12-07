@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "default_difficulty": "medium",
+  "think_rate_hz": 10,
+  "max_bots_thinking_per_frame": 2,
+  "vision_interval": 0.1,
+  "eye_height_stand": 1.60,
+  "eye_height_crouch": 1.15,
+  "awareness_decay_per_second": 2.0,
+  "noise_error_radius": 4.0,
+  "callout_radius": 30.0,
+  "callout_delay": 0.6,
+
+  "difficulties": {
+    "easy": {
+      "reaction_time": 0.80, "reaction_time_jitter": 0.15,
+      "spot_time_near": 0.60, "spot_time_far": 1.20,
+      "aim_sigma_base": 1.40, "aim_sigma_per_m": 0.030,
+      "aim_turn_speed": 90.0,
+      "burst_len_min": 3, "burst_len_max": 6,
+      "burst_pause_min": 0.45, "burst_pause_max": 0.90,
+      "fov": 100.0, "sight_range": 50.0,
+      "hear_gunshot": 30.0, "hear_sprint_step": 6.0,
+      "memory": 3.0, "cover_use": 0.4
+    },
+    "medium": {
+      "reaction_time": 0.45, "reaction_time_jitter": 0.10,
+      "spot_time_near": 0.35, "spot_time_far": 0.70,
+      "aim_sigma_base": 0.55, "aim_sigma_per_m": 0.0175,
+      "aim_turn_speed": 140.0,
+      "burst_len_min": 4, "burst_len_max": 9,
+      "burst_pause_min": 0.25, "burst_pause_max": 0.60,
+      "fov": 110.0, "sight_range": 70.0,
+      "hear_gunshot": 45.0, "hear_sprint_step": 12.0,
+      "memory": 4.0, "cover_use": 0.8
+    },
+    "hard": {
+      "reaction_time": 0.25, "reaction_time_jitter": 0.06,
+      "spot_time_near": 0.20, "spot_time_far": 0.40,
+      "aim_sigma_base": 0.30, "aim_sigma_per_m": 0.010,
+      "aim_turn_speed": 220.0,
+      "burst_len_min": 6, "burst_len_max": 14,
+      "burst_pause_min": 0.12, "burst_pause_max": 0.35,
+      "fov": 120.0, "sight_range": 90.0,
+      "hear_gunshot": 60.0, "hear_sprint_step": 18.0,
+      "memory": 6.0, "cover_use": 0.95
+    }
+  },
+
+  "behaviour": {
+    "ally_keep_distance": 18.0,
+    "strafe_interval_min": 0.8,
+    "strafe_interval_max": 1.6,
+    "cover_health_threshold": 60,
+    "retreat_health_threshold": 30,
+    "retreat_heal_to": 70,
+    "lost_sight_to_cover": 4.0,
+    "cover_wait_min": 1.5,
+    "cover_wait_max": 4.0,
+    "peek_time_min": 1.2,
+    "peek_time_max": 2.5,
+    "investigate_stop_distance": 10.0,
+    "investigate_look_time": 3.0,
+    "search_wait_time": 3.0,
+    "search_scan_deg": 60.0,
+    "search_timeout": 6.0,
+    "reload_threshold_fraction": 0.30,
+    "advance_speed_mult": 1.0,
+    "shotgun_close_distance": 15.0,
+    "smg_engage_distance": 35.0,
+    "sniper_min_view_distance": 40.0
+  },
+
+  "cover": {
+    "sample_distance": 0.8,
+    "min_obstacle_height": 1.0,
+    "score_not_visible": 30.0,
+    "score_distance_base": 20.0,
+    "score_distance_divisor": 2.0,
+    "score_preferred_distance": 15.0,
+    "preferred_distance_min": 8.0,
+    "preferred_distance_max": 40.0,
+    "score_reserved_penalty": -40.0,
+    "reserved_radius": 5.0,
+    "reevaluate_interval": 1.0,
+    "output_path": "res://World/navmesh/cover_points.json"
+  },
+
+  "loadouts": {
+    "primary_weights": {
+      "ar": 0.40,
+      "smg": 0.30,
+      "dmr": 0.10,
+      "shotgun": 0.10,
+      "sniper": 0.05,
+      "lmg": 0.05
+    },
+    "secondary": "sparrow_p",
+    "operatives": ["OP02", "OP03", "OP04", "OP05", "OP06", "OP07", "OP08"]
+  },
+
+  "names": [
+    "Ziko", "Mira", "Tano", "Rhea", "Juno", "Kabir", "Lena", "Omar",
+    "Sera", "Dax", "Nila", "Rex", "Tia", "Arlo", "Veda", "Bruno"
+  ],
+
+  "tests": {
+    "calibration_distance": 20.0,
+    "calibration_shots": 2000,
+    "calibration_hit_fraction_min": 0.30,
+    "calibration_hit_fraction_max": 0.45,
+    "match_seconds": 600,
+    "match_kills_min": 12,
+    "match_kills_max": 35,
+    "max_stationary_seconds": 12.0,
+    "max_wall_seconds": 3.0,
+    "avg_kill_distance_min": 8.0,
+    "avg_kill_distance_max": 45.0
+  }
+}

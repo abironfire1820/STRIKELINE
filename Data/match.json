@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+
+  "team_size": 4,
+  "teams": ["blue", "red"],
+  "kill_limit": 40,
+  "time_limit": 600.0,
+  "countdown": 5.0,
+  "countdown_look_allowed": true,
+  "overtime_max": 60.0,
+  "respawn_time": 4.0,
+  "spawn_protection": 2.5,
+  "spawn_protection_ends_on_fire": true,
+  "spawn_protection_alpha": 0.40,
+  "friendly_fire": false,
+  "end_freeze": 3.0,
+  "results_time": 15.0,
+
+  "phases": ["Lobby", "Loading", "Countdown", "Live", "Ending", "Results"],
+
+  "spawn_points_per_team": 8,
+  "spawn_discard_enemy_distance": 12.0,
+  "spawn_discard_enemy_visible_distance": 30.0,
+  "spawn_score_enemy_cap": 60.0,
+  "spawn_score_ally_weight": 0.25,
+  "spawn_score_ally_cap": 20.0,
+  "spawn_pick_best": 3,
+
+  "points_kill": 100,
+  "points_headshot_bonus": 25,
+  "points_assist": 40,
+  "assist_damage_threshold": 50,
+  "assist_window": 5.0,
+  "points_death": 0,
+
+  "death_hold_seconds": 3.0,
+  "death_dissolve_seconds": 0.5,
+  "death_dissolve_edge_color": "#FF8A1F",
+
+  "killfeed_rows": 4,
+  "killfeed_row_seconds": 5.0,
+  "killfeed_fade": 0.4,
+  "killfeed_width": 320.0,
+  "killfeed_row_height": 26.0,
+  "killfeed_right_edge": 1256.0,
+  "killfeed_first_row_y": 84.0,
+
+  "banner_enemy_down": 0.8,
+  "banner_killed_by": 3.0,
+  "banner_first_blood": 1.5,
+  "banner_match_point_at": 35,
+  "banner_match_point": 1.5,
+  "banner_time_left_at": 30.0,
+  "banner_time_left": 1.5,
+  "banner_streak_window": 10.0,
+  "banner_streak_kills": 3,
+  "banner_triple_kill": 1.2,
+  "banner_rampage_kills": 5,
+  "banner_rampage": 1.5,
+  "banner_y": 202.0,
+
+  "ammo_crate_radius": 1.2,
+  "ammo_crate_hold": 1.0,
+  "ammo_crate_cooldown": 20.0,
+
+  "health_max": 100,
+  "hitbox_damage_multipliers": {
+    "head": "weapon.head",
+    "chest": 1.0,
+    "stomach": 1.0,
+    "upper_arm": 0.75,
+    "forearm_hand": 0.70,
+    "thigh": 0.75,
+    "shin_foot": 0.65
+  },
+
+  "training": {
+    "humans": 1,
+    "bot_teammates": 3,
+    "bot_enemies": 4,
+    "difficulty_default": "medium",
+    "network_disabled": true
+  }
+}

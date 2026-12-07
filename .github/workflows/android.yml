@@ -1,0 +1,131 @@
+name: android
+
+# PRD §19.2 — builds the APK artifact and runs the headless tests.
+# Android SDK versions below are read from Godot 4.5's official Android export docs
+# (see Docs/BUILD.md); they are NOT VERIFIED yet — adjust only these env values.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.5-stable"
+  GODOT_DIR: "4.5.stable"
+  # SHA-512 of the two official release files, copied from
+  # https://github.com/godotengine/godot/releases/download/4.5-stable/SHA512-SUMS.txt
+  GODOT_EDITOR_SHA512: "b5bd5d8a4dd3f44de1d123361beabaafa4825dd05b5e20fd2bfa540f32594f81d82e7c4e86fae420f4faee77d9def573b570f8b156e9c84a4dc2d5123d09e852"
+  GODOT_TEMPLATES_SHA512: "1643140ac56ba8e6d18be34eb27788ec6a216e4a3f45dbcc3e01caf2b28ae9c8229832061e30200e296a1be46cec61e2b54c6d9df190b921ea1d0ad5f3f25ed1"
+  # NOT VERIFIED (DEC-017): confirm against the Godot 4.5 Android export documentation.
+  ANDROID_BUILD_TOOLS: "34.0.0"
+  ANDROID_PLATFORM: "android-34"
+  MIN_SDK: "24"
+  TARGET_SDK: "34"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build-tools and platform
+        run: |
+          sdkmanager --install "platform-tools" "build-tools;${ANDROID_BUILD_TOOLS}" "platforms;${ANDROID_PLATFORM}"
+          yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Cache Godot editor and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.ANDROID_BUILD_TOOLS }}
+
+      - name: Download Godot editor and export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot ~/.local/share/godot/export_templates
+          curl -sSLo /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          echo "${GODOT_EDITOR_SHA512}  /tmp/godot.zip" | sha512sum -c -
+          unzip -q /tmp/godot.zip -d ~/godot
+          chmod +x ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
+
+          curl -sSLo /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          echo "${GODOT_TEMPLATES_SHA512}  /tmp/templates.tpz" | sha512sum -c -
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          mv /tmp/templates/templates "''${HOME}/.local/share/godot/export_templates/${GODOT_DIR}"
+
+      - name: Asset licence check (fails if ASSETS.md is incomplete)
+        run: python3 Tools/check_assets.py
+
+      - name: Import project
+        run: ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import
+
+      - name: Headless tests
+        run: |
+          if [ ! -f Tests/run_all.gd ]; then
+            echo "TEST FAIL: Tests/run_all.gd is missing (milestone M0 adds it)"
+            exit 1
+          fi
+          ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --script res://Tests/run_all.gd
+
+      - name: Debug keystore
+        run: |
+          if [ -n "${KEYSTORE_BASE64}" ]; then
+            echo "${KEYSTORE_BASE64}" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          fi
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+      - name: Export APK
+        run: |
+          mkdir -p build
+          ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . \
+            --export-debug "Android" build/Strikeline.apk
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.KEYSTORE_PATH }}
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ env.KEYSTORE_PATH }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
+
+      - name: Size gate (APK must be <= 90 MB)
+        run: |
+          ls -l build/
+          SIZE=$(stat -c %s build/Strikeline.apk)
+          echo "APK bytes: $SIZE"
+          if [ "$SIZE" -gt 94371840 ]; then
+            echo "FAIL: APK larger than 90 MB"
+            exit 1
+          fi
+
+      - name: Upload APK and PERF.md
+        uses: actions/upload-artifact@v4
+        with:
+          name: Strikeline-v${{ github.run_number }}
+          path: |
+            build/Strikeline.apk
+            Docs/PERF.md
+          if-no-files-found: error

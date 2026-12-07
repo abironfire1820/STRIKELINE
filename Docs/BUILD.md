@@ -1,0 +1,109 @@
+# BUILD
+
+Two builds exist: **CI** (the one the player installs) and a **local headless** build used for tests.
+
+---
+
+## 1. CI build (the only build that produces the APK)
+
+`.github/workflows/android.yml` runs on every push to `main`, on pull requests, and on manual run.
+It checks the asset licences, imports the project, runs the headless tests, exports a debug-signed
+arm64 APK, checks the size, and uploads `Strikeline-v<run>.apk` + `Docs/PERF.md` as artifacts.
+
+### Versions
+
+| Item | Value | Verified? |
+|---|---|---|
+| Godot | `4.5-stable` (SHA-512 pinned in the workflow) | yes — hashes copied from the official `SHA512-SUMS.txt` |
+| Java | 17 (temurin) | yes |
+| Build-tools | `34.0.0` | **NOT VERIFIED** — confirm from Godot 4.5 Android export docs |
+| Platform | `android-34` | **NOT VERIFIED** |
+| NDK | not needed (export preset uses `use_gradle_build=false`) | yes |
+| min / target SDK | 24 / 34 | yes (PRD §19.1) |
+| Architectures | arm64-v8a only | yes |
+
+Everything NOT VERIFIED is a single `env:` value at the top of the workflow file: change it there, not in
+a step.
+
+### Steps in the job
+
+1. checkout → 2. Java 17 → 3. Android SDK + build-tools/platform → 4. cached Godot editor + export
+templates (SHA-512 verified) → 5. `Tools/check_assets.py` → 6. `--import` → 7. headless tests
+(`Tests/run_all.gd`, non-zero exit fails the job) → 8. keystore (GitHub secret `ANDROID_KEYSTORE_BASE64`
+or a generated debug key) → 9. `--export-debug "Android" build/Strikeline.apk` → 10. size gate 90 MB →
+11. upload artifacts.
+
+### Signing secrets (optional)
+
+| Secret | Content |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | a base64 release keystore, alias `androiddebugkey`, password `android` unless the workflow is edited |
+
+Without the secret the job signs with a throwaway debug key — fine for testing, not for a store upload.
+
+---
+
+## 2. Doing it from a phone browser only (beginner steps)
+
+You need: the GitHub app or a mobile browser, and the project folder on the phone
+(`/storage/emulated/0/Download/langame`).
+
+1. **Create the repository.** In the browser open `github.com`, tap **+** → **New repository**, name it
+   `strikeline`, choose **Private** (the APK is yours), do **not** add a README, tap **Create repository**.
+2. **Upload the project.** On the empty repository page tap **uploading an existing file**. In the phone
+   file picker go to `Download/langame`, select everything (folders included) and upload. If the picker
+   refuses folders, install the GitHub app and use **Repository → Add file → Upload files**, which accepts
+   folders on Android.
+3. **Repeat for the hidden folders.** `.github/` starts with a dot and some pickers hide it. If the
+   workflow file did not arrive, open **Add file → Create new file**, type
+   `.github/workflows/android.yml`, paste the file's contents, **Commit**.
+4. **Run the build.** Tap the **Actions** tab → **android** → **Run workflow** → **Run workflow** (green).
+   The first run takes 10–20 minutes (downloads Godot + templates).
+5. **Get the APK.** When the run turns green, open it, scroll to **Artifacts**, tap
+   `Strikeline-v<n>` to download the ZIP, then open it with a file manager and tap `Strikeline.apk`.
+   Android asks to allow installing from this app — allow it once.
+6. **If the run fails.** Open the red step, read the last 20 lines, and send them to the agent. The two
+   usual causes are an SDK version (fix the `env:` values) and a missing `Tests/run_all.gd`.
+
+---
+
+## 3. Local headless build (tests only, no APK)
+
+This machine cannot export an APK (no Android SDK, no export templates) but **can run GDScript headless**,
+which is what the tests need.
+
+```sh
+# Godot 4.5 arm64 lives inside the proot Ubuntu container (DEC-010)
+proot-distro login ubuntu -- /root/godot-build/Godot_v4.5-stable_linux.arm64 --version
+# -> 4.5.stable.official.876b29033
+
+# run a headless script (this is how every test is run locally)
+proot-distro login ubuntu -- bash -lc 'cd /storage/emulated/0/Download/langame && GODOT_SILENCE_ROOT_WARNING=1 /root/godot-build/Godot_v4.5-stable_linux.arm64 --headless --path . --script res://Tests/run_all.gd'
+```
+
+**Known quirk:** inside proot, `--headless --import` (and the editor import path) ends with
+`double free or corruption (out)` after writing `.godot/`. A plain `--headless --script` run does **not**
+crash (verified: it reads and parses all nine `Data/*.json` and exits 0). So local work uses scripts only;
+the real import step belongs to CI.
+
+
+**No pixels:** there is no GPU and no display server in this environment, so no screenshot, no clip
+gallery PNG and no video can be produced locally. Visual claims stay `NOT VERIFIED` until the user films
+the phone (PRD §20.2).
+
+**No local APK yet:** the Ubuntu container already carries an Android SDK (`build-tools 36.0.0`,
+`platforms android-36 / android-37.0`, `NDK 28.2.13676358`) but **no Godot export templates**
+(`~/.local/share/godot/export_templates/` is empty), so the export step needs a one-time template download
+before an APK can be produced on the phone. Until then the APK comes from CI.
+
+---
+
+## 4. Export preset facts
+
+| Key | Value |
+|---|---|
+| package | `com.strikeline.game` (also in `Data/game.json`) |
+| format | APK |
+| orientation | sensor-landscape, immersive |
+| permissions | INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE — nothing else |
+| excluded from the APK | `Tools/*`, `Tests/*`, `Docs/*`, `Preview/*`, `.github/*`, `*.md` |

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "discovery_port": 47777,
+  "game_port": 47778,
+  "max_clients": 7,
+  "max_players": 8,
+  "channels": {
+    "0": { "name": "events",    "mode": "reliable_ordered" },
+    "1": { "name": "snapshots", "mode": "unreliable_ordered" },
+    "2": { "name": "inputs",    "mode": "unreliable" }
+  },
+
+  "physics_hz": 60,
+  "snapshot_hz": 20,
+  "input_hz": 30,
+  "discovery_broadcast_interval": 1.0,
+  "discovery_room_timeout": 4.0,
+  "discovery_no_room_hint_after": 6.0,
+  "broadcast_address": "255.255.255.255",
+  "broadcast_port": 47777,
+  "discovery_packet": {
+    "key": "g",
+    "value": "STRIKELINE",
+    "fields": ["v", "room", "host", "ip", "port", "n", "max", "state"]
+  },
+  "manual_ip_default_suffix": ".1",
+
+  "input_packet_bytes": 12,
+  "snapshot_player_bytes": 24,
+  "snapshot_position_unit": 0.01,
+  "snapshot_y_offset": 10.0,
+  "snapshot_speed_unit": 0.05,
+  "bandwidth_down_per_client": 12288,
+  "bandwidth_up_per_client": 3072,
+
+  "interpolation_buffer": 0.100,
+  "extrapolation_max": 0.200,
+  "correction_blend_threshold": 0.35,
+  "correction_blend_time": 0.15,
+  "time_offset_smoothing": 2.0,
+
+  "ping_green_below": 40,
+  "ping_yellow_below": 90,
+  "ping_red_at_or_above": 90,
+
+  "disconnect_grace": 1.0,
+  "rejoin_window": 30.0,
+  "background_disconnect_after": 10.0,
+  "host_left_delay": 3.0,
+  "join_timeout": 5.0,
+  "device_id_path": "user://device_id",
+
+  "permissions": ["INTERNET", "ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE", "CHANGE_WIFI_MULTICAST_STATE"],
+  "forbidden_permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "CAMERA", "RECORD_AUDIO", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"],
+
+  "events": [
+    "fire", "hit_confirm", "damage_taken", "kill", "respawn", "phase_changed",
+    "score", "ammo_refill", "grenade_throw", "grenade_explode", "bot_added", "bot_removed"
+  ]
+}

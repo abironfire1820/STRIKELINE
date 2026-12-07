@@ -1,0 +1,24 @@
+# Godot
+.godot/
+*.translation
+export.cfg
+export_credentials.cfg
+
+# Build output
+build/
+*.apk
+*.aab
+*.idsig
+
+# Keystores and secrets (PRD §21.3)
+*.keystore
+*.jks
+*.p12
+.env
+.env.*
+
+# Agent / editor noise
+*.import_cache
+*.tmp
+.DS_Store
+Thumbs.db

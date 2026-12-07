@@ -1,0 +1,22 @@
+{
+  "title": "STRIKELINE",
+  "net_version": 1,
+  "version_name": "0.1.0",
+  "package": "com.strikeline.game",
+  "prone_enabled": false,
+  "hit_flinch_enabled": false,
+  "equip_clip_enabled": false,
+  "grenade_enabled": false,
+  "practice_range_enabled": false,
+  "hud_editor_full": false,
+  "base_width": 1280,
+  "base_height": 720,
+  "min_touch_target_px": 44,
+  "text_outline_px": 2,
+  "text_outline_alpha": 0.8,
+  "toast_seconds": 2.0,
+  "toast_fade_seconds": 0.3,
+  "screen_fade_seconds": 0.25,
+  "splash_seconds": 1.5,
+  "loading_max_seconds": 4.0
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "format": { "codec": "ogg_vorbis", "quality": 5, "sample_rate": 44100, "channels": 1, "peak_dbfs": -1.0, "trim_silence": true, "fade_ms": 5 },
+
+  "buses": {
+    "Master": { "volume_percent": 90 },
+    "SFX":    { "volume_percent": 100 },
+    "UI":     { "volume_percent": 80 },
+    "Music":  { "volume_percent": 60 },
+    "Ambient":{ "volume_percent": 80 }
+  },
+
+  "spatial": {
+    "unit_size": 12.0,
+    "doppler": false,
+    "attenuation_model": "inverse_square_clamped",
+    "max_distance_weapon": 120.0,
+    "max_distance_footstep": 35.0,
+    "max_distance_footstep_sprint": 45.0,
+    "max_distance_reload": 60.0
+  },
+
+  "voice_limit": 24,
+  "priority": ["own_weapon", "enemy_weapon", "hits", "impacts", "footsteps", "others"],
+  "weapon_player_pool": 4,
+
+  "sounds": [
+    { "id": "ui_click",        "file": "res://Audio/ui/ui_click.ogg",        "seconds": [0.05, 0.25], "level_db": -12, "loop": false, "bus": "UI" },
+    { "id": "ui_back",         "file": "res://Audio/ui/ui_back.ogg",         "seconds": [0.05, 0.25], "level_db": -12, "loop": false, "bus": "UI" },
+    { "id": "ui_confirm",      "file": "res://Audio/ui/ui_confirm.ogg",      "seconds": [0.05, 0.25], "level_db": -12, "loop": false, "bus": "UI" },
+    { "id": "ui_toggle",       "file": "res://Audio/ui/ui_toggle.ogg",       "seconds": [0.05, 0.25], "level_db": -12, "loop": false, "bus": "UI" },
+    { "id": "ui_error",        "file": "res://Audio/ui/ui_error.ogg",        "seconds": [0.05, 0.25], "level_db": -12, "loop": false, "bus": "UI" },
+
+    { "id": "ready_on",        "file": "res://Audio/ui/ready_on.ogg",        "seconds": [0.2, 1.0],  "level_db": -10, "loop": false, "bus": "UI" },
+    { "id": "countdown_tick",  "file": "res://Audio/ui/countdown_tick.ogg",  "seconds": [0.2, 1.0],  "level_db": -10, "loop": false, "bus": "UI", "ticks": 5 },
+    { "id": "countdown_go",    "file": "res://Audio/ui/countdown_go.ogg",    "seconds": [0.2, 1.0],  "level_db": -10, "loop": false, "bus": "UI" },
+    { "id": "match_start",     "file": "res://Audio/ui/match_start.ogg",     "seconds": [0.2, 1.0],  "level_db": -10, "loop": false, "bus": "UI" },
+    { "id": "victory",         "file": "res://Audio/ui/victory.ogg",         "seconds": [1.5, 2.5],  "level_db": -10, "loop": false, "bus": "UI" },
+    { "id": "defeat",          "file": "res://Audio/ui/defeat.ogg",          "seconds": [1.5, 2.5],  "level_db": -10, "loop": false, "bus": "UI" },
+    { "id": "draw",            "file": "res://Audio/ui/draw.ogg",            "seconds": [1.5, 2.5],  "level_db": -10, "loop": false, "bus": "UI" },
+    { "id": "killfeed_pop",    "file": "res://Audio/ui/killfeed_pop.ogg",    "seconds": [0.2, 0.2],  "level_db": -12, "loop": false, "bus": "UI" },
+
+    { "id": "fire_pistol",       "file": "res://Audio/sfx/fire_pistol.ogg",       "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+    { "id": "fire_pistol_heavy", "file": "res://Audio/sfx/fire_pistol_heavy.ogg", "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+    { "id": "fire_smg",          "file": "res://Audio/sfx/fire_smg.ogg",          "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+    { "id": "fire_ar",           "file": "res://Audio/sfx/fire_ar.ogg",           "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+    { "id": "fire_ar_heavy",     "file": "res://Audio/sfx/fire_ar_heavy.ogg",     "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+    { "id": "fire_lmg",          "file": "res://Audio/sfx/fire_lmg.ogg",          "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+    { "id": "fire_dmr",          "file": "res://Audio/sfx/fire_dmr.ogg",          "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+    { "id": "fire_sniper",       "file": "res://Audio/sfx/fire_sniper.ogg",       "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+    { "id": "fire_shotgun",      "file": "res://Audio/sfx/fire_shotgun.ogg",      "seconds": [0.2, 0.9], "level_db": -6, "loop": false, "bus": "SFX", "variations": 3, "pitch_jitter": 0.03 },
+
+    { "id": "dry_click",     "file": "res://Audio/sfx/dry_click.ogg",     "seconds": [0.1, 0.1], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "mag_out_light", "file": "res://Audio/sfx/mag_out_light.ogg", "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "mag_out_heavy", "file": "res://Audio/sfx/mag_out_heavy.ogg", "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "pouch_rustle",  "file": "res://Audio/sfx/pouch_rustle.ogg",  "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "mag_in_light",  "file": "res://Audio/sfx/mag_in_light.ogg",  "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "mag_in_heavy",  "file": "res://Audio/sfx/mag_in_heavy.ogg",  "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "bolt_charge",   "file": "res://Audio/sfx/bolt_charge.ogg",   "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "shell_in",      "file": "res://Audio/sfx/shell_in.ogg",      "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "pump",          "file": "res://Audio/sfx/pump.ogg",          "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "bolt_cycle",    "file": "res://Audio/sfx/bolt_cycle.ogg",    "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+    { "id": "equip",         "file": "res://Audio/sfx/equip.ogg",         "seconds": [0.1, 0.5], "level_db": -14, "loop": false, "bus": "SFX" },
+
+    { "id": "impact_sand",     "file": "res://Audio/sfx/impact_sand.ogg",     "seconds": [0.1, 0.3], "level_db": -14, "loop": false, "bus": "SFX", "variations": 3 },
+    { "id": "impact_concrete", "file": "res://Audio/sfx/impact_concrete.ogg", "seconds": [0.1, 0.3], "level_db": -14, "loop": false, "bus": "SFX", "variations": 3 },
+    { "id": "impact_metal",    "file": "res://Audio/sfx/impact_metal.ogg",    "seconds": [0.1, 0.3], "level_db": -14, "loop": false, "bus": "SFX", "variations": 3 },
+    { "id": "impact_flesh",    "file": "res://Audio/sfx/impact_flesh.ogg",    "seconds": [0.1, 0.3], "level_db": -14, "loop": false, "bus": "SFX", "variations": 3 },
+    { "id": "whiz_by",         "file": "res://Audio/sfx/whiz_by.ogg",         "seconds": [0.3, 0.3], "level_db": -16, "loop": false, "bus": "SFX", "variations": 2, "trigger_radius": 2.0 },
+
+    { "id": "hit_body",     "file": "res://Audio/sfx/hit_body.ogg",     "seconds": [0.05, 0.4], "level_db": -10, "loop": false, "bus": "SFX", "spatial": false },
+    { "id": "hit_head",     "file": "res://Audio/sfx/hit_head.ogg",     "seconds": [0.05, 0.4], "level_db": -10, "loop": false, "bus": "SFX", "spatial": false },
+    { "id": "kill_confirm", "file": "res://Audio/sfx/kill_confirm.ogg", "seconds": [0.05, 0.4], "level_db": -10, "loop": false, "bus": "SFX", "spatial": false },
+    { "id": "hurt",         "file": "res://Audio/sfx/hurt.ogg",         "seconds": [0.2, 1.0], "level_db": -10, "loop": false, "bus": "SFX" },
+    { "id": "death_fall",   "file": "res://Audio/sfx/death_fall.ogg",   "seconds": [0.2, 1.0], "level_db": -10, "loop": false, "bus": "SFX" },
+    { "id": "respawn_whoosh","file": "res://Audio/sfx/respawn_whoosh.ogg","seconds": [0.2, 1.0], "level_db": -10, "loop": false, "bus": "SFX" },
+    { "id": "heartbeat_loop","file": "res://Audio/sfx/heartbeat_loop.ogg","seconds": [0.2, 1.0], "level_db": -12, "loop": true, "bus": "SFX", "below_health": 25 },
+
+    { "id": "jump",      "file": "res://Audio/sfx/jump.ogg",      "seconds": [0.1, 0.3], "level_db": -18, "loop": false, "bus": "SFX" },
+    { "id": "land_soft", "file": "res://Audio/sfx/land_soft.ogg", "seconds": [0.1, 0.3], "level_db": -18, "loop": false, "bus": "SFX" },
+    { "id": "land_hard", "file": "res://Audio/sfx/land_hard.ogg", "seconds": [0.1, 0.3], "level_db": -18, "loop": false, "bus": "SFX", "min_fall": 2.0 },
+
+    { "id": "footstep_sand_1",     "file": "res://Audio/sfx/footstep_sand_1.ogg",     "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_sand_2",     "file": "res://Audio/sfx/footstep_sand_2.ogg",     "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_sand_3",     "file": "res://Audio/sfx/footstep_sand_3.ogg",     "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_sand_4",     "file": "res://Audio/sfx/footstep_sand_4.ogg",     "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_concrete_1", "file": "res://Audio/sfx/footstep_concrete_1.ogg", "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_concrete_2", "file": "res://Audio/sfx/footstep_concrete_2.ogg", "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_concrete_3", "file": "res://Audio/sfx/footstep_concrete_3.ogg", "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_concrete_4", "file": "res://Audio/sfx/footstep_concrete_4.ogg", "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_metal_1",    "file": "res://Audio/sfx/footstep_metal_1.ogg",    "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_metal_2",    "file": "res://Audio/sfx/footstep_metal_2.ogg",    "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_metal_3",    "file": "res://Audio/sfx/footstep_metal_3.ogg",    "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+    { "id": "footstep_metal_4",    "file": "res://Audio/sfx/footstep_metal_4.ogg",    "seconds": [0.1, 0.25], "level_db": "per_gait", "loop": false, "bus": "SFX" },
+
+    { "id": "ammo_refill", "file": "res://Audio/sfx/ammo_refill.ogg", "seconds": [0.2, 0.2], "level_db": -12, "loop": false, "bus": "SFX" },
+
+    { "id": "grenade_pin",     "file": "res://Audio/sfx/grenade_pin.ogg",     "seconds": [0.1, 0.8], "level_db": -8, "loop": false, "bus": "SFX" },
+    { "id": "grenade_throw",   "file": "res://Audio/sfx/grenade_throw.ogg",   "seconds": [0.1, 0.8], "level_db": -8, "loop": false, "bus": "SFX" },
+    { "id": "grenade_bounce",  "file": "res://Audio/sfx/grenade_bounce.ogg",  "seconds": [0.1, 0.8], "level_db": -8, "loop": false, "bus": "SFX" },
+    { "id": "grenade_explode", "file": "res://Audio/sfx/grenade_explode.ogg", "seconds": [0.8, 0.8], "level_db": -8, "loop": false, "bus": "SFX" },
+
+    { "id": "wind_loop",       "file": "res://Audio/ambient/wind_loop.ogg",   "seconds": [30.0, 30.0], "level_db": -24, "loop": true, "bus": "Ambient" },
+    { "id": "menu_music_loop", "file": "res://Audio/music/menu_music_loop.ogg","seconds": [60.0, 60.0], "level_db": -14, "loop": true, "bus": "Music", "menu_only": true }
+  ],
+
+  "footsteps": {
+    "surfaces": ["sand", "concrete", "metal"],
+    "stride_walk": 0.70,
+    "stride_jog": 1.10,
+    "stride_sprint": 1.55,
+    "stride_crouch": 0.55,
+    "level_walk_db": -22,
+    "level_jog_db": -18,
+    "level_sprint_db": -14,
+    "level_crouch_db": -28,
+    "level_prone_db": -30,
+    "prone_cloth_interval": 0.8,
+    "pitch_min": 0.95,
+    "pitch_max": 1.05,
+    "no_repeat": true,
+    "silent_when_idle": true,
+    "silent_in_air": true,
+    "silent_when_dead": true,
+    "audible_distance": 35.0,
+    "audible_distance_sprint": 45.0
+  },
+
+  "licensing": {
+    "policy": "CC0 only for gunshots and footsteps; synthesised audio only for UI sounds or as a removable placeholder",
+    "sources": [
+      { "name": "The Free Firearm Sound Library", "license": "CC0", "host": "OpenGameArt", "used_for": "fire_*" },
+      { "name": "Fantozzi's Footsteps (Grass/Sand/Stone)", "license": "CC0", "host": "OpenGameArt", "used_for": "footstep_*" }
+    ],
+    "record_in": "res://Docs/ASSETS.md"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "default": "OP01",
+  "shared": {
+    "outline_color": "#1D1210",
+    "eyebrow_color": "#17100F",
+    "mouth_color": "#7C3B34",
+    "nose_color": "#A96C4B",
+    "skin_deep": "#8A5439",
+    "glove_color": "#1E2228",
+    "glove_pad_color": "#2B3038",
+    "glove_stitch": "#FF8A1F",
+    "trousers": "#2F3440",
+    "trousers_shade": "#1B1E27",
+    "belt": "#4A2B1B",
+    "buckle": "#C9A14A",
+    "boot_upper": "#5A3421",
+    "boot_sole": "#1B1512",
+    "boot_laces": "#D8CFC4",
+    "nail_base": "#E8B9A0",
+    "nail_glint": "#FFF1E6",
+    "nail_edge": "#F6E3D3",
+    "nail_outline": "#7A4A33",
+    "team_blue": "#2F7BFF",
+    "team_red": "#FF4A3D",
+    "armband_width": 0.06,
+    "collar_stripe_width": 0.02,
+    "height": 1.75,
+    "bone_count": 65,
+    "triangle_budget": 7000,
+    "atlas_size": 512
+  },
+  "boots": {
+    "ankle_height": 0.08,
+    "sole_thickness": 0.025,
+    "foot_length": 0.26,
+    "foot_width": 0.10
+  },
+  "hands": {
+    "finger_segments": 3,
+    "rest_curl_deg": 15,
+    "lengths": { "thumb": 0.060, "index": 0.070, "middle": 0.078, "ring": 0.072, "little": 0.058 },
+    "thickness": { "thumb": 0.019, "index": 0.016, "middle": 0.017, "ring": 0.016, "little": 0.014 }
+  },
+  "expressions": {
+    "columns": 3,
+    "rows": 2,
+    "cells": 5,
+    "ids": { "neutral": 0, "firing": 1, "hurt": 2, "dead": 3, "blink": 4 },
+    "blink_seconds": 0.12,
+    "blink_interval_min": 3.0,
+    "blink_interval_max": 5.0,
+    "firing_hold": 0.4,
+    "hurt_hold": 0.35
+  },
+  "operatives": [
+    {
+      "id": "OP01", "name": "Hero",
+      "skin_base": "#C98A62", "skin_shade": "#A96C4B",
+      "blush_color": "#D9806A", "blush_alpha": 0.25,
+      "hair": "H0", "hair_name": "short wavy", "hair_color": "#17100F", "hair_highlight": "#4B3A3C",
+      "jacket": "#1B2A41", "jacket_shade": "#121C2D", "jacket_highlight": "#2B3F5E",
+      "scarf": {
+        "enabled": true,
+        "pattern": "copper_flower",
+        "base": "#A65D2C", "motif": "#2A1210", "motif_center": "#C27A3C",
+        "swirl": "#D18E50", "edge": "#3A1A12",
+        "motif_spacing": 0.12, "edge_width": 0.01, "front_hang": 0.30
+      },
+      "mustache": true, "stubble": false,
+      "iris": "#4A2616", "earring": "#111111"
+    },
+    {
+      "id": "OP02", "name": "Nova",
+      "skin_base": "#E0AC84", "skin_shade": "#BE8C66",
+      "blush_color": "#D9806A", "blush_alpha": 0.25,
+      "hair": "H1", "hair_name": "ponytail", "hair_color": "#5A2E1B", "hair_highlight": "#8A5233",
+      "jacket": "#3A4A2E", "jacket_shade": "#28361F", "jacket_highlight": "#51643F",
+      "scarf": { "enabled": false, "pattern": "none" },
+      "mustache": false, "stubble": false,
+      "iris": "#4A2616", "earring": "#C9A14A"
+    },
+    {
+      "id": "OP03", "name": "Rook",
+      "skin_base": "#8A5A3B", "skin_shade": "#6E4429",
+      "blush_color": "#B0705A", "blush_alpha": 0.20,
+      "hair": "H2", "hair_name": "buzz cut", "hair_color": "#0F0B0A", "hair_highlight": "#3A2C28",
+      "jacket": "#4A4F57", "jacket_shade": "#353941", "jacket_highlight": "#646A74",
+      "scarf": { "enabled": true, "pattern": "plain", "base": "#6B7A3A", "motif": "#4E5A2A", "swirl": "#84945A", "edge": "#3A421F", "edge_width": 0.01, "front_hang": 0.22 },
+      "mustache": false, "stubble": true, "stubble_color": "#2A1C16",
+      "iris": "#4A2616", "earring": "#111111"
+    },
+    {
+      "id": "OP04", "name": "Sable",
+      "skin_base": "#F0C8A6", "skin_shade": "#C9A184",
+      "blush_color": "#E28C7C", "blush_alpha": 0.35,
+      "hair": "H3", "hair_name": "bob", "hair_color": "#1A1A2E", "hair_highlight": "#4A4A6E",
+      "jacket": "#5B2A3C", "jacket_shade": "#3F1C2A", "jacket_highlight": "#7C4258",
+      "scarf": { "enabled": false, "pattern": "none" },
+      "mustache": false, "stubble": false,
+      "iris": "#4A2616", "earring": "#111111"
+    },
+    {
+      "id": "OP05", "name": "Ash",
+      "skin_base": "#B27A55", "skin_shade": "#8F5F3F",
+      "blush_color": "#C98670", "blush_alpha": 0.25,
+      "hair": "H4", "hair_name": "side-swept long", "hair_color": "#2B2B2B", "hair_highlight": "#585858",
+      "jacket": "#2F4F4F", "jacket_shade": "#203737", "jacket_highlight": "#456C6C",
+      "scarf": { "enabled": true, "pattern": "plain", "base": "#8A8D91", "motif": "#6B6E72", "swirl": "#A6A9AD", "edge": "#565A5E", "edge_width": 0.01, "front_hang": 0.22 },
+      "mustache": false, "stubble": false,
+      "iris": "#2E4A3B", "earring": "#111111"
+    },
+    {
+      "id": "OP06", "name": "Ember",
+      "skin_base": "#D49A73", "skin_shade": "#B47B57",
+      "blush_color": "#DE8B72", "blush_alpha": 0.25,
+      "hair": "H5", "hair_name": "spiky", "hair_color": "#7A2E1A", "hair_highlight": "#B2542F",
+      "jacket": "#6B3B1E", "jacket_shade": "#4E2A14", "jacket_highlight": "#8C5630",
+      "scarf": { "enabled": false, "pattern": "none" },
+      "mustache": false, "stubble": false,
+      "iris": "#7A3E1B", "earring": "#111111"
+    },
+    {
+      "id": "OP07", "name": "Frost",
+      "skin_base": "#EBC09A", "skin_shade": "#C79E7C",
+      "blush_color": "#DDA08C", "blush_alpha": 0.25,
+      "hair": "H0", "hair_name": "short wavy", "hair_color": "#C9D3DC", "hair_highlight": "#EDF3F8",
+      "jacket": "#2E3F5A", "jacket_shade": "#1F2C41", "jacket_highlight": "#44597D",
+      "scarf": { "enabled": false, "pattern": "none" },
+      "mustache": false, "stubble": false,
+      "iris": "#3D6E8F", "earring": "#111111"
+    },
+    {
+      "id": "OP08", "name": "Gale",
+      "skin_base": "#A06A48", "skin_shade": "#805335",
+      "blush_color": "#B97A5E", "blush_alpha": 0.25,
+      "hair": "H2", "hair_name": "buzz cut", "hair_color": "#17100F", "hair_highlight": "#3A2C28",
+      "jacket": "#3F2E4A", "jacket_shade": "#2C1F35", "jacket_highlight": "#594269",
+      "scarf": { "enabled": true, "pattern": "plain", "base": "#2F6F73", "motif": "#245457", "swirl": "#3F8C90", "edge": "#1B3E40", "edge_width": 0.01, "front_hang": 0.22 },
+      "mustache": true, "stubble": false,
+      "iris": "#4A2616", "earring": "#111111"
+    }
+  ]
+}
