@@ -32,9 +32,14 @@ jobs:
       # actions/checkout@v4 cannot fetch a repository whose object format is SHA-256
       # (`couldn't find remote ref <sha>`), so the tree is cloned by branch name instead.
       - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
         run: |
-          git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          git -c http.extraheader="${AUTH}" clone --depth 1 --branch "${GITHUB_REF_NAME}" \
             "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git -c http.extraheader="${AUTH}" remote set-url origin \
+            "https://github.com/${GITHUB_REPOSITORY}.git"
           git log --oneline -1
 
       - name: Set up Java 17
