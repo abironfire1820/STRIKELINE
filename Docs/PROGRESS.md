@@ -43,7 +43,13 @@ next: M00-T04 — implement Settings persistence using `user://settings.cfg` and
 done: added default merge, typed value access, live change signal, and ConfigFile persistence at the user path;
       tests use an isolated temporary user config, verify defaults, change notification, save/reload, and cleanup.
 files: Core/Settings.gd, Tests/run_all.gd
-next: M00-T05 — implement the Audio bus/settings service.
+next: M00-T05 — implement Audio bus defaults/runtime volume service and headless tests.
+
+## M00-T05 · Audio bus volume service
+done: added a validated AudioService that reads the five bus defaults from audio.json, applies linear
+      percentages as bus dB, mutes at zero, and supports runtime bus volume changes; headless tests pass.
+files: Core/Audio.gd, Tests/run_all.gd
+next: M00-T06 — implement and test the object Pool service.
 
 ## 2026-12-07 · M0-setup (CI + push)
 done: pushed the repo to github.com/abironfire1820/STRIKELINE and made the CI pipeline work end to end —

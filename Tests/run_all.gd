@@ -5,6 +5,7 @@ extends SceneTree
 const GameConfigScript = preload("res://Core/GameConfig.gd")
 const EventsScript = preload("res://Core/Events.gd")
 const SettingsScript = preload("res://Core/Settings.gd")
+const AudioScript = preload("res://Core/Audio.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -38,6 +39,7 @@ func _init() -> void:
 	_test_game_config()
 	_test_events()
 	await _test_settings()
+	_test_audio()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -213,6 +215,36 @@ func _test_settings() -> void:
 	)
 	_expect(cleanup_error == OK, "Settings test should remove its temporary user config")
 	await process_frame
+
+
+func _test_audio() -> void:
+	var audio_service: RefCounted = AudioScript.new()
+	var audio_data: Dictionary = GameConfigScript.get_data("audio")
+	_expect(audio_service.call("apply_defaults", audio_data), "Audio service should apply configured bus defaults")
+
+	var buses: Dictionary = audio_data["buses"]
+	for bus_name: String in ["Master", "SFX", "UI", "Music", "Ambient"]:
+		var bus_index: int = AudioServer.get_bus_index(bus_name)
+		var expected_percent: float = float(buses[bus_name]["volume_percent"])
+		_expect(bus_index >= 0, "default audio layout should include %s" % bus_name)
+		if bus_index >= 0:
+			var expected_db: float = linear_to_db(expected_percent / 100.0)
+			_expect(
+				is_equal_approx(AudioServer.get_bus_volume_db(bus_index), expected_db),
+				"Audio service should apply %s volume from audio.json" % bus_name
+			)
+			_expect(not AudioServer.is_bus_mute(bus_index), "%s should not be muted by its default" % bus_name)
+
+	_expect(audio_service.call("set_volume_percent", &"SFX", 35.0), "Audio service should accept a valid volume")
+	var sfx_index: int = AudioServer.get_bus_index("SFX")
+	_expect(
+		is_equal_approx(AudioServer.get_bus_volume_db(sfx_index), linear_to_db(0.35)),
+		"Audio service should apply runtime volume changes"
+	)
+	_expect(audio_service.call("set_volume_percent", &"SFX", 0.0), "zero volume should be accepted")
+	_expect(AudioServer.is_bus_mute(sfx_index), "zero volume should mute the bus to avoid negative infinity")
+	_expect(audio_service.call("set_volume_percent", &"SFX", 100.0), "full volume should be accepted")
+	_expect(not AudioServer.is_bus_mute(sfx_index), "full volume should unmute the bus")
 
 
 func _expect(condition: bool, message: String) -> bool:
