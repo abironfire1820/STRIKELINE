@@ -55,13 +55,13 @@ next: M00-T06 — implement the fixed-capacity object pool and test exhaustion/r
 done: added a prefilled reusable object pool with acquire/release, optional reset hook, and capacity/exhaustion
       tracking; headless tests verify uniqueness, exhaustion, duplicate/foreign release rejection, and reuse.
 files: Core/Pool.gd, Tests/run_all.gd
-next: M00-T07 — SafeArea helper; after that M00-T08 — Splash screen scene structure.
+next: M00-T07 — SafeArea helper; then M00-T09 — Splash styling, version text, and underline animation.
 
 ## M00-T08 · Splash screen scene structure
 done: created the Splash Control scene with title, 6 px underline placeholder, and version label; headless
       runner instantiates the scene and checks its named nodes and title contract.
 files: UI/Splash.tscn, Tests/run_all.gd
-next: M00-T09 — apply data-driven Splash styling and title underline animation.
+next: M00-T07 — implement SafeArea helpers and tests before further Splash behavior.
 
 ## 2026-12-07 · M0-setup (CI + push)
 done: pushed the repo to github.com/abironfire1820/STRIKELINE and made the CI pipeline work end to end —
