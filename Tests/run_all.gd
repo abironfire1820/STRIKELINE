@@ -4,6 +4,7 @@ extends SceneTree
 
 const GameConfigScript = preload("res://Core/GameConfig.gd")
 const EventsScript = preload("res://Core/Events.gd")
+const SettingsScript = preload("res://Core/Settings.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -36,6 +37,7 @@ func _init() -> void:
 	_test_no_legacy_team_tokens()
 	_test_game_config()
 	_test_events()
+	await _test_settings()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -176,6 +178,40 @@ func _test_events() -> void:
 		_expect(received[0]["event_name"] == &"test_event", "Events should preserve the event name")
 		_expect(received[0]["payload"] == payload, "Events should preserve the payload")
 	events.queue_free()
+	await process_frame
+
+
+func _test_settings() -> void:
+	var config_path: String = ProjectSettings.globalize_path("user://settings_test.cfg")
+	# Ensure a clean config file for this test
+	DirAccess.remove_absolute(config_path)
+	var settings: RefCounted = SettingsScript.new(config_path)
+	var defaults: Dictionary = {"look_sensitivity": 1.0, "invert_y": false}
+	var changed: Array[Dictionary] = []
+	settings.connect(
+		"settings_changed",
+		func(values: Dictionary) -> void:
+			changed.append(values)
+	)
+
+	var loaded_defaults: Dictionary = settings.call("load_settings", defaults)
+	_expect(loaded_defaults == defaults, "Settings should return supplied defaults when no saved file exists")
+	settings.call("set_value", &"look_sensitivity", 1.4)
+	_expect(changed.size() == 2, "Settings should emit on load and live setting changes")
+	var save_error: Error = settings.call("save_settings")
+	_expect(save_error == OK, "Settings should save values to user://settings.cfg")
+
+	var reloaded: RefCounted = SettingsScript.new(config_path)
+	var loaded_values: Dictionary = reloaded.call("load_settings", defaults)
+	_expect(loaded_values.get("look_sensitivity", 0.0) == 1.4, "Settings should restore a saved value")
+	_expect(loaded_values.get("invert_y", true) == false, "Settings should retain defaults for unset values")
+	_expect(settings.call("get_value", &"look_sensitivity", 0.0) == 1.4, "Settings getter should return live values")
+	settings = null
+	reloaded = null
+	var cleanup_error: Error = DirAccess.remove_absolute(
+		ProjectSettings.globalize_path(config_path)
+	)
+	_expect(cleanup_error == OK, "Settings test should remove its temporary user config")
 	await process_frame
 
 
