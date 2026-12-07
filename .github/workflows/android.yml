@@ -130,6 +130,17 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
 
+      - name: Inspect APK (SDK levels, ABI, permissions)
+        run: |
+          AAPT="${ANDROID_HOME}/build-tools/${ANDROID_BUILD_TOOLS}/aapt2"
+          "$AAPT" dump badging build/Strikeline.apk \
+            | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|uses-permission" | tee apk-facts.txt
+          echo "---"
+          echo "min SDK: $(grep -o "sdkVersion:'[0-9]*'" apk-facts.txt | head -1)"
+          echo "target SDK: $(grep -o "targetSdkVersion:'[0-9]*'" apk-facts.txt | head -1)"
+          echo "native code: $(grep -o "native-code: .*" apk-facts.txt | head -1)"
+          echo "permissions: $(grep -c uses-permission apk-facts.txt)"
+
       - name: Size gate (APK must be <= 90 MB)
         run: |
           ls -l build/
