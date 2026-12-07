@@ -63,6 +63,14 @@ done: created the Splash Control scene with title, 6 px underline placeholder, a
 files: UI/Splash.tscn, Tests/run_all.gd
 next: M00-T07 — implement SafeArea helpers and tests before further Splash behavior.
 
+## M00-T07 · SafeArea bounds helper
+done: added a static SafeArea service that queries `DisplayServer.get_display_safe_area()` on Android
+      (falls back to full 1280×720 in headless), with helpers for top/bottom/left/right insets and
+      a rect adjustment utility; headless tests verify Rect2 shape, non-negative insets, and
+      `apply_to_rect` shrinks correctly.
+files: Core/SafeArea.gd, Tests/run_all.gd
+next: M00-T09 — apply data-driven Splash styling, version text, and underline animation.
+
 ## 2026-12-07 · M0-setup (CI + push)
 done: pushed the repo to github.com/abironfire1820/STRIKELINE and made the CI pipeline work end to end —
       SHA-256 clone workaround, runner SDK, export preset fix, APK inspection step; APK exported

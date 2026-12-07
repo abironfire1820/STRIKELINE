@@ -53,7 +53,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | M00-T04 | Add persistent settings load/get/set/save service · PRD §17.4 · `Core/Settings.gd` + `Tests/run_all.gd` · same headless runner | done; CI run 47872349984 passed |
 | M00-T05 | Add Audio bus volume service using configured defaults · PRD §5, §17.4, §18.1 · `Core/Audio.gd` + `Tests/run_all.gd` · same headless runner | done; CI run 47874054832 passed |
 | M00-T06 | Add fixed-capacity reusable object pool · PRD §4.4, §5, §21.1 · `Core/Pool.gd` + `Tests/run_all.gd` · same headless runner | **done locally**; CI push pending |
-| M00-T07 | Add SafeArea bounds helper · PRD §1.1, §5, §16 · `Core/SafeArea.gd` + `Tests/run_all.gd` · same headless runner | next |
+| M00-T07 | Add SafeArea bounds helper · PRD §1.1, §5, §16 · `Core/SafeArea.gd` + `Tests/run_all.gd` · same headless runner | **done locally**; CI push pending |
 | M00-T08 | Add Splash screen scene structure · PRD §17.3 · `UI/Splash.tscn` + `Tests/run_all.gd` · headless scene node check | done; CI run 47881713628 passed |
 | M00-T09 | Apply data-driven Splash styles, version text, and underline animation · PRD §17.3 · `UI/Splash.gd` + `Tests/run_all.gd` · headless node/style/animation checks | next |
 

@@ -8,6 +8,7 @@ const SettingsScript = preload("res://Core/Settings.gd")
 const AudioScript = preload("res://Core/Audio.gd")
 const PoolScript = preload("res://Core/Pool.gd")
 const SplashScene = preload("res://UI/Splash.tscn")
+const SafeAreaScript = preload("res://Core/SafeArea.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -43,6 +44,7 @@ func _init() -> void:
 	await _test_settings()
 	_test_audio()
 	_test_pool()
+	_test_safe_area()
 	await _test_splash_scene()
 
 	if failures > 0:
@@ -268,6 +270,20 @@ func _test_pool() -> void:
 	_expect(not pool.call("release", acquired_first), "Pool should reject a duplicate release")
 	_expect(pool.call("acquire") == acquired_first, "Pool should reuse a released item")
 	_expect(not pool.call("release", []), "Pool should reject an item it did not issue")
+
+
+func _test_safe_area() -> void:
+	var safe: Rect2 = SafeAreaScript.get_safe_area()
+	_expect(safe is Rect2, "SafeArea.get_safe_area should return a Rect2")
+	_expect(safe.size.x >= 0 and safe.size.y >= 0, "SafeArea insets should be non-negative")
+
+	var base: Rect2 = Rect2(100, 200, 800, 400)
+	var adjusted: Rect2 = SafeAreaScript.apply_to_rect(base)
+	_expect(adjusted is Rect2, "apply_to_rect should return a Rect2")
+	_expect(adjusted.position.x >= base.position.x, "adjusted rect should account for left inset")
+	_expect(adjusted.position.y >= base.position.y, "adjusted rect should account for top inset")
+	_expect(adjusted.size.x <= base.size.x, "adjusted rect width should not exceed base")
+	_expect(adjusted.size.y <= base.size.y, "adjusted rect height should not exceed base")
 
 
 func _test_splash_scene() -> void:
