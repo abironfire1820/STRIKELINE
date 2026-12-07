@@ -86,7 +86,7 @@ jobs:
           curl -sSLo /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
           echo "${GODOT_TEMPLATES_SHA512}  /tmp/templates.tpz" | sha512sum -c -
           unzip -q /tmp/templates.tpz -d /tmp/templates
-          mv /tmp/templates/templates "''${HOME}/.local/share/godot/export_templates/${GODOT_DIR}"
+          mv /tmp/templates/templates "${HOME}/.local/share/godot/export_templates/${GODOT_DIR}"
 
       - name: Asset licence check (fails if ASSETS.md is incomplete)
         run: python3 Tools/check_assets.py
