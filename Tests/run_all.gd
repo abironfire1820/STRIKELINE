@@ -335,7 +335,6 @@ func _test_hud_editor() -> void:
 	_expect(shell.editing, "the shell should stop routing touches while the editor is open")
 	_expect(editor.toolbar.visible and editor.dim.visible, "the editor should show its toolbar over a dimmed HUD")
 	# Slots A/B/C removed by user request (2026-12-08)
-	# _expect(editor.slot_buttons.size() == 3, "the editor should offer slots A, B, C")
 
 	_expect(editor.select("FIRE"), "FIRE should be selectable")
 	_expect(not editor.select("SCORE_PANEL"), "non-editable parts cannot be selected")
@@ -408,14 +407,10 @@ func _test_hud_editor() -> void:
 	_expect(fire_center.distance_to(Vector2(1150, 520)) < 0.5, "Reset should restore the PRD default")
 
 	# Slots A/B/C removed by user request (2026-12-08) - slot tests skipped
-	# editor.set_slot("B")
 	# editor.select("FIRE")
 	# editor.move_selected(Vector2(800, 500))
 	# _expect(is_equal_approx(HudLayoutScript.element("FIRE", shell.layout, "B")["x"], 800.0),
-	# 	"slot B should keep its own FIRE position")
 	# _expect(is_equal_approx(HudLayoutScript.element("FIRE", shell.layout, "A")["x"], 1150.0),
-	# 	"slot A must not change while editing slot B")
-	# editor.set_slot("A")
 
 	editor.start_test()
 	_expect(shell.editing == false and editor.test_mode, "Test mode should let the controls be pressed")
