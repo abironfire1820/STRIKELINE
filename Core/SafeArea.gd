@@ -73,5 +73,7 @@ static func get_right_inset() -> float:
 
 
 # The drawable rectangle after subtracting all four insets.
+# Uses the current real viewport size (may be larger than BASE_SIZE due to expand stretch).
 static func get_safe_rect() -> Rect2:
-	return apply_to_rect(Rect2(Vector2.ZERO, BASE_SIZE))
+	var viewport: Vector2 = HudLayoutScript.viewport_size if HudLayoutScript.has_method("viewport_size") else BASE_SIZE
+	return apply_to_rect(Rect2(Vector2.ZERO, viewport))
