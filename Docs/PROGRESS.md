@@ -166,3 +166,10 @@ done: `HudEditor` overlays the live HUD on a dimmed backdrop with slot A/B/C swi
       test-mode/save/cancel headlessly.
 files: UI/HudEditor.gd, UI/HudShell.gd, Tests/run_all.gd
 next: M01-T11 — temporary HUD TEST entry from the placeholder Main Menu, then build the APK for phone testing.
+
+## M01-T11 · temporary HUD test entries
+done: the placeholder Main Menu now follows the §17.3 left column at x 80 and carries two temporary
+      buttons (DEC-028): HUD TEST opens `UI/HudShell.tscn`, EDIT HUD opens the shell plus the editor
+      overlay; both are removed at M12.
+files: UI/MainMenu.tscn, UI/MainMenu.gd, Tests/run_all.gd
+next: M01-T12 — Android back from the HUD shell returns to the placeholder menu.

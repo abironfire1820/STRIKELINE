@@ -238,3 +238,10 @@ rule and the row is marked "optional, off by default". No other label goes below
 ### DEC-027 · 2026-12-08 · No separate SWAP button in the HUD
 §9.3 lists a SWAP button, but §16.2's element table has no SWAP element; it says "tapping a weapon-bar
 slot swaps". **Decision:** follow §16.2 — the weapon bar is the swap control, no extra button is drawn.
+
+### DEC-028 · 2026-12-08 · Temporary M1 entries in the placeholder Main Menu
+M1's acceptance asks the user to press every HUD button on the phone, but the real menu flow (PLAY LAN,
+TRAINING…) only exists at M12 and the HUD editor must open from Settings → HUD. **Decision:** the placeholder
+Main Menu shows two temporary buttons, **HUD TEST** (opens `UI/HudShell.tscn`) and **EDIT HUD** (opens the
+shell with the editor overlay). They follow the §17.3 left column at x 80. Both are removed at M12 when the
+real menu and Settings screens exist.

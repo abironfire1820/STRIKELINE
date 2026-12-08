@@ -824,8 +824,15 @@ func _test_main_menu() -> void:
 	if main_menu != null:
 		var title: Label = main_menu.get_node_or_null("Title")
 		var fps_label: Label = main_menu.get_node_or_null("FPSLabel")
-		_expect(title != null and title.text == "Main Menu", "MainMenu should show its title")
+		var hud_test: Button = main_menu.get_node_or_null("HudTest")
+		var edit_hud: Button = main_menu.get_node_or_null("EditHud")
+		_expect(title != null and title.text == "STRIKELINE", "MainMenu should show its title")
+		_expect(title != null and is_equal_approx(title.position.x, 80.0),
+			"MainMenu title should sit in the left column at x 80 (§17.3)")
 		_expect(fps_label != null, "MainMenu should have FPSLabel node")
+		_expect(hud_test != null and hud_test.text == "HUD TEST", "M1 temporary HUD TEST entry should exist")
+		_expect(edit_hud != null and edit_hud.text == "EDIT HUD", "M1 temporary EDIT HUD entry should exist")
+		_expect(main_menu.has_method("_open_hud"), "MainMenu should route to the HUD shell")
 		main_menu.queue_free()
 
 
