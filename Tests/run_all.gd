@@ -811,6 +811,7 @@ func _test_hud_shell() -> void:
 	_expect(not shell.buttons.has("PRONE"), "PRONE must be hidden while prone_enabled is false (game.json)")
 	_expect(shell.buttons.has("FIRE") and shell.buttons.has("FIRE_LEFT"), "both fire buttons should exist")
 	_expect(shell.joystick != null, "HUD shell should create the joystick")
+	_expect(not shell.fps_label.visible, "the match HUD keeps Show FPS off (DEC-032)")
 
 	var fire: Control = shell.buttons["FIRE"]
 	var fire_center: Vector2 = fire.global_position + fire.size * 0.5
@@ -943,7 +944,12 @@ func _test_main_menu() -> void:
 		_expect(title != null and title.text == "STRIKELINE", "MainMenu should show its title")
 		_expect(title != null and is_equal_approx(title.position.x, 80.0),
 			"MainMenu title should sit in the left column at x 80 (§17.3)")
-		_expect(fps_label != null, "MainMenu should have FPSLabel node")
+		_expect(fps_label != null, "MainMenu should have one FPSLabel node")
+		_expect(main_menu.get_node_or_null("%FPSLabel") != null,
+			"MainMenu must keep the FPSLabel unique name used by its script")
+		_expect(fps_label != null and is_equal_approx(fps_label.position.y, 695.0)
+			and is_equal_approx(fps_label.position.x, 150.0),
+			"the only FPS meter should sit bottom-left next to the version (DEC-032)")
 		_expect(hud_test != null and hud_test.text == "HUD TEST", "M1 temporary HUD TEST entry should exist")
 		_expect(edit_hud != null and edit_hud.text == "EDIT HUD", "M1 temporary EDIT HUD entry should exist")
 		_expect(main_menu.has_method("_open_hud"), "MainMenu should route to the HUD shell")
@@ -978,8 +984,12 @@ func _test_main_scene() -> void:
 	var splash: Control = SplashScene.instantiate()
 	_expect(splash != null, "Splash scene should instantiate from main_scene")
 	if splash != null:
-		var fps_label: Label = splash.get_node_or_null("FPSLabel")
-		_expect(fps_label != null, "Splash scene should have FPSLabel node")
+		var version: Label = splash.get_node_or_null("Version")
+		var fps_version: Label = splash.get_node_or_null("FPSVersion")
+		_expect(version != null and fps_version != null, "Splash should show the version and one FPS meter")
+		_expect(splash.get_node_or_null("FPSLabel") == null, "Splash must not keep a second FPS label")
+		_expect(fps_version != null and is_equal_approx(fps_version.offset_left, 150.0),
+			"Splash FPS should sit bottom-left next to the version (DEC-032)")
 		splash.queue_free()
 
 

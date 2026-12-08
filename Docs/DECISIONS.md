@@ -269,3 +269,10 @@ it confusing. **Decision:** the editor offers one layout and always edits slot *
 stored `user://hud_layout.json` keeps the §16.3 `slots` structure so the format stays compatible and slots
 can return later without a data migration. All other §16.3 behaviour (snap, size, opacity, Reset, Undo,
 Save, Cancel, Test, overlap warning) stays.
+
+### DEC-032 · 2026-12-08 · One FPS meter, bottom-left beside the version
+The phone test showed duplicate FPS labels (a top-left one plus one beside the version on the menu/splash).
+The user asked for a single FPS meter at the bottom-left corner next to the version. **Decision:** both the
+Splash and the Main Menu draw `vX.Y.Z` at x 20 (bottom-left) and `FPS: n` at x 150 beside it, and no other
+FPS label exists. The match HUD keeps its `FPS_COUNTER` element (PRD §16.2, optional) but hides it, matching
+§17's default "Show FPS off"; it is still positioned by the HUD editor data.

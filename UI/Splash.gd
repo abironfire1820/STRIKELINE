@@ -9,7 +9,6 @@ const GameConfigScript = preload("res://Core/GameConfig.gd")
 @onready var underline: ColorRect = %Underline
 @onready var version_label: Label = %Version
 @onready var fps_version_label: Label = %FPSVersion
-@onready var fps_label: Label = %FPSLabel
 
 var _tween: Tween
 var _underline_target_width: float = 0.0
@@ -33,9 +32,9 @@ func _ready() -> void:
 		var label_font_path: String = text_cfg.get("label_font", "")
 		if label_font_path != "" and ResourceLoader.exists(label_font_path):
 			var font: FontFile = ResourceLoader.load(label_font_path)
-			fps_label.add_theme_font_override("font", font)
-		fps_label.add_theme_font_size_override("font_size", 12)
-		fps_label.add_theme_color_override("font_color", Color(colors.get("text", "#F4F6F8")))
+			fps_version_label.add_theme_font_override("font", font)
+		fps_version_label.add_theme_font_size_override("font_size", 14)
+		fps_version_label.add_theme_color_override("font_color", Color(colors.get("muted", "#9AA4B2")))
 
 
 func _apply_data_driven_styles() -> void:
@@ -94,7 +93,6 @@ func _on_destroyed() -> void:
 
 
 func _process(_delta: float) -> void:
-	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
 	fps_version_label.text = "FPS: %d" % Engine.get_frames_per_second()
 	_splash_elapsed += _delta
 	if _splash_elapsed >= _splash_duration:

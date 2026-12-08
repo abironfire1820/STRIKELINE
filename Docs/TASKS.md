@@ -224,4 +224,5 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | M01-T18 | Stable APK signing so updates install over the previous build · PRD §19.2 · CI workflow, `Docs/BUILD.md` · CI green + APK update test | done |
 | M01-T19 | Keep the grabbed HUD control under the finger on 20:9 phones (anchor offset applied once in `move_element`) and remove the slot switcher from the editor · PRD §16.3 · `Core/HudLayout.gd`, `UI/HudEditor.gd` + tests · headless 1600x720 drag checks | done |
 | M01-T20 | Preserve the grab point while dragging, edit slot A only, and remove the invalid SafeArea/HudLayout autoloads · PRD §16.3 · `UI/HudEditor.gd`, `project.godot` + tests · headless editor + startup checks | done |
+| M01-T21 | Remove duplicate FPS meters; one FPS label bottom-left beside the version, hidden in the match HUD · PRD §16.2, §17 · `UI/Splash.*`, `UI/MainMenu.tscn`, `UI/HudShell.gd` + tests · headless scene checks | done |
 

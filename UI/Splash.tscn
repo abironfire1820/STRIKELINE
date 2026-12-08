@@ -49,49 +49,25 @@ unique_name_in_owner = true
 
 [node name="Version" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -120.0
-offset_top = -42.0
-offset_right = 120.0
-offset_bottom = -18.0
-grow_horizontal = 2
+offset_left = 20.0
+offset_top = -34.0
+offset_right = 140.0
+offset_bottom = -14.0
 text = ""
-horizontal_alignment = 1
 unique_name_in_owner = true
 
 [node name="FPSVersion" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -200.0
-offset_top = -42.0
-offset_right = 200.0
-offset_bottom = -18.0
-grow_horizontal = 2
+offset_left = 150.0
+offset_top = -34.0
+offset_right = 270.0
+offset_bottom = -14.0
 text = "FPS: 0"
-horizontal_alignment = 1
-visible = true
 unique_name_in_owner = true
 
-[node name="FPSLabel" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 40.0
-offset_top = 232.0
-offset_right = 200.0
-offset_bottom = 256.0
-grow_horizontal = 2
-text = "FPS: 0"
-horizontal_alignment = 0
-unique_name_in_owner = true

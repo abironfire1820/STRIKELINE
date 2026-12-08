@@ -60,6 +60,8 @@ func _build_from_data() -> void:
 		"FPS_COUNTER", HudLayoutScript.element("FPS_COUNTER", layout), layout_insets
 	)
 	UiThemeScript.apply_text_style(fps_label, int(text_cfg.get("min_size_px", 14)))
+	# Only the menu/splash shows the FPS meter (DEC-032); §17 leaves Show FPS off in the match.
+	fps_label.visible = false
 	UiThemeScript.apply_text_style(toast_label, int(text_cfg.get("min_size_px", 14)))
 
 	_build_joystick(hud_data)

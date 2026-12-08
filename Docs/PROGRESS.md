@@ -238,3 +238,10 @@ done: dragging keeps the touched point under the finger instead of snapping the 
       scripts, which failed to instantiate at startup.
 files: UI/HudEditor.gd, project.godot, Tests/run_all.gd
 next: CI build and phone test.
+
+## M01-T21 · one FPS meter next to the version
+done: the duplicate FPS labels are gone. Splash and Main Menu show `vX.Y.Z` at the bottom-left (x 20) with
+      `FPS: n` at x 150 beside it; the match HUD keeps the PRD FPS element but hides it (Show FPS off,
+      DEC-032). Splash no longer has the extra top-left label.
+files: UI/Splash.tscn, UI/Splash.gd, UI/MainMenu.tscn, UI/HudShell.gd, Tests/run_all.gd
+next: CI build and phone check of the new FPS row.
