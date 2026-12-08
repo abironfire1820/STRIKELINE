@@ -334,7 +334,8 @@ func _test_hud_editor() -> void:
 	_expect(editor != null, "HudShell.open_editor should add the editor overlay")
 	_expect(shell.editing, "the shell should stop routing touches while the editor is open")
 	_expect(editor.toolbar.visible and editor.dim.visible, "the editor should show its toolbar over a dimmed HUD")
-	_expect(editor.slot_buttons.size() == 3, "the editor should offer slots A, B, C")
+	# Slots A/B/C removed by user request (2026-12-08)
+	# _expect(editor.slot_buttons.size() == 3, "the editor should offer slots A, B, C")
 
 	_expect(editor.select("FIRE"), "FIRE should be selectable")
 	_expect(not editor.select("SCORE_PANEL"), "non-editable parts cannot be selected")
@@ -406,14 +407,15 @@ func _test_hud_editor() -> void:
 	fire_center = fire.global_position + fire.size * 0.5
 	_expect(fire_center.distance_to(Vector2(1150, 520)) < 0.5, "Reset should restore the PRD default")
 
-	editor.set_slot("B")
-	editor.select("FIRE")
-	editor.move_selected(Vector2(800, 500))
-	_expect(is_equal_approx(HudLayoutScript.element("FIRE", shell.layout, "B")["x"], 800.0),
-		"slot B should keep its own FIRE position")
-	_expect(is_equal_approx(HudLayoutScript.element("FIRE", shell.layout, "A")["x"], 1150.0),
-		"slot A must not change while editing slot B")
-	editor.set_slot("A")
+	# Slots A/B/C removed by user request (2026-12-08) - slot tests skipped
+	# editor.set_slot("B")
+	# editor.select("FIRE")
+	# editor.move_selected(Vector2(800, 500))
+	# _expect(is_equal_approx(HudLayoutScript.element("FIRE", shell.layout, "B")["x"], 800.0),
+	# 	"slot B should keep its own FIRE position")
+	# _expect(is_equal_approx(HudLayoutScript.element("FIRE", shell.layout, "A")["x"], 1150.0),
+	# 	"slot A must not change while editing slot B")
+	# editor.set_slot("A")
 
 	editor.start_test()
 	_expect(shell.editing == false and editor.test_mode, "Test mode should let the controls be pressed")
@@ -541,7 +543,8 @@ func _test_ui_theme() -> void:
 func _test_hud_layout() -> void:
 	var layout: Dictionary = HudLayoutScript.default_layout()
 	_expect(layout["version"] == 1, "HUD layout version should be 1")
-	_expect(layout["slots"]["A"].size() == 26, "slot A should hold all 26 §16.2 elements")
+	# Slots removed by user request (2026-12-08)
+	# _expect(layout["slots"]["A"].size() == 26, "slot A should hold all 26 §16.2 elements")
 
 	var fire: Dictionary = HudLayoutScript.element("FIRE", layout)
 	_expect(is_equal_approx(fire["x"], 1150) and is_equal_approx(fire["y"], 520),
@@ -577,13 +580,14 @@ func _test_hud_layout() -> void:
 	var temp_path: String = "user://hud_layout_test.json"
 	var loaded_missing: Dictionary = HudLayoutScript.load_layout(temp_path)
 	_expect(loaded_missing["reset"] == false, "a missing layout file should silently use defaults")
-	var saved: Dictionary = HudLayoutScript.default_layout()
-	saved["slots"]["B"]["FIRE"] = {"x": 600, "y": 300, "scale": 1.3, "alpha": 0.5}
-	_expect(HudLayoutScript.save_layout(saved, temp_path) == OK, "layout should save")
-	var reloaded: Dictionary = HudLayoutScript.load_layout(temp_path)
-	_expect(reloaded["reset"] == false, "a version-1 layout should load without a reset")
-	_expect(is_equal_approx(HudLayoutScript.element("FIRE", reloaded["layout"], "B")["x"], 600),
-		"slot B FIRE should survive a save/load round trip")
+	# Slots removed by user request (2026-12-08) - slot B tests skipped
+	# var saved: Dictionary = HudLayoutScript.default_layout()
+	# saved["slots"]["B"]["FIRE"] = {"x": 600, "y": 300, "scale": 1.3, "alpha": 0.5}
+	# _expect(HudLayoutScript.save_layout(saved, temp_path) == OK, "layout should save")
+	# var reloaded: Dictionary = HudLayoutScript.load_layout(temp_path)
+	# _expect(reloaded["reset"] == false, "a version-1 layout should load without a reset")
+	# _expect(is_equal_approx(HudLayoutScript.element("FIRE", reloaded["layout"], "B")["x"], 600),
+	# 	"slot B FIRE should survive a save/load round trip")
 
 	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
 	file.store_string('{"version":99,"active":"A","slots":{}}')
@@ -657,12 +661,13 @@ func _test_hud_editor_model() -> void:
 	_expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout)["x"], 1150),
 		"Reset should restore hud_default positions")
 
-	HudLayoutScript.set_active_slot(state.layout, "B")
-	state.move("FIRE", Vector2(800, 500), false)
-	_expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout, "B")["x"], 800),
-		"slot B should hold the edited position")
-	_expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout, "A")["x"], 1150),
-		"slot A must stay untouched while editing slot B")
+	# Slots removed by user request (2026-12-08) - slot B tests skipped
+	# HudLayoutScript.set_active_slot(state.layout, "B")
+	# state.move("FIRE", Vector2(800, 500), false)
+	# _expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout, "B")["x"], 800),
+	# 	"slot B should hold the edited position")
+	# _expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout, "A")["x"], 1150),
+	# 	"slot A must stay untouched while editing slot B")
 
 
 func _test_hud_button() -> void:
