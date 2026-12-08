@@ -6,6 +6,7 @@ class_name SafeArea
 # in the 1280x720 design space, so HUD elements can be anchored to the nearest edge.
 
 const BASE_SIZE: Vector2 = Vector2(1280, 720)
+const HudLayoutScript = preload("res://Core/HudLayout.gd")
 
 static var _cached_safe_area: Rect2 = Rect2()
 static var _has_cache: bool = false

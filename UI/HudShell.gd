@@ -49,8 +49,7 @@ func _build_from_data() -> void:
 	else:
 		HudLayoutScript.reset_viewport()
 	var hud_data: Dictionary = HudLayoutScript.data()
-	var safe_area = SafeAreaScript.new()
-	layout_insets = safe_area.get_safe_area()
+	layout_insets = SafeAreaScript.get_safe_area()
 	var loaded: Dictionary = HudLayoutScript.load_layout()
 	layout = loaded["layout"]
 	if loaded["reset"]:
@@ -115,8 +114,7 @@ func _build_buttons(hud_data: Dictionary) -> void:
 
 
 func apply_layout() -> void:
-	var safe_area = SafeAreaScript.new()
-	layout_insets = safe_area.get_safe_area()
+	layout_insets = SafeAreaScript.get_safe_area()
 	if joystick != null:
 		var hud_data: Dictionary = HudLayoutScript.data()
 		var joystick_spec: Dictionary = hud_data.get("spec", {}).get("JOYSTICK", {})
