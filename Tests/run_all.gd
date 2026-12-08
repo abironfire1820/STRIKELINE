@@ -13,6 +13,7 @@ const MainMenuScene = preload("res://UI/MainMenu.tscn")
 const SplashScript = preload("res://UI/Splash.gd")
 const UiThemeScript = preload("res://UI/UiTheme.gd")
 const HudLayoutScript = preload("res://Core/HudLayout.gd")
+const HudButtonScript = preload("res://UI/HudButton.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -52,6 +53,7 @@ func _init() -> void:
 	_test_fonts()
 	_test_ui_theme()
 	_test_hud_layout()
+	_test_hud_button()
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
@@ -446,6 +448,55 @@ func _test_hud_layout() -> void:
 	var unknown: Dictionary = HudLayoutScript.load_layout(temp_path)
 	_expect(unknown["reset"] == true, "an unknown layout version should ask for a reset (toast)")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
+
+
+func _test_hud_button() -> void:
+	var button: Control = HudButtonScript.new()
+	get_root().add_child(button)
+	button.setup("SHOULDER", 48.0, Color("#2FD0FF"), "swap_side", 0.55, false)
+	button.position = Vector2(100, 100)
+
+	_expect(button.button_name == "SHOULDER", "button should keep its element name")
+	_expect(button.touch_diameter >= 44.0, "touch target must be at least 44 px (§16.1)")
+	_expect(button.hit_rect().has_point(Vector2(100 + 24, 100 + 24)), "hit rect should cover the circle")
+	_expect(not button.hit_rect().has_point(Vector2(100 + 80, 100 + 80)), "hit rect should not cover far away")
+
+	var small: Control = HudButtonScript.new()
+	get_root().add_child(small)
+	small.setup("SHOULDER", 30.0, Color.WHITE, "dot", 0.55, false)
+	_expect(is_equal_approx(small.touch_diameter, 44.0), "a 30 px button should grow to a 44 px touch target")
+
+	var taps: Array = []
+	var releases: Array = []
+	button.tapped.connect(func(name: String) -> void: taps.append(name))
+	button.released.connect(func(name: String) -> void: releases.append(name))
+
+	_expect(button.press(0, 1000), "a free finger should press the button")
+	_expect(button.is_pressed, "button should enter the pressed state")
+	_expect(not button.press(1, 1010), "a second finger must not take over a pressed button")
+	button.release(0, 5.0, 1100)
+	_expect(not button.is_pressed, "release should clear the pressed state")
+	_expect(taps.size() == 1 and taps[0] == "SHOULDER", "a short press with 5 px movement is a tap")
+
+	button.press(0, 2000)
+	button.release(0, 4.0, 2600)
+	_expect(taps.size() == 1, "presses longer than 0.3 s are not taps")
+
+	button.press(0, 3000)
+	button.release(0, 30.0, 3050)
+	_expect(taps.size() == 1, "moving more than 12 px is not a tap")
+
+	button.press(0, 4000)
+	button.cancel()
+	_expect(releases.size() == 4 and not button.is_pressed, "cancel should release a held button")
+
+	button.enabled = false
+	_expect(not button.press(2, 5000), "a disabled button cannot be pressed")
+	_expect(not button.contains_point(button.global_position + Vector2(24, 24)),
+		"a disabled button should not receive touches")
+
+	button.queue_free()
+	small.queue_free()
 
 
 func _test_main_menu() -> void:

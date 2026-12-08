@@ -119,3 +119,10 @@ done: `HudLayout` reads all 26 §16.2 elements from `hud_default.json`, resolves
       FIRE/MINIMAP/crosshair positions, clamping, round trip and version reset.
 files: Core/HudLayout.gd, Tests/run_all.gd
 next: M01-T05 — reusable HUD button widget (UI/HudButton.gd).
+
+## M01-T05 · HUD button widget
+done: `HudButton` draws one circular control with its icon, keeps the 44 px minimum touch target,
+      tracks a single finger (tap ≤0.3 s and ≤12 px, hold, slide-off keeps pressed, cancel), applies the
+      data pressed scale/alpha, vibrates 15 ms on press behind a haptics flag, and emits tapped/held/released.
+files: UI/HudButton.gd, Tests/run_all.gd
+next: M01-T06 — floating joystick widget (UI/Joystick.gd).
