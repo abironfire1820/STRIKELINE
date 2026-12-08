@@ -336,7 +336,8 @@ func _test_hud_editor() -> void:
 	_expect(editor != null, "HudShell.open_editor should add the editor overlay")
 	_expect(shell.editing, "the shell should stop routing touches while the editor is open")
 	_expect(editor.toolbar.visible and editor.dim.visible, "the editor should show its toolbar over a dimmed HUD")
-	# Slots A/B/C removed by user request (2026-12-08)
+	# Slots A/B/C removed from the UI by user request (DEC-031); the editor always edits slot A.
+	_expect(HudLayoutScript.active_slot(shell.layout) == "A", "the editor should always edit slot A")
 
 	_expect(editor.select("FIRE"), "FIRE should be selectable")
 	_expect(not editor.select("SCORE_PANEL"), "non-editable parts cannot be selected")
@@ -407,6 +408,33 @@ func _test_hud_editor() -> void:
 	editor.reset_layout()
 	fire_center = fire.global_position + fire.size * 0.5
 	_expect(fire_center.distance_to(Vector2(1150, 520)) < 0.5, "Reset should restore the PRD default")
+
+	# 20:9 phone: the pointer must stay on the grabbed point, not 320 px to the left of it.
+	HudLayoutScript.set_viewport(Vector2(1600, 720))
+	shell.apply_layout()
+	fire_center = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(1470, 520)) < 0.5,
+		"FIRE should render at the real right edge before dragging, got %s" % fire_center)
+	var edge_press := InputEventMouseButton.new()
+	edge_press.button_index = MOUSE_BUTTON_LEFT
+	edge_press.pressed = true
+	edge_press.position = fire_center
+	editor._gui_input(edge_press)
+	var edge_motion := InputEventMouseMotion.new()
+	edge_motion.position = Vector2(1320, 496)
+	editor._gui_input(edge_motion)
+	fire_center = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(1320, 496)) < 0.5,
+		"dragging on a 20:9 phone should keep FIRE under the finger, got %s" % fire_center)
+	var edge_release := InputEventMouseButton.new()
+	edge_release.button_index = MOUSE_BUTTON_LEFT
+	edge_release.position = Vector2(1320, 496)
+	editor._gui_input(edge_release)
+	HudLayoutScript.reset_viewport()
+	editor.reset_layout()
+	fire_center = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(1150, 520)) < 0.5,
+		"FIRE should return to the base centre after the viewport test")
 
 	# Slots A/B/C removed by user request (2026-12-08) - slot tests skipped
 	# editor.select("FIRE")

@@ -223,3 +223,18 @@ done: one test keystore is stored in secret `ANDROID_KEYSTORE_BASE64` (backup in
       the run number. The old install must be uninstalled once.
 files: .github/workflows/android.yml, Docs/BUILD.md, Docs/DECISIONS.md
 next: build and hand the APK to the user.
+
+## M01-T19 · 20:9 drag anchor + no slot switcher
+done: `HudLayout` separates the stored base coordinate from the anchor offset (`anchor_offset`) so a drag
+      on a 20:9 phone no longer adds the right-edge offset twice (controls flew to the right); the editor
+      toolbar no longer shows SLOT A/B/C and edits a single layout.
+files: Core/HudLayout.gd, UI/HudEditor.gd, Tests/run_all.gd
+next: T20 polish on the phone drag feel.
+
+## M01-T20 · grab point, slot A, valid autoloads
+done: dragging keeps the touched point under the finger instead of snapping the centre to it (grab offset
+      kept even when Android delivers both a touch and an emulated mouse press); the editor forces slot A
+      on open (DEC-031); removed the duplicate `[autoload]` entries for the RefCounted SafeArea/HudLayout
+      scripts, which failed to instantiate at startup.
+files: UI/HudEditor.gd, project.godot, Tests/run_all.gd
+next: CI build and phone test.

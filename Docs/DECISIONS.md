@@ -262,3 +262,10 @@ whose signature matches. **Decision:** keep one test keystore (alias `androiddeb
 in the repo secret `ANDROID_KEYSTORE_BASE64` (backup: `Download/strikeline_keystore/`), and set
 `version/code` from `github.run_number` so every build is installable over the previous one. The user must
 uninstall the currently installed APK **once** because it was signed by an old per-run key.
+
+### DEC-031 · 2026-12-08 · HUD editor no longer shows slots A/B/C
+The user asked for the slot switcher to be removed ("slot a,b,c এর দরকার নাই") after the phone test found
+it confusing. **Decision:** the editor offers one layout and always edits slot **A** (forced on open); the
+stored `user://hud_layout.json` keeps the §16.3 `slots` structure so the format stays compatible and slots
+can return later without a data migration. All other §16.3 behaviour (snap, size, opacity, Reset, Undo,
+Save, Cancel, Test, overlap warning) stays.

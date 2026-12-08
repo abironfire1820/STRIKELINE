@@ -26,13 +26,6 @@ Events="*res://Core/Events.gd"
 
 buses/default_bus_layout="res://Audio/default_bus_layout.tres"
 
-
-[autoload]
-
-Events="*res://Core/Events.gd"
-SafeAreaScript="*res://Core/SafeArea.gd"
-HudLayoutScript="*res://Core/HudLayout.gd"
-
 [display]
 
 window/size/viewport_width=1280

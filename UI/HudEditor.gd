@@ -2,7 +2,7 @@ extends Control
 class_name HudEditor
 
 # Basic HUD editor (PRD §16.3): select a control, drag with 8 px snap, size 70–150%,
-# opacity 20–100%, 3 slots, overlap warning, Reset/Undo(20)/Save/Cancel/Test.
+# opacity 20–100%, overlap warning, Reset/Undo(20)/Save/Cancel/Test.
 
 const HudLayoutScript = preload("res://Core/HudLayout.gd")
 const UiThemeScript = preload("res://UI/UiTheme.gd")
@@ -23,10 +23,10 @@ var size_slider: HSlider = null
 var alpha_slider: HSlider = null
 var size_value: Label = null
 var alpha_value: Label = null
-var slot_buttons: Dictionary = {}
 var status_label: Label = null
 var confirm_dialog: ConfirmationDialog = null
 var _pending_save: bool = false
+var drag_offset: Vector2 = Vector2.ZERO
 
 
 func setup(shell_node: Control) -> void:
@@ -39,6 +39,8 @@ func setup(shell_node: Control) -> void:
 
 	var loaded: Dictionary = HudLayoutScript.load_layout(save_path)
 	shell.layout = loaded["layout"]
+	# One visible layout now (DEC-031): always edit slot A even if an old file said B or C.
+	HudLayoutScript.set_active_slot(shell.layout, "A")
 	state.layout = shell.layout
 	shell.apply_layout()
 	queue_redraw()
@@ -106,13 +108,6 @@ func _build_ui() -> void:
 	status_label.custom_minimum_size = Vector2(280, 0)
 	row_top.add_child(status_label)
 
-#	for slot_name: String in ["A", "B", "C"]:
-#		var slot_button := _make_button("SLOT " + slot_name)
-#		slot_button.toggle_mode = true
-#		slot_button.pressed.connect(func() -> void: set_slot(slot_name))
-#		slot_buttons[slot_name] = slot_button
-#		# row_bottom.add_child(slot_button)
-
 	row_bottom.add_child(_make_button("RESET", reset_layout))
 	row_bottom.add_child(_make_button("UNDO", undo))
 	row_bottom.add_child(_make_button("SAVE", func() -> void: save(false)))
@@ -133,8 +128,6 @@ func _build_ui() -> void:
 		save(true)
 	)
 	add_child(confirm_dialog)
-
-#	_refresh_slot_buttons()
 
 
 func _make_label(text_value: String) -> Label:
@@ -166,22 +159,6 @@ func _make_slider(minimum: float, maximum: float, step: float) -> HSlider:
 	slider.custom_minimum_size = Vector2(180, 32)
 	slider.value = 100
 	return slider
-
-#
-#func _refresh_slot_buttons() -> void:
-#	var active: String = HudLayoutScript.active_slot(state.layout)
-#	for slot_name: String in slot_buttons:
-#		slot_buttons[slot_name].button_pressed = slot_name == active
-
-
-func set_slot(_slot_name: String) -> void:
-	HudLayoutScript.set_active_slot(state.layout, "A")
-	shell.layout = state.layout
-	shell.apply_layout()
-#	_refresh_slot_buttons()
-	_update_sliders()
-	queue_redraw()
-
 
 # Selection -----------------------------------------------------------------
 
@@ -346,7 +323,15 @@ func _pointer_down(point: Vector2) -> void:
 	var hit_name: String = _control_under(point)
 	if hit_name != "":
 		select(hit_name)
+		if not dragging:
+			var entry: Dictionary = HudLayoutScript.element(hit_name, state.layout)
+			drag_offset = point - HudLayoutScript.center(hit_name, entry, shell.layout_insets)
 		dragging = true
+
+
+# Keeps the point the finger grabbed under the finger (a centre snap felt like the control jumped).
+func _drag_to(point: Vector2) -> void:
+	move_selected(point - drag_offset)
 
 
 # GUI path: Android touch is emulated as mouse for Controls, so this is the reliable editor input.
@@ -359,14 +344,14 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			dragging = false
 	elif event is InputEventMouseMotion and dragging:
-		move_selected(event.position)
+		_drag_to(event.position)
 	elif event is InputEventScreenTouch:
 		if event.pressed:
 			_pointer_down(event.position)
 		else:
 			dragging = false
 	elif event is InputEventScreenDrag and dragging:
-		move_selected(event.position)
+		_drag_to(event.position)
 
 
 # Touch path: Android can deliver drags here without a GUI mouse motion, so move from ScreenDrag too.
@@ -378,7 +363,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch and not event.pressed:
 		dragging = false
 	elif event is InputEventScreenDrag and dragging:
-		move_selected(event.position)
+		_drag_to(event.position)
 
 
 func _draw() -> void:

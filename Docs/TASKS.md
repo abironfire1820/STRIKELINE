@@ -222,4 +222,6 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | M01-T16 | Android back must step back, not quit the app · PRD §17.1 · `project.godot`, `UI/MainMenu.gd`, `UI/HudShell.gd` + test · headless notification checks | done |
 | M01-T17 | Fix HUD editor drag on the phone (`ScreenDrag` in `_input`) · PRD §16.3 · `UI/HudEditor.gd` + test · headless touch-drag check | done |
 | M01-T18 | Stable APK signing so updates install over the previous build · PRD §19.2 · CI workflow, `Docs/BUILD.md` · CI green + APK update test | done |
+| M01-T19 | Keep the grabbed HUD control under the finger on 20:9 phones (anchor offset applied once in `move_element`) and remove the slot switcher from the editor · PRD §16.3 · `Core/HudLayout.gd`, `UI/HudEditor.gd` + tests · headless 1600x720 drag checks | done |
+| M01-T20 | Preserve the grab point while dragging, edit slot A only, and remove the invalid SafeArea/HudLayout autoloads · PRD §16.3 · `UI/HudEditor.gd`, `project.godot` + tests · headless editor + startup checks | done |
 
