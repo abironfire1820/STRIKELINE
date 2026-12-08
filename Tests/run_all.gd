@@ -58,6 +58,7 @@ func _init() -> void:
 	_test_hud_button()
 	_test_joystick()
 	await _test_hud_shell()
+	await _test_multi_touch()
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
@@ -608,6 +609,67 @@ func _test_hud_shell() -> void:
 	shell.handle_release(1, Vector2(700, 300))
 	shell.handle_release(2, fire_center)
 	_expect(shell.active_fingers() == 0 and not fire.is_pressed, "all fingers should release cleanly")
+
+	shell.queue_free()
+	await process_frame
+
+
+func _test_multi_touch() -> void:
+	var shell: Control = HudShellScene.instantiate()
+	get_root().add_child(shell)
+	await process_frame
+
+	var looks: Array[Vector2] = []
+	var moves: Array[Vector2] = []
+	shell.look_delta.connect(func(value: Vector2) -> void: looks.append(value))
+	shell.move_input.connect(func(value: Vector2) -> void: moves.append(value))
+
+	# Buttons win even when they sit inside the look zone (SETTINGS) or the joystick zone (FIRE-LEFT).
+	_expect(shell.handle_press(0, Vector2(1232, 40)) == "button", "SETTINGS inside the look zone is still a button")
+	_expect(shell.handle_press(1, Vector2(130, 400)) == "button", "FIRE-LEFT inside the joystick zone is still a button")
+	shell.handle_release(0, Vector2(1232, 40))
+	shell.handle_release(1, Vector2(130, 400))
+
+	# Two fingers on two buttons are independent.
+	var fire: Control = shell.buttons["FIRE"]
+	var ads: Control = shell.buttons["ADS"]
+	var fire_center: Vector2 = fire.global_position + fire.size * 0.5
+	var ads_center: Vector2 = ads.global_position + ads.size * 0.5
+	_expect(shell.handle_press(0, fire_center) == "button", "finger 0 on FIRE")
+	_expect(shell.handle_press(1, ads_center) == "button", "finger 1 on ADS at the same time")
+	_expect(fire.is_pressed and ads.is_pressed, "both buttons should be pressed together")
+	shell.handle_release(0, fire_center)
+	_expect(not fire.is_pressed and ads.is_pressed, "releasing FIRE must not release ADS")
+
+	# A finger that slides off a button keeps it pressed until release.
+	var reload: Control = shell.buttons["RELOAD"]
+	var reload_center: Vector2 = reload.global_position + reload.size * 0.5
+	_expect(shell.handle_press(2, reload_center) == "button", "finger 2 on RELOAD")
+	shell.handle_drag(2, Vector2(700, 300))
+	_expect(reload.is_pressed, "sliding off a button keeps it pressed (PRD §9.2)")
+	shell.handle_release(2, Vector2(700, 300))
+	_expect(not reload.is_pressed, "release ends the slid-off button")
+	_expect(ads.is_pressed, "ADS is still held by finger 1")
+	shell.handle_release(1, ads_center)
+
+	# A joystick finger that slides into the look zone stays the joystick.
+	_expect(shell.handle_press(0, Vector2(100, 600)) == "joystick", "finger 0 starts the joystick")
+	var move_count_before: int = moves.size()
+	shell.handle_drag(0, Vector2(700, 300))
+	_expect(moves.size() > move_count_before, "joystick keeps emitting after leaving its zone")
+	_expect(looks.size() == 0, "joystick drag must not become a look drag")
+	_expect(shell.handle_press(1, Vector2(300, 600)) == "", "a second touch cannot join the active joystick")
+	shell.handle_release(0, Vector2(700, 300))
+
+	# Three fingers, released out of order.
+	shell.handle_press(0, Vector2(120, 600))
+	shell.handle_press(1, Vector2(800, 300))
+	shell.handle_press(2, fire_center)
+	shell.handle_release(1, Vector2(800, 300))
+	_expect(shell.active_fingers() == 2 and fire.is_pressed, "releasing the look finger leaves stick and FIRE")
+	shell.handle_release(2, fire_center)
+	shell.handle_release(0, Vector2(120, 600))
+	_expect(shell.active_fingers() == 0, "all three fingers released")
 
 	shell.queue_free()
 	await process_frame

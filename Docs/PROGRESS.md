@@ -142,3 +142,11 @@ done: `HudShell` builds the 11 visible §16.2 buttons (PRONE stays hidden becaus
       never pressing buttons; FPS label and reset toast included.
 files: UI/HudShell.tscn, UI/HudShell.gd, Tests/run_all.gd
 next: M01-T08 — explicit 2- and 3-finger multi-touch tests.
+
+## M01-T08 · multi-touch acceptance tests
+done: simulated 2- and 3-finger sessions prove: buttons inside the look/joystick zones still win, two
+      buttons press independently, sliding off keeps a button pressed, a look finger dragged over FIRE
+      never presses it, a joystick finger leaving its zone stays a joystick, and out-of-order releases
+      only free the matching finger (PRD §9.2, §20.1 M1).
+files: Tests/run_all.gd
+next: M01-T09 — HUD editor model (Core/HudLayout.gd).
