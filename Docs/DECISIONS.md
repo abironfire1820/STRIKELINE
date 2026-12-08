@@ -276,3 +276,11 @@ The user asked for a single FPS meter at the bottom-left corner next to the vers
 Splash and the Main Menu draw `vX.Y.Z` at x 20 (bottom-left) and `FPS: n` at x 150 beside it, and no other
 FPS label exists. The match HUD keeps its `FPS_COUNTER` element (PRD §16.2, optional) but hides it, matching
 §17's default "Show FPS off"; it is still positioned by the HUD editor data.
+
+### DEC-033 · 2026-12-08 · Prone collider height and the missing stand↔prone timings
+PRD §9.1 gives `capsule_height_prone` 0.50 m with `capsule_radius` 0.35 m, but Godot's `CapsuleShape3D`
+cannot be shorter than `2 × radius` (0.70 m). **Decision:** the logical `capsule_height` follows the PRD
+(0.50 m, used by camera/spread/animations later) while the collider is clamped to 0.70 m and stays centred
+on the feet. Prone is P1 and `game.json.prone_enabled` is false, so the stance is implemented but
+`set_stance(PRONE)`/`toggle_prone()` refuse while the flag is off. PRD lists no stand↔prone transition time;
+a direct toggle uses `stance_crouch_to_prone` (0.35 s) going down and `stance_prone_to_crouch` (0.40 s) going up.

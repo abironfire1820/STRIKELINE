@@ -65,7 +65,7 @@ func _init() -> void:
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
-	_test_player_controller()
+	await _test_player_controller()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -957,18 +957,192 @@ func _test_main_menu() -> void:
 
 
 func _test_player_controller() -> void:
-	var controller: Node = PlayerControllerScript.new()
-	root.add_child(controller)
+	var world := Node3D.new()
+	world.name = "PlayerTestWorld"
+	root.add_child(world)
+
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = 1
+	floor_body.collision_mask = 0
+	var floor_collision := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(60, 1, 60)
+	floor_collision.shape = floor_box
+	floor_body.add_child(floor_collision)
+	floor_body.position = Vector3(0, -0.5, 0)
+	world.add_child(floor_body)
+
+	var controller: CharacterBody3D = PlayerControllerScript.new()
+	controller.position = Vector3(0, 0.02, 0)
+	world.add_child(controller)
 	await process_frame
-	_expect(controller != null, "PlayerController should instantiate")
+
 	_expect(controller is CharacterBody3D, "PlayerController must be a CharacterBody3D")
-	_expect(controller.walk_speed > 0.0, "walk_speed should be loaded from controls.json")
-	_expect(controller.jog_speed > 0.0, "jog_speed should be loaded from controls.json")
-	_expect(controller.sprint_speed > 0.0, "sprint_speed should be loaded from controls.json")
-	_expect(controller.gravity > 0.0, "gravity should be loaded from controls.json")
-	_expect(controller.jump_velocity > 0.0, "jump_velocity should be loaded from controls.json")
-	controller.queue_free()
+	_expect(controller.walk_speed > 0.0 and controller.jog_speed > 0.0 and controller.sprint_speed > 0.0,
+		"movement speeds should be loaded from controls.json")
+	_expect(controller.stance == PlayerControllerScript.Stance.STAND, "the player starts standing")
+	_expect(is_equal_approx(controller.capsule_height, 1.75), "the stand capsule should be 1.75 m")
+	_expect(controller.collision_shape != null and controller.collision_shape.shape is CapsuleShape3D,
+		"the controller should own a capsule collider")
+	_expect(is_equal_approx(controller.speed_limit(), 4.2),
+		"the default gait is jog (4.2 m/s), got %.2f" % controller.speed_limit())
+
+	# §0.2: the numbers live in controls.json and must stay consistent with each other.
+	var controls: Dictionary = GameConfigScript.get_data("controls")
+	var expected_height: float = float(controls.get("jump_height_expected", 0.90))
+	var theoretical: float = controller.jump_velocity * controller.jump_velocity / (2.0 * controller.gravity)
+	_expect(absf(theoretical - expected_height) < 0.02,
+		"jump_velocity 6.0 / gravity 20.0 should give the expected 0.90 m, got %.2f" % theoretical)
+	_expect(is_equal_approx(float(controller.stance_durations["stand_crouch"]), 0.20)
+		and is_equal_approx(float(controller.stance_durations["crouch_stand"]), 0.25)
+		and is_equal_approx(float(controller.stance_durations["crouch_prone"]), 0.35)
+		and is_equal_approx(float(controller.stance_durations["prone_crouch"]), 0.40),
+		"stance transition times should come from controls.json")
+
+	await _physics_steps(6)
+	_expect(controller.is_on_floor(), "the controller should settle on the test floor")
+
+	# --- stances (§9.1) ---
+	_expect(not controller.set_stance(PlayerControllerScript.Stance.PRONE),
+		"prone must be refused while game.json has prone_enabled=false")
+	controller.prone_enabled = true
+	_expect(controller.set_stance(PlayerControllerScript.Stance.CROUCH), "stand to crouch should start")
+	_expect(is_equal_approx(controller.capsule_height, 1.75),
+		"the capsule must not snap to the crouch height on the first frame")
+	await _physics_steps(8)
+	_expect(controller.capsule_height < 1.75 and controller.capsule_height > 1.2,
+		"the capsule height should change smoothly, got %.2f" % controller.capsule_height)
+	await _physics_steps(8)
+	_expect(absf(controller.capsule_height - 1.20) < 0.01,
+		"the crouch capsule should end at 1.20 m, got %.2f" % controller.capsule_height)
+	_expect(is_equal_approx(controller.speed_limit(), 2.3), "crouch speed should be 2.3 m/s")
+
+	controller.move_input = Vector2(0, 1)
+	await _physics_steps(30)
+	_expect(absf(controller.current_speed - 2.3) < 2.3 * 0.03,
+		"crouch movement should reach 2.3 m/s within 3%%, got %.2f" % controller.current_speed)
+	controller.move_input = Vector2.ZERO
+	await _physics_steps(20)
+	_expect(controller.current_speed < 0.05, "released movement should decelerate to a stop")
+
+	# A ceiling at 1.40 m blocks the 1.75 m stand-up.
+	var ceiling := StaticBody3D.new()
+	ceiling.collision_layer = 1
+	ceiling.collision_mask = 0
+	var ceiling_collision := CollisionShape3D.new()
+	var ceiling_box := BoxShape3D.new()
+	ceiling_box.size = Vector3(4, 0.2, 4)
+	ceiling_collision.shape = ceiling_box
+	ceiling.add_child(ceiling_collision)
+	ceiling.position = Vector3(0, 1.5, 0)
+	world.add_child(ceiling)
+	await _physics_steps(1)
+	_expect(not controller.has_headroom(1.75), "a 1.40 m ceiling should be detected")
+	_expect(not controller.set_stance(PlayerControllerScript.Stance.STAND),
+		"standing up under a low ceiling must be blocked")
+	_expect(controller.stance == PlayerControllerScript.Stance.CROUCH,
+		"a blocked stand-up should leave the player crouched")
+	ceiling.position = Vector3(0, 2.5, 0)
+	await _physics_steps(1)
+	_expect(controller.has_headroom(1.75), "2.40 m of space should allow standing")
+	_expect(controller.set_stance(PlayerControllerScript.Stance.STAND), "crouch to stand should start")
+	await _physics_steps(20)
+	_expect(absf(controller.capsule_height - 1.75) < 0.01,
+		"the stand capsule should end at 1.75 m, got %.2f" % controller.capsule_height)
+	ceiling.queue_free()
+	await _physics_steps(2)
+
+	# prone (P1) works but stays hidden behind prone_enabled
+	_expect(controller.set_stance(PlayerControllerScript.Stance.PRONE), "stand to prone should start")
+	await _physics_steps(3)
+	_expect(controller.capsule_height < 1.75 and controller.capsule_height > 0.50,
+		"the prone height should ease in, got %.2f" % controller.capsule_height)
+	await _physics_steps(25)
+	_expect(absf(controller.capsule_height - 0.50) < 0.01,
+		"the prone logical height should be 0.50 m, got %.2f" % controller.capsule_height)
+	_expect(is_equal_approx(controller.speed_limit(), 1.1), "prone speed should be 1.1 m/s")
+	var prone_capsule: CapsuleShape3D = controller.collision_shape.shape
+	_expect(absf(prone_capsule.height - 0.70) < 0.001,
+		"the prone collider is clamped to 2x radius (DEC-033), got %.2f" % prone_capsule.height)
+	_expect(not controller.set_stance(PlayerControllerScript.Stance.PRONE),
+		"setting the current stance again should be ignored")
+	_expect(controller.set_stance(PlayerControllerScript.Stance.STAND), "prone to stand should be allowed")
+	await _physics_steps(30)
+	_expect(absf(controller.capsule_height - 1.75) < 0.01,
+		"the player should return to the stand height, got %.2f" % controller.capsule_height)
+
+	# --- jump (§9.1) ---
+	var jumps: Array = []
+	controller.jumped.connect(func() -> void: jumps.append(true))
+	controller.jump_cooldown = 0.6
+	await _physics_steps(10)
+
+	# jump_cooldown refuses a second jump even after being put back on the floor
+	controller.request_jump()
+	await _physics_steps(1)
+	_expect(jumps.size() == 1, "a grounded jump request should jump, got %d" % jumps.size())
+	_expect(controller.velocity.y > 0.0, "a jump should give upward velocity")
+	controller.global_position = Vector3(0, 0.05, 0)
+	controller.velocity = Vector3(0, -1.0, 0)
+	await _physics_steps(2)
+	_expect(controller.is_on_floor(), "the body should be back on the floor for the cooldown check")
+	controller.request_jump()
+	await _physics_steps(1)
+	_expect(jumps.size() == 1, "jump_cooldown 0.6 s must refuse a second jump")
+
+	await _physics_steps(45)
+	_expect(controller.is_on_floor(), "the player should land inside the jump test window")
+
+	# jump height 0.90 m
+	var base_y: float = controller.global_position.y
+	var before_height: int = jumps.size()
+	controller.request_jump()
+	var peak: float = 0.0
+	for i in 40:
+		await physics_frame
+		peak = maxf(peak, controller.global_position.y - base_y)
+	_expect(jumps.size() == before_height + 1, "the height jump should fire exactly once")
+	_expect(absf(peak - 0.90) < 0.08, "jump height should be about 0.90 m, got %.2f" % peak)
+
+	# coyote time: a jump just after leaving the floor is still allowed
+	await _physics_steps(5)
+	controller.global_position = Vector3(0, 0.32, 0)
+	controller.velocity = Vector3.ZERO
+	await _physics_steps(2)
+	var before_coyote: int = jumps.size()
+	controller.request_jump()
+	await _physics_steps(1)
+	_expect(jumps.size() == before_coyote + 1, "a jump inside coyote_time (0.10 s) should be allowed")
+
+	# coyote time expires 0.10 s after leaving the floor
+	await _physics_steps(45)
+	controller.global_position = Vector3(0, 0.62, 0)
+	controller.velocity = Vector3.ZERO
+	await _physics_steps(10)
+	var before_late: int = jumps.size()
+	controller.request_jump()
+	await _physics_steps(1)
+	_expect(jumps.size() == before_late, "coyote_time 0.10 s should have expired in the air")
+
+	# jump buffer: a press 0.10 s before touchdown still jumps on landing
+	await _physics_steps(45)
+	controller.global_position = Vector3(0, 0.62, 0)
+	controller.velocity = Vector3.ZERO
+	await _physics_steps(10)
+	var before_buffer: int = jumps.size()
+	controller.request_jump()
+	await _physics_steps(8)
+	_expect(jumps.size() == before_buffer + 1,
+		"jump_buffer 0.12 s should turn the landing into a jump")
+
+	controller.move_input = Vector2.ZERO
+	world.queue_free()
 	await process_frame
+
+
+func _physics_steps(count: int) -> void:
+	for i in count:
+		await physics_frame
 
 
 func _color_equals(a: Color, b: Color) -> bool:

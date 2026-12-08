@@ -245,3 +245,11 @@ done: the duplicate FPS labels are gone. Splash and Main Menu show `vX.Y.Z` at t
       DEC-032). Splash no longer has the extra top-left label.
 files: UI/Splash.tscn, UI/Splash.gd, UI/MainMenu.tscn, UI/HudShell.gd, Tests/run_all.gd
 next: CI build and phone check of the new FPS row.
+
+## M02-T02 · stances and jump
+done: `PlayerController` now owns stand/crouch/prone with smooth capsule-height transitions (0.20/0.25/0.35/0.40 s),
+      a ceiling check that blocks standing up under 1.75 m, stance speed limits, and jump with `coyote_time`
+      0.10 s, `jump_buffer` 0.12 s and `jump_cooldown` 0.6 s; horizontal movement runs on `move_input` with
+      ground accel/decel and air control.
+files: Player/PlayerController.gd, Tests/run_all.gd
+next: M02-T03 camera rig.
