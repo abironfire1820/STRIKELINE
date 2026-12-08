@@ -254,3 +254,11 @@ input through `_gui_input` (Godot's mouse emulation of touch for Controls) in ad
 overlay is `MOUSE_FILTER_STOP` while editing and `MOUSE_FILTER_IGNORE` in the editor's Test mode so controls
 can be pressed. (3) The Main Menu swaps scenes by instantiating `HudShell.tscn` directly instead of
 `change_scene_to_file`, removing the one-frame race when opening the editor.
+
+### DEC-030 · 2026-12-08 · One stable test-signing key, growing versionCode
+Phone updates failed ("app not installed" / package conflict) because the workflow generated a **new random
+debug keystore on every run**, so each APK had a different signature; Android only replaces an installed app
+whose signature matches. **Decision:** keep one test keystore (alias `androiddebugkey`, passwords `android`)
+in the repo secret `ANDROID_KEYSTORE_BASE64` (backup: `Download/strikeline_keystore/`), and set
+`version/code` from `github.run_number` so every build is installable over the previous one. The user must
+uninstall the currently installed APK **once** because it was signed by an old per-run key.

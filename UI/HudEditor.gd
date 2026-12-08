@@ -369,6 +369,7 @@ func _gui_input(event: InputEvent) -> void:
 		move_selected(event.position)
 
 
+# Touch path: Android can deliver drags here without a GUI mouse motion, so move from ScreenDrag too.
 func _input(event: InputEvent) -> void:
 	if test_mode:
 		return
@@ -376,6 +377,8 @@ func _input(event: InputEvent) -> void:
 		_pointer_down(event.position)
 	elif event is InputEventScreenTouch and not event.pressed:
 		dragging = false
+	elif event is InputEventScreenDrag and dragging:
+		move_selected(event.position)
 
 
 func _draw() -> void:

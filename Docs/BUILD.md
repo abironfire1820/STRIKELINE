@@ -53,7 +53,7 @@ prints package, SDK levels, ABI and permissions → 11. size gate 90 MB → 12. 
 
 | Secret | Content |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | a base64 release keystore, alias `androiddebugkey`, password `android` unless the workflow is edited |
+| `ANDROID_KEYSTORE_BASE64` | base64 of the single test keystore, alias `androiddebugkey`, password `android`; a backup lives in `Download/strikeline_keystore/`. CI sets `version/code` to the run number so APKs update in place |
 
 Without the secret the job signs with a throwaway debug key — fine for testing, not for a store upload.
 

@@ -127,4 +127,6 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 - Not started on purpose: any GDScript, any scene, any asset.
 | M01-T15 | Fix HUD editor drag on phone (GUI input path, filter in Test mode, no scene-change race) · PRD §16.3 · `UI/HudEditor.gd`, `UI/MainMenu.gd` + test · headless GUI-path checks | done |
 | M01-T16 | Android back must step back, not quit the app · PRD §17.1 · `project.godot`, `UI/MainMenu.gd`, `UI/HudShell.gd` + test · headless notification checks | done |
+| M01-T17 | Fix HUD editor drag on the phone (`ScreenDrag` in `_input`) · PRD §16.3 · `UI/HudEditor.gd` + test · headless touch-drag check | done |
+| M01-T18 | Stable APK signing so updates install over the previous build · PRD §19.2 · CI workflow, `Docs/BUILD.md` · CI green + APK update test | done |
 

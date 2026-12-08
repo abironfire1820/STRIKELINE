@@ -117,6 +117,12 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
+      - name: Set build version code
+        run: |
+          # versionCode must grow for every phone-installable build; the run number is monotonic.
+          sed -i "s|^version/code=.*|version/code=${GITHUB_RUN_NUMBER}|" export_presets.cfg
+          grep '^version/' export_presets.cfg
+
       - name: Export APK
         run: |
           mkdir -p build

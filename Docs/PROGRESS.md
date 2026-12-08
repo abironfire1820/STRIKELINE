@@ -209,3 +209,17 @@ done: `config/quit_on_go_back=false`; the Main Menu handles the back request by 
       shell keeps the §17.1 one-step rule (editor → shell → menu). Test asserts the project setting.
 files: project.godot, UI/MainMenu.gd, UI/HudShell.gd, Tests/run_all.gd
 next: rebuild the APK and re-test on the phone.
+
+## M01-T17 · editor touch drag on the phone
+done: the editor now moves the selection on `InputEventScreenDrag` in `_input` as well as on GUI mouse
+      motion; Android sends the drag to `_input` without a mouse-motion copy, which is why dragging did
+      nothing on the phone even though selection worked.
+files: UI/HudEditor.gd, Tests/run_all.gd
+next: rebuild the APK.
+
+## M01-T18 · stable APK signing
+done: one test keystore is stored in secret `ANDROID_KEYSTORE_BASE64` (backup in
+      `Download/strikeline_keystore/`), so every CI APK shares a signature; `version/code` now comes from
+      the run number. The old install must be uninstalled once.
+files: .github/workflows/android.yml, Docs/BUILD.md, Docs/DECISIONS.md
+next: build and hand the APK to the user.

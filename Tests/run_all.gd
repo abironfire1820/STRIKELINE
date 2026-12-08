@@ -366,6 +366,28 @@ func _test_hud_editor() -> void:
 	_expect(fire_center.distance_to(Vector2(1152, 520)) < 0.5,
 		"moving FIRE back should land on the snapped centre, got %s" % fire_center)
 
+	# Touch path (what Android actually sends): press, ScreenDrag, release through `_input`.
+	var touch_press := InputEventScreenTouch.new()
+	touch_press.index = 0
+	touch_press.pressed = true
+	touch_press.position = Vector2(1150, 520)
+	editor._input(touch_press)
+	_expect(editor.dragging, "a touch press on FIRE should start dragging")
+	var touch_drag := InputEventScreenDrag.new()
+	touch_drag.index = 0
+	touch_drag.position = Vector2(900, 450)
+	editor._input(touch_drag)
+	fire_center = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(904, 448)) < 0.5,
+		"an Android ScreenDrag should move FIRE, got %s" % fire_center)
+	var touch_release := InputEventScreenTouch.new()
+	touch_release.index = 0
+	touch_release.pressed = false
+	touch_release.position = Vector2(900, 450)
+	editor._input(touch_release)
+	_expect(not editor.dragging, "lifting the finger should stop the drag")
+	editor.move_selected(Vector2(1152, 520))
+
 	editor.set_size_percent(150)
 	_expect(is_equal_approx(fire.draw_diameter, 180.0), "150% size should draw FIRE at 180 px")
 	editor.set_opacity_percent(40)
