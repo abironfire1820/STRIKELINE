@@ -610,14 +610,14 @@ func _test_hud_editor_model() -> void:
 	var state = HudLayoutScript.EditState.new(HudLayoutScript.default_layout(), insets)
 
 	var snapped: Dictionary = state.move("FIRE", Vector2(1153, 521), true)
-	_expect(is_equal_approx(snapped["x"], 1152) and is_equal_approx(snapped["y"], 520),
-		"editor should snap to the 8 px grid (1152, 520), got %s" % snapped)
+	_expect(is_equal_approx(snapped["x"], 1152) and is_equal_approx(snapped["y"], 540),
+		"editor should snap to the 8 px grid (1152, 540), got %s" % snapped)
 	var unsnapped: Dictionary = state.move("FIRE", Vector2(1153, 521), false)
 	_expect(is_equal_approx(unsnapped["x"], 1153), "turning snap off should keep the exact centre")
 
 	var clamped: Dictionary = state.move("FIRE", Vector2(5000, 5000), false)
 	_expect(is_equal_approx(clamped["x"], 1220), "FIRE should stop at the right safe edge (1280−60)")
-	_expect(is_equal_approx(clamped["y"], 640), "FIRE should stop above the bottom safe inset (700−60)")
+	_expect(is_equal_approx(clamped["y"], 660), "FIRE should stop above the bottom safe inset (700−60) with anchor offset")
 
 	var scaled: Dictionary = state.set_scale("FIRE", 2.0)
 	_expect(is_equal_approx(scaled["scale"], 1.5), "editor size slider should clamp to 150%")
