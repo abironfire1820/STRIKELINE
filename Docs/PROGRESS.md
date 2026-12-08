@@ -157,3 +157,12 @@ done: added the §16.3 editor model to `HudLayout`: 8 px snap, movement clamped 
       a 20-step undo state; the default PRD layout reports zero overlaps.
 files: Core/HudLayout.gd (tests follow with M01-T10's commit)
 next: M01-T10 — HUD editor overlay UI (UI/HudEditor.gd).
+
+## M01-T10 · HUD editor overlay
+done: `HudEditor` overlays the live HUD on a dimmed backdrop with slot A/B/C switches, 8 px snap toggle,
+      size/opacity sliders (data clamps), Reset/Undo/Save/Cancel/Test, the overlap warning in `hp_low`,
+      the confirm-before-save dialog and `user://hud_layout.json` persistence; selection draws the accent
+      outline plus four corner handles. Tests drive select/move/size/opacity/overlap/undo/reset/slots/
+      test-mode/save/cancel headlessly.
+files: UI/HudEditor.gd, UI/HudShell.gd, Tests/run_all.gd
+next: M01-T11 — temporary HUD TEST entry from the placeholder Main Menu, then build the APK for phone testing.

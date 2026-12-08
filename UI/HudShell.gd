@@ -17,6 +17,7 @@ const JoystickScript = preload("res://UI/Joystick.gd")
 const SafeAreaScript = preload("res://Core/SafeArea.gd")
 const UiThemeScript = preload("res://UI/UiTheme.gd")
 const GameConfigScript = preload("res://Core/GameConfig.gd")
+const HudEditorScript = preload("res://UI/HudEditor.gd")
 
 @onready var backdrop: ColorRect = %Backdrop
 @onready var button_layer: Control = %ButtonLayer
@@ -28,6 +29,7 @@ var layout: Dictionary = {}
 var layout_insets: Rect2 = Rect2()
 var joystick: Control = null
 var buttons: Dictionary = {}
+var editing: bool = false
 var _fingers: Dictionary = {}
 var _toast_seconds: float = 0.0
 
@@ -101,6 +103,60 @@ func _build_buttons(hud_data: Dictionary) -> void:
 		button.held_down.connect(func(name: String) -> void: button_held.emit(name))
 		button.released.connect(func(name: String) -> void: button_released.emit(name))
 		buttons[element_name] = button
+
+
+func apply_layout() -> void:
+	layout_insets = SafeAreaScript.get_safe_area()
+	if joystick != null:
+		var hud_data: Dictionary = HudLayoutScript.data()
+		var joystick_spec: Dictionary = hud_data.get("spec", {}).get("JOYSTICK", {})
+		var joystick_entry: Dictionary = HudLayoutScript.element("JOYSTICK", layout)
+		var controls: Dictionary = GameConfigScript.get_data("controls")
+		joystick.setup(
+			HudLayoutScript.center("JOYSTICK", joystick_entry, layout_insets),
+			float(joystick_spec.get("diameter", 150)) * 0.5,
+			float(joystick_spec.get("knob", 68)) * 0.5,
+			controls
+		)
+	var specs: Dictionary = HudLayoutScript.data().get("spec", {})
+	for element_name: String in buttons:
+		var button: Control = buttons[element_name]
+		var element_spec: Dictionary = specs.get(element_name, {})
+		var entry: Dictionary = HudLayoutScript.element(element_name, layout)
+		var center_point: Vector2 = HudLayoutScript.center(element_name, entry, layout_insets)
+		button.setup(
+			element_name,
+			HudLayoutScript.size(element_name, entry).x,
+			UiThemeScript.color(str(element_spec.get("fill", "navy"))),
+			str(element_spec.get("icon", "dot")),
+			HudLayoutScript.clamp_alpha(float(entry.get("alpha", 0.55)))
+		)
+		button.position = center_point - button.size * 0.5
+	queue_redraw()
+
+
+func open_editor() -> void:
+	if editing:
+		return
+	editing = true
+	var editor: Control = HudEditorScript.new()
+	editor.name = "HudEditor"
+	add_child(editor)
+	editor.setup(self)
+
+
+func close_editor(saved: bool) -> void:
+	editing = false
+	if saved:
+		apply_layout()
+	var editor: Node = get_node_or_null("HudEditor")
+	if editor != null:
+		editor.queue_free()
+
+
+func reload_layout() -> void:
+	layout = HudLayoutScript.load_layout()["layout"]
+	apply_layout()
 
 
 func _in_look_zone(point: Vector2) -> bool:
@@ -191,6 +247,8 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if editing:
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			handle_press(event.index, event.position)

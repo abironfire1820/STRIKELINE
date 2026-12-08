@@ -55,10 +55,12 @@ func _init() -> void:
 	_test_fonts()
 	_test_ui_theme()
 	_test_hud_layout()
+	_test_hud_editor_model()
 	_test_hud_button()
 	_test_joystick()
 	await _test_hud_shell()
 	await _test_multi_touch()
+	await _test_hud_editor()
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
@@ -317,6 +319,87 @@ func _test_safe_area() -> void:
 		"safe rect width should subtract both horizontal insets")
 
 
+func _test_hud_editor() -> void:
+	var layout_path: String = "user://hud_layout.json"
+	var absolute_path: String = ProjectSettings.globalize_path(layout_path)
+	if FileAccess.file_exists(layout_path):
+		DirAccess.remove_absolute(absolute_path)
+
+	var shell: Control = HudShellScene.instantiate()
+	get_root().add_child(shell)
+	await process_frame
+	shell.open_editor()
+	await process_frame
+	var editor: Control = shell.get_node_or_null("HudEditor")
+	_expect(editor != null, "HudShell.open_editor should add the editor overlay")
+	_expect(shell.editing, "the shell should stop routing touches while the editor is open")
+	_expect(editor.toolbar.visible and editor.dim.visible, "the editor should show its toolbar over a dimmed HUD")
+	_expect(editor.slot_buttons.size() == 3, "the editor should offer slots A, B, C")
+
+	_expect(editor.select("FIRE"), "FIRE should be selectable")
+	_expect(not editor.select("SCORE_PANEL"), "non-editable parts cannot be selected")
+
+	editor.move_selected(Vector2(1153, 521))
+	var fire: Control = shell.buttons["FIRE"]
+	var fire_center: Vector2 = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(1152, 520)) < 0.5,
+		"dragging FIRE should snap to the 8 px grid, got %s" % fire_center)
+
+	editor.set_size_percent(150)
+	_expect(is_equal_approx(fire.draw_diameter, 180.0), "150% size should draw FIRE at 180 px")
+	editor.set_opacity_percent(40)
+	_expect(is_equal_approx(fire.idle_alpha, 0.4), "40% opacity should reach the button")
+
+	editor.move_selected(Vector2(1030, 420))
+	_expect(not editor.overlap_pairs.is_empty(), "moving FIRE onto ADS should raise the overlap warning")
+	_expect(editor.save(false) == false, "saving with overlaps should wait for the confirm dialog")
+	_expect(FileAccess.file_exists(layout_path) == false, "the blocked save must not write the file yet")
+
+	editor.undo()
+	fire_center = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(1152, 520)) < 0.5, "Undo should return FIRE to the previous spot")
+
+	editor.reset_layout()
+	fire_center = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(1150, 520)) < 0.5, "Reset should restore the PRD default")
+
+	editor.set_slot("B")
+	editor.select("FIRE")
+	editor.move_selected(Vector2(800, 500))
+	_expect(is_equal_approx(HudLayoutScript.element("FIRE", shell.layout, "B")["x"], 800.0),
+		"slot B should keep its own FIRE position")
+	_expect(is_equal_approx(HudLayoutScript.element("FIRE", shell.layout, "A")["x"], 1150.0),
+		"slot A must not change while editing slot B")
+	editor.set_slot("A")
+
+	editor.start_test()
+	_expect(shell.editing == false and editor.test_mode, "Test mode should let the controls be pressed")
+	editor.end_test()
+	_expect(shell.editing == true, "leaving Test mode should restore editing")
+
+	_expect(editor.save(true), "forcing Save should succeed even with the overlap warning")
+	_expect(FileAccess.file_exists(layout_path), "Save should write user://hud_layout.json")
+	await process_frame
+	_expect(not shell.editing, "saving should close the editor")
+	_expect(shell.get_node_or_null("HudEditor") == null, "the editor overlay should be freed after Save")
+
+	shell.open_editor()
+	await process_frame
+	editor = shell.get_node_or_null("HudEditor")
+	editor.select("FIRE")
+	editor.move_selected(Vector2(600, 500))
+	editor.cancel_edit()
+	await process_frame
+	fire_center = shell.buttons["FIRE"].global_position + shell.buttons["FIRE"].size * 0.5
+	_expect(fire_center.distance_to(Vector2(1150, 520)) < 0.5,
+		"Cancel should reload the last saved layout")
+
+	shell.queue_free()
+	if FileAccess.file_exists(layout_path):
+		DirAccess.remove_absolute(absolute_path)
+	await process_frame
+
+
 func _test_splash_scene() -> void:
 	var splash: Control = SplashScene.instantiate()
 	_expect(splash != null, "Splash scene should instantiate")
@@ -453,6 +536,66 @@ func _test_hud_layout() -> void:
 	var unknown: Dictionary = HudLayoutScript.load_layout(temp_path)
 	_expect(unknown["reset"] == true, "an unknown layout version should ask for a reset (toast)")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
+
+
+func _test_hud_editor_model() -> void:
+	var insets: Rect2 = Rect2(0, 24, 0, 20)
+	var state = HudLayoutScript.EditState.new(HudLayoutScript.default_layout(), insets)
+
+	var snapped: Dictionary = state.move("FIRE", Vector2(1153, 521), true)
+	_expect(is_equal_approx(snapped["x"], 1152) and is_equal_approx(snapped["y"], 520),
+		"editor should snap to the 8 px grid (1152, 520), got %s" % snapped)
+	var unsnapped: Dictionary = state.move("FIRE", Vector2(1153, 521), false)
+	_expect(is_equal_approx(unsnapped["x"], 1153), "turning snap off should keep the exact centre")
+
+	var clamped: Dictionary = state.move("FIRE", Vector2(5000, 5000), false)
+	_expect(is_equal_approx(clamped["x"], 1220), "FIRE should stop at the right safe edge (1280−60)")
+	_expect(is_equal_approx(clamped["y"], 640), "FIRE should stop above the bottom safe inset (700−60)")
+
+	var scaled: Dictionary = state.set_scale("FIRE", 2.0)
+	_expect(is_equal_approx(scaled["scale"], 1.5), "editor size slider should clamp to 150%")
+	state.set_alpha("FIRE", 0.05)
+	_expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout)["alpha"], 0.2),
+		"editor opacity slider should clamp to 20%")
+
+	var non_editable: Dictionary = state.move("SCORE_PANEL", Vector2(400, 400), false)
+	_expect(is_equal_approx(non_editable["x"], 640), "non-editable HUD parts must not move")
+
+	var default_overlaps: Array = HudLayoutScript.overlaps(HudLayoutScript.default_layout(), insets)
+	_expect(default_overlaps.is_empty(), "the PRD default layout must have no overlapping controls, got %s" % [default_overlaps])
+
+	state.reset()
+	state.move("FIRE", Vector2(1030, 420), false)
+	var overlaps: Array = state.overlaps()
+	var found: bool = false
+	for pair: Array in overlaps:
+		if pair.has("FIRE") and pair.has("ADS"):
+			found = true
+	_expect(found, "dragging FIRE onto ADS should raise the overlap warning")
+
+	_expect(state.undo(), "undo should be available after a move")
+	_expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout)["x"], 1150),
+		"undo should restore FIRE to 1150")
+
+	var before_count: int = state.undo_stack.size()
+	for index: int in range(25):
+		state.move("FIRE", Vector2(600 + index, 500), false)
+	_expect(state.undo_stack.size() == 20, "undo history should cap at 20 steps, got %d" % state.undo_stack.size())
+	for index: int in range(20):
+		state.undo()
+	_expect(not state.has_undo(), "20 undos should empty a capped history")
+	_expect(state.undo_stack.size() == 0 and before_count <= 20, "undo stack should stay capped")
+
+	state.reset()
+	_expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout)["x"], 1150),
+		"Reset should restore hud_default positions")
+
+	HudLayoutScript.set_active_slot(state.layout, "B")
+	state.move("FIRE", Vector2(800, 500), false)
+	_expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout, "B")["x"], 800),
+		"slot B should hold the edited position")
+	_expect(is_equal_approx(HudLayoutScript.element("FIRE", state.layout, "A")["x"], 1150),
+		"slot A must stay untouched while editing slot B")
 
 
 func _test_hud_button() -> void:
