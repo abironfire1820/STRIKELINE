@@ -150,3 +150,10 @@ done: simulated 2- and 3-finger sessions prove: buttons inside the look/joystick
       only free the matching finger (PRD §9.2, §20.1 M1).
 files: Tests/run_all.gd
 next: M01-T09 — HUD editor model (Core/HudLayout.gd).
+
+## M01-T09 · HUD editor model
+done: added the §16.3 editor model to `HudLayout`: 8 px snap, movement clamped inside the safe area,
+      70–150% size and 20–100% opacity, per-slot edits, overlap detection (circles for round controls) and
+      a 20-step undo state; the default PRD layout reports zero overlaps.
+files: Core/HudLayout.gd (tests follow with M01-T10's commit)
+next: M01-T10 — HUD editor overlay UI (UI/HudEditor.gd).

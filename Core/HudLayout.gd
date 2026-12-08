@@ -176,3 +176,144 @@ static func clamp_rect_to_safe(rect_value: Rect2, insets: Rect2) -> Rect2:
 	clamped_position.x = clampf(clamped_position.x, safe.position.x, safe.position.x + safe.size.x - rect_value.size.x)
 	clamped_position.y = clampf(clamped_position.y, safe.position.y, safe.position.y + safe.size.y - rect_value.size.y)
 	return Rect2(clamped_position, rect_value.size)
+
+
+# ---------------------------------------------------------------------------
+# HUD editor model (PRD §16.3): move, snap, resize, opacity, overlap, undo.
+# ---------------------------------------------------------------------------
+
+static func grid_px() -> float:
+	return float(data().get("grid_px", 8))
+
+
+static func snap_center(point: Vector2, snap: bool = true) -> Vector2:
+	if not snap:
+		return point
+	var grid: float = maxf(grid_px(), 1.0)
+	return Vector2(roundf(point.x / grid) * grid, roundf(point.y / grid) * grid)
+
+
+static func move_element(
+	layout: Dictionary,
+	element_name: String,
+	target_center: Vector2,
+	insets: Rect2,
+	snap: bool = true
+) -> Dictionary:
+	var entry: Dictionary = element(element_name, layout).duplicate(true)
+	if not bool(spec(element_name).get("editable", false)):
+		return entry
+	var element_size: Vector2 = size(element_name, entry)
+	var desired: Vector2 = snap_center(target_center, snap)
+	var clamped: Rect2 = clamp_rect_to_safe(Rect2(desired - element_size * 0.5, element_size), insets)
+	entry["x"] = clamped.position.x + element_size.x * 0.5
+	entry["y"] = clamped.position.y + element_size.y * 0.5
+	var slot_name: String = active_slot(layout)
+	if not layout.get("slots", {}).has(slot_name):
+		layout["slots"][slot_name] = {}
+	layout["slots"][slot_name][element_name] = entry
+	return entry
+
+
+static func set_element_scale(layout: Dictionary, element_name: String, value: float) -> Dictionary:
+	var entry: Dictionary = element(element_name, layout).duplicate(true)
+	entry["scale"] = clamp_scale(value)
+	layout["slots"][active_slot(layout)][element_name] = entry
+	return entry
+
+
+static func set_element_alpha(layout: Dictionary, element_name: String, value: float) -> Dictionary:
+	var entry: Dictionary = element(element_name, layout).duplicate(true)
+	entry["alpha"] = clamp_alpha(value)
+	layout["slots"][active_slot(layout)][element_name] = entry
+	return entry
+
+
+static func set_active_slot(layout: Dictionary, slot_name: String) -> void:
+	if slot_name in ["A", "B", "C"]:
+		layout["active"] = slot_name
+
+
+# Returns pairs [name_a, name_b] of editable controls whose touch areas overlap.
+static func overlaps(layout: Dictionary, insets: Rect2, ignored: Array = []) -> Array:
+	var names: Array[String] = []
+	for name: String in spec_keys():
+		if not bool(spec(name).get("editable", false)):
+			continue
+		if ignored.has(name):
+			continue
+		if size(name, element(name, layout)).length() <= 0.0:
+			continue
+		names.append(name)
+
+	var pairs: Array = []
+	for first_index: int in range(names.size()):
+		for second_index: int in range(first_index + 1, names.size()):
+			var first_name: String = names[first_index]
+			var second_name: String = names[second_index]
+			if _pair_overlaps(first_name, second_name, layout, insets):
+				pairs.append([first_name, second_name])
+	return pairs
+
+
+static func _pair_overlaps(first_name: String, second_name: String, layout: Dictionary, insets: Rect2) -> bool:
+	var first_entry: Dictionary = element(first_name, layout)
+	var second_entry: Dictionary = element(second_name, layout)
+	var first_spec: Dictionary = spec(first_name)
+	var second_spec: Dictionary = spec(second_name)
+	var first_center: Vector2 = center(first_name, first_entry, insets)
+	var second_center: Vector2 = center(second_name, second_entry, insets)
+	var first_size: Vector2 = size(first_name, first_entry)
+	var second_size: Vector2 = size(second_name, second_entry)
+	if first_spec.has("diameter") and second_spec.has("diameter"):
+		return first_center.distance_to(second_center) < (first_size.x + second_size.x) * 0.5
+	var first_rect: Rect2 = Rect2(first_center - first_size * 0.5, first_size)
+	var second_rect: Rect2 = Rect2(second_center - second_size * 0.5, second_size)
+	return first_rect.intersects(second_rect)
+
+
+# Small state holder the HUD editor screen uses (T10): 20-step undo.
+class EditState:
+	var layout: Dictionary
+	var insets: Rect2
+	var undo_stack: Array = []
+	var max_undo: int = 20
+
+	func _init(initial_layout: Dictionary, layout_insets: Rect2) -> void:
+		layout = initial_layout
+		insets = layout_insets
+
+	func snapshot() -> void:
+		undo_stack.push_back(layout.duplicate(true))
+		if undo_stack.size() > max_undo:
+			undo_stack.pop_front()
+
+	func move(element_name: String, target_center: Vector2, snap: bool = true) -> Dictionary:
+		snapshot()
+		return load("res://Core/HudLayout.gd").move_element(layout, element_name, target_center, insets, snap)
+
+	func set_scale(element_name: String, value: float) -> Dictionary:
+		snapshot()
+		return load("res://Core/HudLayout.gd").set_element_scale(layout, element_name, value)
+
+	func set_alpha(element_name: String, value: float) -> Dictionary:
+		snapshot()
+		return load("res://Core/HudLayout.gd").set_element_alpha(layout, element_name, value)
+
+	func reset() -> void:
+		snapshot()
+		var helper = load("res://Core/HudLayout.gd")
+		var defaults: Dictionary = helper.default_layout()
+		layout["slots"][helper.active_slot(layout)] = defaults["slots"]["A"].duplicate(true)
+
+	func undo() -> bool:
+		if undo_stack.is_empty():
+			return false
+		layout = undo_stack.pop_back()
+		return true
+
+	func overlaps(ignored: Array = []) -> Array:
+		return load("res://Core/HudLayout.gd").overlaps(layout, insets, ignored)
+
+	func has_undo() -> bool:
+		return not undo_stack.is_empty()
