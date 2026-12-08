@@ -195,3 +195,17 @@ done: the joystick area is now 0–40% of the real viewport width/35–100% heig
       the same reach as 16:9; tests cover x=550 (left) and x=700 (look) on 1600x720.
 files: UI/Joystick.gd, UI/HudShell.gd, Tests/run_all.gd
 next: M1 milestone report and phone test (M2 starts on the user's "continue").
+
+## M01-T15 · HUD editor drag on the phone
+done: the editor now handles `_gui_input` (mouse emulation of touch) as well as `_input`, is
+      `MOUSE_FILTER_STOP` while editing and `MOUSE_FILTER_IGNORE` during its Test mode; the Main Menu
+      instantiates `HudShell.tscn` directly instead of `change_scene_to_file`, so `open_editor()` always
+      runs on the live shell. Tests drive press/drag/release through `_gui_input`.
+files: UI/HudEditor.gd, UI/MainMenu.gd, Tests/run_all.gd
+next: rebuild the APK for the phone.
+
+## M01-T16 · Android back no longer quits
+done: `config/quit_on_go_back=false`; the Main Menu handles the back request by quitting, while the HUD
+      shell keeps the §17.1 one-step rule (editor → shell → menu). Test asserts the project setting.
+files: project.godot, UI/MainMenu.gd, UI/HudShell.gd, Tests/run_all.gd
+next: rebuild the APK and re-test on the phone.

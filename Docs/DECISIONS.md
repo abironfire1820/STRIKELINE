@@ -245,3 +245,12 @@ TRAINING…) only exists at M12 and the HUD editor must open from Settings → H
 Main Menu shows two temporary buttons, **HUD TEST** (opens `UI/HudShell.tscn`) and **EDIT HUD** (opens the
 shell with the editor overlay). They follow the §17.3 left column at x 80. Both are removed at M12 when the
 real menu and Settings screens exist.
+
+### DEC-029 · 2026-12-08 · Android back and editor touch delivery
+Phone test after M1 showed Android killing the app on back and the HUD editor not reacting to drags.
+**Decisions:** (1) `config/quit_on_go_back=false` so `NOTIFICATION_WM_GO_BACK_REQUEST` reaches the game;
+the placeholder Main Menu quits, the HUD shell steps back (editor → shell → menu). (2) The editor now takes
+input through `_gui_input` (Godot's mouse emulation of touch for Controls) in addition to `_input`; the
+overlay is `MOUSE_FILTER_STOP` while editing and `MOUSE_FILTER_IGNORE` in the editor's Test mode so controls
+can be pressed. (3) The Main Menu swaps scenes by instantiating `HudShell.tscn` directly instead of
+`change_scene_to_file`, removing the one-frame race when opening the editor.

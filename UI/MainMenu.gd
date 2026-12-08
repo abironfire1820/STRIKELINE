@@ -9,6 +9,7 @@ extends Control
 @onready var edit_hud_button: Button = %EditHud
 
 const UiThemeScript = preload("res://UI/UiTheme.gd")
+const HudShellScene = preload("res://UI/HudShell.tscn")
 
 
 func _ready() -> void:
@@ -28,13 +29,22 @@ func _style_button(button: Button, kind: String) -> void:
 	button.add_theme_stylebox_override("pressed", UiThemeScript.button_style("primary_pressed"))
 
 
+# Swaps to the HUD shell directly (no deferred change_scene race) and opens the editor on request.
 func _open_hud(edit_mode: bool) -> void:
-	get_tree().change_scene_to_file("res://UI/HudShell.tscn")
+	var shell: Control = HudShellScene.instantiate()
+	var previous: Node = get_tree().current_scene
+	get_tree().root.add_child(shell)
+	get_tree().current_scene = shell
 	if edit_mode:
-		await get_tree().process_frame
-		var shell: Node = get_tree().current_scene
-		if shell != null and shell.has_method("open_editor"):
-			shell.open_editor()
+		shell.open_editor()
+	if previous != null:
+		previous.queue_free()
+
+
+# quit_on_go_back is off in project.godot, so the menu decides: back exits the app here.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		get_tree().quit()
 
 
 func _process(_delta: float) -> void:

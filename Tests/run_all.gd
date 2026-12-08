@@ -339,11 +339,32 @@ func _test_hud_editor() -> void:
 	_expect(editor.select("FIRE"), "FIRE should be selectable")
 	_expect(not editor.select("SCORE_PANEL"), "non-editable parts cannot be selected")
 
-	editor.move_selected(Vector2(1153, 521))
+	# GUI path used on the phone: press on FIRE, then drag.
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = shell.buttons["FIRE"].global_position + shell.buttons["FIRE"].size * 0.5
+	editor._gui_input(press)
+	_expect(editor.selected_name == "FIRE", "a GUI press on FIRE should select it")
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(703, 407)
+	editor._gui_input(motion)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = Vector2(703, 407)
+	editor._gui_input(release)
+	_expect(not editor.dragging, "releasing the GUI pointer should stop dragging")
+
 	var fire: Control = shell.buttons["FIRE"]
 	var fire_center: Vector2 = fire.global_position + fire.size * 0.5
-	_expect(fire_center.distance_to(Vector2(1152, 520)) < 0.5,
+	# Delta from (1150,520) to (703,407) puts the centre at (703,407); 8 px snap gives (704,408).
+	_expect(fire_center.distance_to(Vector2(704, 408)) < 0.5,
 		"dragging FIRE should snap to the 8 px grid, got %s" % fire_center)
+	editor.move_selected(Vector2(1152, 520))
+	fire_center = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(1152, 520)) < 0.5,
+		"moving FIRE back should land on the snapped centre, got %s" % fire_center)
 
 	editor.set_size_percent(150)
 	_expect(is_equal_approx(fire.draw_diameter, 180.0), "150% size should draw FIRE at 180 px")
@@ -374,8 +395,12 @@ func _test_hud_editor() -> void:
 
 	editor.start_test()
 	_expect(shell.editing == false and editor.test_mode, "Test mode should let the controls be pressed")
+	_expect(editor.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"Test mode must let touches reach the HUD controls")
 	editor.end_test()
 	_expect(shell.editing == true, "leaving Test mode should restore editing")
+	_expect(editor.mouse_filter == Control.MOUSE_FILTER_STOP,
+		"editing must capture touches so they do not reach the HUD")
 
 	_expect(editor.save(true), "forcing Save should succeed even with the overlap warning")
 	_expect(FileAccess.file_exists(layout_path), "Save should write user://hud_layout.json")
@@ -878,6 +903,8 @@ func _color_equals(a: Color, b: Color) -> bool:
 func _test_main_scene() -> void:
 	var project_text: String = FileAccess.get_file_as_string("res://project.godot")
 	_expect(project_text.contains("run/main_scene=\"res://UI/Splash.tscn\""), "project.godot main_scene should be set to Splash.tscn")
+	_expect(project_text.contains("config/quit_on_go_back=false"),
+		"Android back must be handled by the game, not the OS quit-on-back default")
 
 	var splash: Control = SplashScene.instantiate()
 	_expect(splash != null, "Splash scene should instantiate from main_scene")

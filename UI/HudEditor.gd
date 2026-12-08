@@ -33,7 +33,7 @@ func setup(shell_node: Control) -> void:
 	shell = shell_node
 	state = HudLayoutScript.EditState.new(shell.layout, shell.layout_insets)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_ui()
 	shell.editing = true
 
@@ -320,6 +320,7 @@ func start_test() -> void:
 	toolbar.visible = false
 	dim.visible = false
 	test_exit.visible = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shell.editing = false
 	status_label.text = "Test: press the controls"
 
@@ -329,6 +330,7 @@ func end_test() -> void:
 	toolbar.visible = true
 	dim.visible = true
 	test_exit.visible = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	shell.editing = true
 
 
@@ -338,21 +340,42 @@ func _refresh_overlaps() -> void:
 
 # Input ---------------------------------------------------------------------
 
-func _input(event: InputEvent) -> void:
+func _pointer_down(point: Vector2) -> void:
+	if toolbar != null and toolbar.get_global_rect().has_point(point):
+		return
+	var hit_name: String = _control_under(point)
+	if hit_name != "":
+		select(hit_name)
+		dragging = true
+
+
+# GUI path: Android touch is emulated as mouse for Controls, so this is the reliable editor input.
+func _gui_input(event: InputEvent) -> void:
 	if test_mode:
 		return
-	if toolbar != null and toolbar.get_global_rect().has_point(event.position):
-		return
-	if event is InputEventScreenTouch:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			var hit_name: String = _control_under(event.position)
-			if hit_name != "":
-				select(hit_name)
-				dragging = true
+			_pointer_down(event.position)
+		else:
+			dragging = false
+	elif event is InputEventMouseMotion and dragging:
+		move_selected(event.position)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_pointer_down(event.position)
 		else:
 			dragging = false
 	elif event is InputEventScreenDrag and dragging:
 		move_selected(event.position)
+
+
+func _input(event: InputEvent) -> void:
+	if test_mode:
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		_pointer_down(event.position)
+	elif event is InputEventScreenTouch and not event.pressed:
+		dragging = false
 
 
 func _draw() -> void:

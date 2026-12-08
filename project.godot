@@ -13,6 +13,7 @@ config/description="Offline LAN 4v4 team deathmatch shooter."
 config/features=PackedStringArray("4.5", "GL Compatibility")
 run/main_scene="res://UI/Splash.tscn"
 config/use_custom_user_dir=true
+config/quit_on_go_back=false
 config/custom_user_dir_name="strikeline"
 boot_splash/bg_color=Color(0.054902, 0.066667, 0.086275, 1)
 boot_splash/show_image=false

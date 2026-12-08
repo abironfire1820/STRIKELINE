@@ -29,7 +29,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | Milestone | State | Next action |
 |---|---|---|
 | M0 repo/CI/skeleton | **done** — CI green, APK installs (35.3 MB), Splash shows, Main Menu + FPS display work on the reference phone | M0 report delivered; next M01-T02 |
-| M1 input/HUD shell | **awaiting phone test** — M01-T01…T14 done, CI green (run 48037549265, APK `Strikeline-v39`), 11 buttons + joystick + editor built | user tests the APK; then M2 on "continue" |
+| M1 input/HUD shell | **awaiting phone re-test** — M01-T01…T16 done (T15/T16 fix the phone-reported editor drag and Android back bugs); APK rebuild pending | user re-tests the fixed APK; then M2 on "continue" |
 | M2 player controller | not started | **placeholder visual = `PLACEHOLDER_do_not_ship` of §7.9** (black capsule, glowing visor box, team-colour shader) |
 | M3 character import | blocked on user assets | **in this order:** (1) check `Characters/reference/` has the 4 images, else list them as missing; (2) import mesh; (3) `Tools/validate_character.gd` checks 1–9; (4) `Characters/operative_team.gdshader` + `set_team_color` + `set_expression`; (5) clip gallery PNGs; (6) `Preview/team_colors_front.png` + `Preview/team_colors_back.png`; (7) `D-ART-1` in `DECISIONS.md` |
 | M4 locomotion | not started | — |
@@ -125,3 +125,6 @@ One task = at most 2 files created or edited (plus its test). After every task: 
   (after the two rounding rules DEC-005 and DEC-006); Godot 4.5 runs headless in the proot Ubuntu
   container; `TwoBoneIK3D` is absent (DEC-016).
 - Not started on purpose: any GDScript, any scene, any asset.
+| M01-T15 | Fix HUD editor drag on phone (GUI input path, filter in Test mode, no scene-change race) · PRD §16.3 · `UI/HudEditor.gd`, `UI/MainMenu.gd` + test · headless GUI-path checks | done |
+| M01-T16 | Android back must step back, not quit the app · PRD §17.1 · `project.godot`, `UI/MainMenu.gd`, `UI/HudShell.gd` + test · headless notification checks | done |
+
