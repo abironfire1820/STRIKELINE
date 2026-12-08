@@ -47,6 +47,7 @@ func _init() -> void:
 	_test_audio()
 	_test_pool()
 	_test_safe_area()
+	_test_fonts()
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
@@ -316,6 +317,24 @@ func _test_splash_scene() -> void:
 	_expect(animating_width >= initial_width, "Underline animation should increase width")
 	splash.queue_free()
 	await process_frame
+
+
+func _test_fonts() -> void:
+	var hud_data: Dictionary = GameConfigScript.get_data("hud_default")
+	var text_cfg: Dictionary = hud_data.get("text", {})
+	for key: String in ["title_font", "label_font"]:
+		var path: String = text_cfg.get(key, "")
+		_expect(path != "", "hud_default.text.%s should name a font file" % key)
+		var font := FontFile.new()
+		var load_error: Error = font.load_dynamic_font(path)
+		_expect(load_error == OK, "%s should load as a TTF (error %d)" % [path, load_error])
+		_expect(font.get_font_name().begins_with("Rajdhani"), "%s should be Rajdhani, got %s" % [path, font.get_font_name()])
+
+	var ofl_path: String = "res://UI/Fonts/OFL.txt"
+	_expect(FileAccess.file_exists(ofl_path), "UI/Fonts/OFL.txt must ship with the fonts (DEC-009)")
+	if FileAccess.file_exists(ofl_path):
+		var ofl: String = FileAccess.get_file_as_string(ofl_path)
+		_expect(ofl.contains("SIL Open Font License"), "OFL.txt should carry the SIL Open Font License text")
 
 
 func _test_main_menu() -> void:

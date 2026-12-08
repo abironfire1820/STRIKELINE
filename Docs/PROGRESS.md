@@ -92,3 +92,9 @@ done: pushed the repo to github.com/abironfire1820/STRIKELINE and made the CI pi
 files: .github/workflows/android.yml, export_presets.cfg, Docs/BUILD.md, Docs/PERF.md, Docs/DECISIONS.md,
       Docs/TASKS.md, Docs/PRD.md (§19.1 pointer).
 next: M00-T01 — add/fix the headless data-contract runner; then M00-T02 — GameConfig loader.
+
+## M01-T01 · Rajdhani fonts and OFL licence
+done: added Rajdhani Bold/SemiBold TTF files named in `Data/hud_default.json` plus the OFL 1.1 text;
+      headless test loads both fonts with `FontFile.load_dynamic_font` and checks the licence file.
+files: UI/Fonts/Rajdhani-Bold.ttf, UI/Fonts/Rajdhani-SemiBold.ttf, UI/Fonts/OFL.txt, Tests/run_all.gd
+next: M01-T02 — build the HUD `Theme` from `hud_default.json` (UI/UiTheme.gd).

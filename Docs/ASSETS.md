@@ -50,7 +50,7 @@ character's left. The drawing is the approved look; the agent must not mirror it
 | UI clicks/short stingers | M10 | own synthesis (allowed by §18.4) | own work | allowed |
 | `impact_*`, `whiz_by`, `mag_*`, `bolt_*`, `shell_in`, `pump`, `equip` | M10 | CC0 packs (OpenGameArt / Freesound CC0) | CC0 | **open** |
 | `wind_loop`, `menu_music_loop` | M10/M12 | CC0 | CC0 | **open** |
-| Rajdhani Bold / SemiBold | M1 | Google Fonts (SIL OFL 1.1) | OFL-1.1 | **open (verify + store OFL.txt)** |
+| Rajdhani Bold / SemiBold | M1 | Google Fonts (SIL OFL 1.1) | OFL-1.1 | **done** — `UI/Fonts/` (TTF + OFL.txt) |
 | Map textures (1024×1024 atlas, 256×256 detail) | M7 | own work, generated flat colours + 6 % noise | own work | not started |
 
 ## Required licence texts

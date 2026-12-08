@@ -28,8 +28,8 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 
 | Milestone | State | Next action |
 |---|---|---|
-| M0 repo/CI/skeleton | **in progress** — repository pushed; data/docs/CI/preset/buses done, APK export proven (33.6 MB, arm64, 4 permissions); data-contract test runner now passes locally | continue with M00-T02, central `GameConfig` loader; then Core services and Splash/FPS in bounded tasks |
-| M1 input/HUD shell | not started | needs M0 done; **theme tokens are `team_a`/`team_b`, never `blue`/`red`**; `accent` is menu decoration only |
+| M0 repo/CI/skeleton | **done** — CI green, APK installs (35.3 MB), Splash shows, Main Menu + FPS display work on the reference phone | M0 report delivered; next M01-T02 |
+| M1 input/HUD shell | **in progress** | fonts done; then theme, HUD layout, widgets, touch routing, editor, phone test |
 | M2 player controller | not started | **placeholder visual = `PLACEHOLDER_do_not_ship` of §7.9** (black capsule, glowing visor box, team-colour shader) |
 | M3 character import | blocked on user assets | **in this order:** (1) check `Characters/reference/` has the 4 images, else list them as missing; (2) import mesh; (3) `Tools/validate_character.gd` checks 1–9; (4) `Characters/operative_team.gdshader` + `set_team_color` + `set_expression`; (5) clip gallery PNGs; (6) `Preview/team_colors_front.png` + `Preview/team_colors_back.png`; (7) `D-ART-1` in `DECISIONS.md` |
 | M4 locomotion | not started | — |
@@ -57,6 +57,22 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | M00-T08 | Add Splash screen scene structure · PRD §17.3 · `UI/Splash.tscn` + `Tests/run_all.gd` · headless scene node check | done; CI run 47881713628 passed |
 | M00-T09 | Apply data-driven Splash styles, version text, and underline animation · PRD §17.3 · `UI/Splash.gd` + `Tests/run_all.gd` · headless node/style/animation checks | done; CI run 47893087137 passed |
 | M00-T10 | Set Splash as main_scene and add FPS display · PRD §17.3, §20.1 · `project.godot`, `UI/Splash.gd`, `UI/Splash.tscn`, `Tests/run_all.gd` · headless main_scene/FPS node checks | **done locally**; CI push pending |
+
+### M1 bounded tasks
+
+| ID | Goal · PRD sections · files · pass check | Status |
+|---|---|---|
+| M01-T01 | Ship the Rajdhani Bold/SemiBold fonts and their OFL text · PRD §16.1, DEC-009 · `UI/Fonts/Rajdhani-Bold.ttf`, `UI/Fonts/Rajdhani-SemiBold.ttf`, `UI/Fonts/OFL.txt` (+ `Tests/run_all.gd`) · headless font-load check | done |
+| M01-T02 | Build the HUD `Theme` from `hud_default.json` palette/fonts/outline · PRD §16.1, §17.2 · `UI/UiTheme.gd` + test · headless theme checks | next |
+| M01-T03 | Resolve HUD element rects from data + safe area (scale/alpha) · PRD §16.2, §16.3 · `Core/HudLayout.gd` + test · headless layout checks | pending |
+| M01-T04 | Fix `SafeArea` to report base-space insets from the display safe area · PRD §1.1, §16 · `Core/SafeArea.gd` + test · headless inset checks | pending |
+| M01-T05 | Add the reusable HUD button widget (tap/hold, pressed scale, slide-off, haptics, icons) · PRD §9.3, §16.2 · `UI/HudButton.gd` + test · headless button checks | pending |
+| M01-T06 | Add the floating joystick (zone, deadzone response, knob return, sprint latch) · PRD §9.2, §16.2 · `UI/Joystick.gd` + test · headless joystick checks | pending |
+| M01-T07 | Assemble the HUD shell and touch routing (buttons first, then joystick/look zones) · PRD §9.2, §9.3, §16.2 · `UI/HudShell.tscn`, `UI/HudShell.gd` (+ test) · headless scene checks | pending |
+| M01-T08 | Simulate 2- and 3-finger touches; prove a button never steals the look finger · PRD §9.2, §20.1 M1 · `Tests/run_all.gd` · headless multi-touch checks | pending |
+| M01-T09 | HUD editor model: select/drag/snap 8 px/safe clamp/overlap detection/undo 20 · PRD §16.3 · `Core/HudLayout.gd` + test · headless editor-model checks | pending |
+| M01-T10 | HUD editor overlay UI: handles, size/opacity sliders, Reset/Undo/Save/Cancel/Test, 3 slots · PRD §16.3 · `UI/HudEditor.gd` + test · headless editor checks | pending |
+| M01-T11 | Temporary "HUD TEST" entry from the placeholder Main Menu so the phone can open the M1 shell · PRD §16.3, §20.1 M1 · `UI/MainMenu.tscn`, `UI/MainMenu.gd` (+ test) · CI APK + phone test | pending |
 
 ---
 
