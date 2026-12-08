@@ -167,8 +167,9 @@ func reload_layout() -> void:
 
 func _in_look_zone(point: Vector2) -> bool:
 	var controls: Dictionary = GameConfigScript.get_data("controls")
-	var zone_min: float = float(controls.get("look_zone_x_min", 0.4)) * SafeAreaScript.BASE_SIZE.x
-	return point.x >= zone_min and point.x <= SafeAreaScript.BASE_SIZE.x
+	var viewport: Vector2 = HudLayoutScript.viewport_size
+	var zone_min: float = float(controls.get("look_zone_x_min", 0.4)) * viewport.x
+	return point.x >= zone_min and point.x <= viewport.x
 
 
 func _button_at(point: Vector2) -> Control:

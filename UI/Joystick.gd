@@ -9,6 +9,7 @@ signal sprint_latched(on: bool)
 
 const UiThemeScript = preload("res://UI/UiTheme.gd")
 const SafeAreaScript = preload("res://Core/SafeArea.gd")
+const HudLayoutScript = preload("res://Core/HudLayout.gd")
 
 var base_radius: float = 75.0
 var knob_radius: float = 34.0
@@ -53,11 +54,12 @@ func setup(
 	return_seconds = float(control_data.get("joystick_return_seconds", 0.08))
 	fixed_mode = bool(control_data.get("fixed_joystick_default", false))
 	auto_sprint = bool(control_data.get("auto_sprint_default", true))
+	var viewport: Vector2 = HudLayoutScript.viewport_size
 	zone = Rect2(
-		float(control_data.get("joystick_zone_x_min", 0.0)) * SafeAreaScript.BASE_SIZE.x,
-		float(control_data.get("joystick_zone_y_min", 0.35)) * SafeAreaScript.BASE_SIZE.y,
-		(float(control_data.get("joystick_zone_x_max", 0.4)) - float(control_data.get("joystick_zone_x_min", 0.0))) * SafeAreaScript.BASE_SIZE.x,
-		(float(control_data.get("joystick_zone_y_max", 1.0)) - float(control_data.get("joystick_zone_y_min", 0.35))) * SafeAreaScript.BASE_SIZE.y
+		float(control_data.get("joystick_zone_x_min", 0.0)) * viewport.x,
+		float(control_data.get("joystick_zone_y_min", 0.35)) * viewport.y,
+		(float(control_data.get("joystick_zone_x_max", 0.4)) - float(control_data.get("joystick_zone_x_min", 0.0))) * viewport.x,
+		(float(control_data.get("joystick_zone_y_max", 1.0)) - float(control_data.get("joystick_zone_y_min", 0.35))) * viewport.y
 	)
 	if fixed_mode:
 		center = default_center

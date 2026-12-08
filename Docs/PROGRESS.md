@@ -188,3 +188,10 @@ done: `HudLayout` now keeps the actual design-space viewport (1600x720 on a 20:9
       so tests stay deterministic.
 files: Core/HudLayout.gd, UI/HudShell.gd, Tests/run_all.gd
 next: M01-T14 — joystick/look zones on the real viewport width.
+
+## M01-T14 · real-viewport touch zones
+done: the joystick area is now 0–40% of the real viewport width/35–100% height (640 px on a 1600 px
+      wide phone instead of 512) and the look zone starts at the same 40% line, so a 20:9 screen gets
+      the same reach as 16:9; tests cover x=550 (left) and x=700 (look) on 1600x720.
+files: UI/Joystick.gd, UI/HudShell.gd, Tests/run_all.gd
+next: M1 milestone report and phone test (M2 starts on the user's "continue").

@@ -711,6 +711,15 @@ func _test_joystick() -> void:
 
 	stick.set_fixed_mode(true)
 	_expect(stick.center == Vector2(170, 560), "fixed joystick locks to the default HUD position")
+
+	# On a 20:9 phone the zone must cover 40% of 1600 px, not of the 1280 base width.
+	HudLayoutScript.set_viewport(Vector2(1600, 720))
+	stick.set_fixed_mode(false)
+	stick.setup(Vector2(170, 560), 75.0, 34.0, controls)
+	_expect(is_equal_approx(stick.zone.size.x, 640.0), "joystick zone should be 40% of the real 1600 px width")
+	_expect(stick.begin(5, Vector2(600, 600)), "x=600 is inside the 640 px joystick zone on 20:9")
+	stick.end(5)
+	HudLayoutScript.reset_viewport()
 	stick.queue_free()
 
 
@@ -772,6 +781,12 @@ func _test_hud_shell() -> void:
 	shell.handle_release(1, Vector2(700, 300))
 	shell.handle_release(2, fire_center)
 	_expect(shell.active_fingers() == 0 and not fire.is_pressed, "all fingers should release cleanly")
+
+	HudLayoutScript.set_viewport(Vector2(1600, 720))
+	_expect(not shell._in_look_zone(Vector2(550, 300)),
+		"x=550 is 34% of 1600 and still belongs to the left thumb zone")
+	_expect(shell._in_look_zone(Vector2(700, 300)), "x=700 is past 40% of 1600 and is a look touch")
+	HudLayoutScript.reset_viewport()
 
 	shell.queue_free()
 	await process_frame
