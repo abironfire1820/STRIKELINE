@@ -323,7 +323,9 @@ func _test_main_menu() -> void:
 	_expect(main_menu != null, "MainMenu scene should instantiate")
 	if main_menu != null:
 		var title: Label = main_menu.get_node_or_null("Title")
+		var fps_label: Label = main_menu.get_node_or_null("FPSLabel")
 		_expect(title != null and title.text == "Main Menu", "MainMenu should show its title")
+		_expect(fps_label != null, "MainMenu should have FPSLabel node")
 		main_menu.queue_free()
 
 
