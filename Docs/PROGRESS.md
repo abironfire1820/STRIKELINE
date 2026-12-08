@@ -111,3 +111,11 @@ done: `SafeArea` now converts `DisplayServer.get_display_safe_area()` pixels int
       tests cover a 2400x1080 phone with status/navigation bars and the headless fallback.
 files: Core/SafeArea.gd, Tests/run_all.gd
 next: M01-T03 — resolve HUD element rects from data + safe area (Core/HudLayout.gd).
+
+## M01-T03 · HUD layout resolver
+done: `HudLayout` reads all 26 §16.2 elements from `hud_default.json`, resolves anchor-aware centres
+      against safe-area insets, scales sizes 70–150%, loads/saves `user://hud_layout.json` (3 slots,
+      version 1, unknown version asks for a reset) and clamps rects inside the safe area; tests cover
+      FIRE/MINIMAP/crosshair positions, clamping, round trip and version reset.
+files: Core/HudLayout.gd, Tests/run_all.gd
+next: M01-T05 — reusable HUD button widget (UI/HudButton.gd).

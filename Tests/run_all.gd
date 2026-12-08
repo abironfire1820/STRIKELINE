@@ -12,6 +12,7 @@ const SafeAreaScript = preload("res://Core/SafeArea.gd")
 const MainMenuScene = preload("res://UI/MainMenu.tscn")
 const SplashScript = preload("res://UI/Splash.gd")
 const UiThemeScript = preload("res://UI/UiTheme.gd")
+const HudLayoutScript = preload("res://Core/HudLayout.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -50,6 +51,7 @@ func _init() -> void:
 	_test_safe_area()
 	_test_fonts()
 	_test_ui_theme()
+	_test_hud_layout()
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
@@ -389,6 +391,61 @@ func _test_ui_theme() -> void:
 	UiThemeScript.apply_text_style(label, 12)
 	_expect(label.get_theme_font_size("font_size") >= 14, "text size should never go below 14 px")
 	label.free()
+
+
+func _test_hud_layout() -> void:
+	var layout: Dictionary = HudLayoutScript.default_layout()
+	_expect(layout["version"] == 1, "HUD layout version should be 1")
+	_expect(layout["slots"]["A"].size() == 26, "slot A should hold all 26 §16.2 elements")
+
+	var fire: Dictionary = HudLayoutScript.element("FIRE", layout)
+	_expect(is_equal_approx(fire["x"], 1150) and is_equal_approx(fire["y"], 520),
+		"FIRE should default to (1150, 520)")
+	_expect(HudLayoutScript.size("FIRE", fire) == Vector2(120, 120), "FIRE should be 120 px across")
+	_expect(HudLayoutScript.size("FIRE_LEFT", HudLayoutScript.element("FIRE_LEFT", layout)) == Vector2(71.4, 71.4),
+		"FIRE-LEFT should draw its 84 px circle at 85%")
+
+	var scaled: Dictionary = {"x": 1150, "y": 520, "scale": 1.5, "alpha": 1.0}
+	_expect(HudLayoutScript.size("FIRE", scaled) == Vector2(180, 180), "150% should scale FIRE to 180 px")
+	scaled["scale"] = 2.0
+	_expect(HudLayoutScript.clamp_scale(2.0) == 1.5, "scale should clamp to the data maximum")
+	_expect(HudLayoutScript.clamp_alpha(0.05) == 0.2, "alpha should clamp to the data minimum")
+
+	var insets: Rect2 = Rect2(0, 24, 0, 20)
+	var fire_center: Vector2 = HudLayoutScript.center("FIRE", fire, insets)
+	_expect(fire_center == Vector2(1150, 500), "right-bottom FIRE should rise by the bottom inset")
+	var minimap: Dictionary = HudLayoutScript.element("MINIMAP", layout)
+	_expect(HudLayoutScript.center("MINIMAP", minimap, insets) == Vector2(118, 142),
+		"left-top MINIMAP should drop by the top inset")
+	var crosshair: Dictionary = HudLayoutScript.element("CROSSHAIR", layout)
+	_expect(HudLayoutScript.center("CROSSHAIR", crosshair, insets) == Vector2(640, 360),
+		"centre elements do not move with insets")
+
+	var fire_rect: Rect2 = HudLayoutScript.rect("FIRE", fire, insets)
+	_expect(fire_rect.position == Vector2(1090, 440) and fire_rect.size == Vector2(120, 120),
+		"FIRE rect should be the circle's bounding box")
+	var pushed: Rect2 = HudLayoutScript.clamp_rect_to_safe(Rect2(-40, 700, 120, 120), insets)
+	_expect(pushed.position.x >= insets.position.x, "editor clamp should keep elements inside the left inset")
+	_expect(pushed.position.y + pushed.size.y <= 720.0 - insets.size.y,
+		"editor clamp should keep elements above the bottom inset")
+
+	var temp_path: String = "user://hud_layout_test.json"
+	var loaded_missing: Dictionary = HudLayoutScript.load_layout(temp_path)
+	_expect(loaded_missing["reset"] == false, "a missing layout file should silently use defaults")
+	var saved: Dictionary = HudLayoutScript.default_layout()
+	saved["slots"]["B"]["FIRE"] = {"x": 600, "y": 300, "scale": 1.3, "alpha": 0.5}
+	_expect(HudLayoutScript.save_layout(saved, temp_path) == OK, "layout should save")
+	var reloaded: Dictionary = HudLayoutScript.load_layout(temp_path)
+	_expect(reloaded["reset"] == false, "a version-1 layout should load without a reset")
+	_expect(is_equal_approx(HudLayoutScript.element("FIRE", reloaded["layout"], "B")["x"], 600),
+		"slot B FIRE should survive a save/load round trip")
+
+	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
+	file.store_string('{"version":99,"active":"A","slots":{}}')
+	file.close()
+	var unknown: Dictionary = HudLayoutScript.load_layout(temp_path)
+	_expect(unknown["reset"] == true, "an unknown layout version should ask for a reset (toast)")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
 
 
 func _test_main_menu() -> void:
