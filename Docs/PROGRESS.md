@@ -104,3 +104,10 @@ done: `UiTheme` builds a Theme plus primary/secondary/pressed/disabled button st
       outlined text style from `Data/hud_default.json`; no colour, font or size is hardcoded.
 files: UI/UiTheme.gd, Tests/run_all.gd
 next: M01-T03 — resolve HUD element rects from data + safe area (Core/HudLayout.gd).
+
+## M01-T04 · SafeArea base-space insets
+done: `SafeArea` now converts `DisplayServer.get_display_safe_area()` pixels into 1280x720 insets
+      (left/top/right/bottom), with a pure `insets_for()` function, cache reset and a real safe rect;
+      tests cover a 2400x1080 phone with status/navigation bars and the headless fallback.
+files: Core/SafeArea.gd, Tests/run_all.gd
+next: M01-T03 — resolve HUD element rects from data + safe area (Core/HudLayout.gd).

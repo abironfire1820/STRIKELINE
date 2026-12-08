@@ -280,9 +280,20 @@ func _test_pool() -> void:
 
 
 func _test_safe_area() -> void:
+	SafeAreaScript.reset_cache()
 	var safe: Rect2 = SafeAreaScript.get_safe_area()
 	_expect(safe is Rect2, "SafeArea.get_safe_area should return a Rect2")
+	_expect(safe.position.x >= 0 and safe.position.y >= 0, "SafeArea insets should be non-negative")
 	_expect(safe.size.x >= 0 and safe.size.y >= 0, "SafeArea insets should be non-negative")
+
+	# 2400x1080 phone, 36 px status bar and 30 px navigation bar.
+	var scaled: Rect2 = SafeAreaScript.insets_for(Vector2(2400, 1080), Rect2(0, 36, 2400, 1014))
+	_expect(is_equal_approx(scaled.position.y, 24.0), "top inset should scale 36 px to 24 base px")
+	_expect(is_equal_approx(scaled.size.y, 20.0), "bottom inset should scale 30 px to 20 base px")
+	_expect(is_equal_approx(scaled.position.x, 0.0), "no horizontal inset was given")
+	_expect(is_equal_approx(scaled.size.x, 0.0), "no right inset was given")
+	_expect(SafeAreaScript.insets_for(Vector2.ZERO, Rect2()).size == Vector2.ZERO,
+		"no screen means no insets")
 
 	var base: Rect2 = Rect2(100, 200, 800, 400)
 	var adjusted: Rect2 = SafeAreaScript.apply_to_rect(base)
@@ -291,6 +302,10 @@ func _test_safe_area() -> void:
 	_expect(adjusted.position.y >= base.position.y, "adjusted rect should account for top inset")
 	_expect(adjusted.size.x <= base.size.x, "adjusted rect width should not exceed base")
 	_expect(adjusted.size.y <= base.size.y, "adjusted rect height should not exceed base")
+
+	var safe_rect: Rect2 = SafeAreaScript.get_safe_rect()
+	_expect(is_equal_approx(safe_rect.size.x, 1280.0 - safe.position.x - safe.size.x),
+		"safe rect width should subtract both horizontal insets")
 
 
 func _test_splash_scene() -> void:

@@ -64,8 +64,8 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 |---|---|---|
 | M01-T01 | Ship the Rajdhani Bold/SemiBold fonts and their OFL text · PRD §16.1, DEC-009 · `UI/Fonts/Rajdhani-Bold.ttf`, `UI/Fonts/Rajdhani-SemiBold.ttf`, `UI/Fonts/OFL.txt` (+ `Tests/run_all.gd`) · headless font-load check | done |
 | M01-T02 | Build the HUD `Theme` from `hud_default.json` palette/fonts/outline · PRD §16.1, §17.2 · `UI/UiTheme.gd` + test · headless theme checks | done |
-| M01-T03 | Resolve HUD element rects from data + safe area (scale/alpha) · PRD §16.2, §16.3 · `Core/HudLayout.gd` + test · headless layout checks | next |
-| M01-T04 | Fix `SafeArea` to report base-space insets from the display safe area · PRD §1.1, §16 · `Core/SafeArea.gd` + test · headless inset checks | pending |
+| M01-T04 | Fix `SafeArea` to report base-space insets from the display safe area · PRD §1.1, §16 · `Core/SafeArea.gd` + test · headless inset checks | done (ran before T03) |
+
 | M01-T05 | Add the reusable HUD button widget (tap/hold, pressed scale, slide-off, haptics, icons) · PRD §9.3, §16.2 · `UI/HudButton.gd` + test · headless button checks | pending |
 | M01-T06 | Add the floating joystick (zone, deadzone response, knob return, sprint latch) · PRD §9.2, §16.2 · `UI/Joystick.gd` + test · headless joystick checks | pending |
 | M01-T07 | Assemble the HUD shell and touch routing (buttons first, then joystick/look zones) · PRD §9.2, §9.3, §16.2 · `UI/HudShell.tscn`, `UI/HudShell.gd` (+ test) · headless scene checks | pending |
