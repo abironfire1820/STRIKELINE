@@ -63,6 +63,10 @@ var _fall_speed: float = 0.0
 
 
 func _ready() -> void:
+	# project.godot layers: 1 world, 2 hitboxes, 3 player_bodies. The player collides with the
+	# world only; the camera sphere-cast on layer 1 therefore never hits its own body.
+	collision_layer = 1 << 2
+	collision_mask = 1
 	_load_config()
 	_build_collision()
 	floor_max_angle = deg_to_rad(clampf(max_slope_deg, 0.0, 89.0))

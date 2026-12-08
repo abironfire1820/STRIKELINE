@@ -253,3 +253,11 @@ done: `PlayerController` now owns stand/crouch/prone with smooth capsule-height 
       ground accel/decel and air control.
 files: Player/PlayerController.gd, Tests/run_all.gd
 next: M02-T03 camera rig.
+
+## M02-T03 · over-the-shoulder camera rig
+done: `CameraRig` sits 1.55/1.05/0.45 m above the feet (0.20 s tween), 0.55 m over the right shoulder and
+      2.40 m back, pulls to 1.20/0.35 m in ADS, FOV 70 (+6 sprint), and sphere-casts (r 0.20) toward the
+      camera so it stops 0.15 m short of a wall (min 0.60 m) and returns at 6 m/s. Player is now on the
+      `player_bodies` layer so the camera cast never hits its own body.
+files: Player/CameraRig.gd, Player/PlayerController.gd, Tests/run_all.gd
+next: M02-T04 input routing from the HUD shell.

@@ -17,6 +17,7 @@ const HudButtonScript = preload("res://UI/HudButton.gd")
 const JoystickScript = preload("res://UI/Joystick.gd")
 const HudShellScene = preload("res://UI/HudShell.tscn")
 const PlayerControllerScript = preload("res://Player/PlayerController.gd")
+const CameraRigScript = preload("res://Player/CameraRig.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -66,6 +67,7 @@ func _init() -> void:
 	_test_main_scene()
 	_test_main_menu()
 	await _test_player_controller()
+	await _test_camera_rig()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -1136,6 +1138,138 @@ func _test_player_controller() -> void:
 		"jump_buffer 0.12 s should turn the landing into a jump")
 
 	controller.move_input = Vector2.ZERO
+	world.queue_free()
+	await process_frame
+
+
+func _test_camera_rig() -> void:
+	var world := Node3D.new()
+	world.name = "CameraTestWorld"
+	root.add_child(world)
+
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = 1
+	floor_body.collision_mask = 0
+	var floor_collision := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(60, 1, 60)
+	floor_collision.shape = floor_box
+	floor_body.add_child(floor_collision)
+	floor_body.position = Vector3(0, -0.5, 0)
+	world.add_child(floor_body)
+
+	var player: CharacterBody3D = PlayerControllerScript.new()
+	player.position = Vector3(0, 0.02, 0)
+	world.add_child(player)
+
+	var rig: Node3D = CameraRigScript.new()
+	world.add_child(rig)
+	await process_frame
+	rig.setup(player)
+	await _physics_steps(3)
+
+	_expect(rig.camera != null and rig.camera.current, "the rig should own the current Camera3D")
+	_expect(is_equal_approx(rig.camera.near, 0.08) and is_equal_approx(rig.camera.far, 250.0),
+		"camera near/far should be 0.08 / 250 m")
+	_expect(is_equal_approx(rig.camera.fov, 70.0), "default FOV should be 70")
+	_expect(absf(rig.pivot_height() - 1.55) < 0.01,
+		"the stand pivot should be 1.55 m, got %.2f" % rig.pivot_height())
+
+	# Full distance behind the right shoulder on an empty floor.
+	_expect(absf(rig.camera.global_position.z - 2.40) < 0.02,
+		"the camera should sit 2.40 m behind, got z %.2f" % rig.camera.global_position.z)
+	_expect(absf(rig.camera.global_position.x - 0.55) < 0.02,
+		"the camera should sit over the right shoulder (x 0.55), got %.2f" % rig.camera.global_position.x)
+
+	# §9.2 look: 100 px right turns 18 deg; pitch clamps at -70/+60.
+	rig.look(Vector2(100, 0))
+	_expect(absf(rig.yaw + deg_to_rad(18.0)) < 0.001,
+		"100 px of right look should turn 18 degrees, got %.2f deg" % rad_to_deg(rig.yaw))
+	rig.look(Vector2(0, 10000))
+	_expect(absf(rad_to_deg(rig.pitch) + 70.0) < 0.01,
+		"pitch should clamp at -70, got %.2f" % rad_to_deg(rig.pitch))
+	rig.look(Vector2(0, -10000))
+	_expect(absf(rad_to_deg(rig.pitch) - 60.0) < 0.01,
+		"pitch should clamp at +60, got %.2f" % rad_to_deg(rig.pitch))
+	rig.yaw = 0.0
+	rig.pitch = 0.0
+
+	# Sprint FOV +6 over 0.25 s.
+	rig.set_sprint(true)
+	await _physics_steps(20)
+	_expect(absf(rig.camera.fov - 76.0) < 0.05, "sprint should raise the FOV to 76, got %.2f" % rig.camera.fov)
+	rig.set_sprint(false)
+	await _physics_steps(20)
+
+	# Pivot follows the stance with a 0.20 s tween.
+	_expect(player.set_stance(PlayerControllerScript.Stance.CROUCH), "the rig test needs a crouch")
+	await _physics_steps(4)
+	_expect(rig.pivot_height() < 1.55 and rig.pivot_height() > 1.05,
+		"the pivot should ease down, got %.2f" % rig.pivot_height())
+	await _physics_steps(12)
+	_expect(absf(rig.pivot_height() - 1.05) < 0.01,
+		"the crouch pivot should be 1.05 m, got %.2f" % rig.pivot_height())
+	_expect(player.set_stance(PlayerControllerScript.Stance.STAND), "the rig test needs a stand-up")
+	await _physics_steps(16)
+	_expect(absf(rig.pivot_height() - 1.55) < 0.01, "the pivot should return to 1.55 m")
+
+	# ADS pulls the camera in to 1.20 m over the right shoulder.
+	rig.set_ads(true)
+	await _physics_steps(30)
+	_expect(absf(rig.camera.global_position.z - 1.20) < 0.06,
+		"ADS should pull the camera to 1.20 m behind, got z %.2f" % rig.camera.global_position.z)
+	_expect(absf(rig.camera.global_position.x - 0.35) < 0.02,
+		"ADS should sit at the x 0.35 offset, got %.2f" % rig.camera.global_position.x)
+	rig.set_ads(false)
+	await _physics_steps(40)
+	_expect(absf(rig.camera.global_position.z - 2.40) < 0.06,
+		"leaving ADS should return the camera to 2.40 m, got z %.2f" % rig.camera.global_position.z)
+
+	# A wall behind the player shortens the camera and the camera never enters it.
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 1
+	wall.collision_mask = 0
+	var wall_collision := CollisionShape3D.new()
+	var wall_box := BoxShape3D.new()
+	wall_box.size = Vector3(4, 4, 0.2)
+	wall_collision.shape = wall_box
+	wall.add_child(wall_collision)
+	wall.position = Vector3(0, 2, 1.3)
+	world.add_child(wall)
+	await _physics_steps(3)
+	_expect(rig.camera.global_position.z < 1.0,
+		"a wall 1.2 m behind should shorten the camera, got z %.2f" % rig.camera.global_position.z)
+	_expect(rig.camera_distance() >= 0.60,
+		"the camera must not come closer than 0.60 m, got %.2f" % rig.camera_distance())
+	_expect(rig.camera.global_position.z < 1.0,
+		"the camera must stay out of the wall, got z %.2f" % rig.camera.global_position.z)
+
+	# Removing the wall returns the camera at 6 m/s, not by snapping.
+	wall.queue_free()
+	await _physics_steps(6)
+	var mid_z: float = rig.camera.global_position.z
+	_expect(mid_z > 0.9 and mid_z < 2.2,
+		"the camera should return gradually, got z %.2f" % mid_z)
+	await _physics_steps(40)
+	_expect(absf(rig.camera.global_position.z - 2.40) < 0.06,
+		"the camera should be back at 2.40 m, got z %.2f" % rig.camera.global_position.z)
+
+	# §10.4 aim point stops at world geometry on layers 1-2.
+	var front_wall := StaticBody3D.new()
+	front_wall.collision_layer = 1
+	front_wall.collision_mask = 0
+	var front_collision := CollisionShape3D.new()
+	var front_box := BoxShape3D.new()
+	front_box.size = Vector3(4, 4, 0.2)
+	front_collision.shape = front_box
+	front_wall.add_child(front_collision)
+	front_wall.position = Vector3(0, 2, -2.0)
+	world.add_child(front_wall)
+	await _physics_steps(2)
+	var hit_point: Vector3 = rig.aim_point()
+	_expect(hit_point.z < -1.5 and hit_point.z > -2.3,
+		"the aim point should stop at the wall 4.4 m ahead, got %s" % hit_point)
+
 	world.queue_free()
 	await process_frame
 

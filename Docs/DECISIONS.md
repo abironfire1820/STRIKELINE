@@ -284,3 +284,9 @@ cannot be shorter than `2 × radius` (0.70 m). **Decision:** the logical `capsul
 on the feet. Prone is P1 and `game.json.prone_enabled` is false, so the stance is implemented but
 `set_stance(PRONE)`/`toggle_prone()` refuse while the flag is off. PRD lists no stand↔prone transition time;
 a direct toggle uses `stance_crouch_to_prone` (0.35 s) going down and `stance_prone_to_crouch` (0.40 s) going up.
+
+### DEC-034 · 2026-12-08 · Camera ADS tween before weapons exist
+PRD §10.1 says the ADS camera offset follows `ads_time`, but that value lives on each weapon
+(`Data/weapons.json` → `ads`, 0.12 s for Sparrow P). M2 has no weapons yet. **Decision:** `CameraRig` uses
+0.12 s as the ADS tween until M5 sets `ads_tween` from the equipped weapon. Every other rig number comes
+from `Data/controls.json`.

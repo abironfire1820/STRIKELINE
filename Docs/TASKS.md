@@ -80,7 +80,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 |---|---|---|
 | M02-T01 | Add `PlayerController` skeleton with capsule body, gravity, movement speeds from controls.json · PRD §9.1 · `Player/PlayerController.gd` + test · headless speed test within 3% | done |
 | M02-T02 | Add stances (stand/crouch/prone), stance transitions, and jump with coyote time/buffer · PRD §9.1 · `Player/PlayerController.gd` + test · headless stance/jump test | done |
-| M02-T03 | Add `CameraRig` with shoulder pivot, collision raycast, FOV, and ADS camera · PRD §10.1 · `Player/CameraRig.gd` + test · headless camera collision test | not started |
+| M02-T03 | Add `CameraRig` with shoulder pivot, collision raycast, FOV, and ADS camera · PRD §10.1 · `Player/CameraRig.gd` + test · headless camera collision test | done |
 | M02-T04 | Add `PlayerInput` reading joystick/look from HUD shell · PRD §9.2, §9.3 · `Player/PlayerInput.gd` + test · headless input routing test | not started |
 | M02-T05 | Add graybox test map with walls/floor, placeholder capsule visual (`PLACEHOLDER_do_not_ship`) · PRD §7.9, §10.1 · `World/Maps/Graybox.tscn`, `Player/PlayerController.gd` + test · headless scene checks | not started |
 | M02-T06 | Verify character projects within 0.28–0.40 screen width, camera never inside walls · PRD §10.1 · `Player/CameraRig.gd` + test · headless projection test | not started |
