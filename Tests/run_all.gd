@@ -14,6 +14,7 @@ const SplashScript = preload("res://UI/Splash.gd")
 const UiThemeScript = preload("res://UI/UiTheme.gd")
 const HudLayoutScript = preload("res://Core/HudLayout.gd")
 const HudButtonScript = preload("res://UI/HudButton.gd")
+const JoystickScript = preload("res://UI/Joystick.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -54,6 +55,7 @@ func _init() -> void:
 	_test_ui_theme()
 	_test_hud_layout()
 	_test_hud_button()
+	_test_joystick()
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
@@ -497,6 +499,53 @@ func _test_hud_button() -> void:
 
 	button.queue_free()
 	small.queue_free()
+
+
+func _test_joystick() -> void:
+	var controls: Dictionary = GameConfigScript.get_data("controls")
+	var stick: Control = JoystickScript.new()
+	get_root().add_child(stick)
+	stick.setup(Vector2(170, 560), 75.0, 34.0, controls)
+
+	_expect(stick.zone.position == Vector2(0, 252) and stick.zone.size == Vector2(512, 468),
+		"joystick zone should be x 0–40%, y 35–100% of 1280x720")
+	_expect(not stick.begin(0, Vector2(900, 300)), "a touch outside the zone must not start the joystick")
+	_expect(stick.begin(0, Vector2(200, 600)), "the first touch inside the zone starts the joystick")
+	_expect(stick.center == Vector2(200, 600), "floating joystick appears where the finger landed")
+	_expect(not stick.begin(1, Vector2(250, 620)), "a second finger cannot take the joystick")
+
+	var outputs: Array[Vector2] = []
+	stick.moved.connect(func(value: Vector2) -> void: outputs.append(value))
+	stick.drag(0, Vector2(237.5, 600))
+	var expected: float = pow((0.5 - 0.12) / 0.88, 1.15)
+	_expect(is_equal_approx(stick.output.x, expected), "half stick should apply the 1.15 response curve")
+	_expect(is_equal_approx(stick.output.y, 0.0), "straight drag should have no vertical output")
+
+	stick.drag(0, Vector2(204, 600))
+	_expect(stick.output == Vector2.ZERO, "a drag inside the 0.12 dead zone should output zero")
+
+	stick.drag(0, Vector2(400, 600))
+	_expect(stick.output.length() <= 1.0001, "output should never exceed 1")
+	_expect(is_equal_approx(stick.knob_offset.length(), 75.0), "knob should stop at the ring radius")
+	_expect(stick.is_sprint_latched, "pushing past 0.92 should latch auto-sprint")
+
+	stick.set_crouched(true)
+	_expect(not stick.is_sprint_latched, "crouching must unlatch sprint")
+	stick.set_crouched(false)
+	stick.drag(0, Vector2(400, 600))
+	_expect(stick.is_sprint_latched, "standing at full push latches sprint again")
+
+	stick.end(0)
+	_expect(stick.output == Vector2.ZERO, "releasing the stick zeroes the output")
+	_expect(not stick.is_sprint_latched, "releasing the stick unlatches sprint")
+	stick.tick(0.04)
+	_expect(stick.knob_offset.length() > 0.0, "knob should still be returning after half the 0.08 s")
+	stick.tick(0.05)
+	_expect(stick.knob_offset == Vector2.ZERO, "knob should be back at centre after 0.08 s")
+
+	stick.set_fixed_mode(true)
+	_expect(stick.center == Vector2(170, 560), "fixed joystick locks to the default HUD position")
+	stick.queue_free()
 
 
 func _test_main_menu() -> void:

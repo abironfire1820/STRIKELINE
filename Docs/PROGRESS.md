@@ -126,3 +126,11 @@ done: `HudButton` draws one circular control with its icon, keeps the 44 px mini
       data pressed scale/alpha, vibrates 15 ms on press behind a haptics flag, and emits tapped/held/released.
 files: UI/HudButton.gd, Tests/run_all.gd
 next: M01-T06 — floating joystick widget (UI/Joystick.gd).
+
+## M01-T06 · floating joystick
+done: `Joystick` is a full-rect control that appears where the first touch lands in the 0–40% x /
+      35–100% y zone, applies the 0.12 dead zone and 1.15 response curve from `controls.json`, clamps the
+      knob to the 75 px ring, latches auto-sprint at 0.92 (never while crouched), unlatches on release and
+      returns the knob in 0.08 s; fixed-joystick mode locks it to the data position.
+files: UI/Joystick.gd, Tests/run_all.gd
+next: M01-T07 — HUD shell scene + touch routing (UI/HudShell.tscn, UI/HudShell.gd).
