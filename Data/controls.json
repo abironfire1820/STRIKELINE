@@ -84,6 +84,7 @@
   "camera_pivot_height_prone": 0.45,
   "camera_pivot_tween_seconds": 0.20,
   "camera_shoulder_offset_x": 0.55,
+  "camera_character_screen_fraction": 0.34,
   "camera_distance": 2.40,
   "camera_ads_offset_x": 0.35,
   "camera_ads_distance": 1.20,

@@ -7,17 +7,21 @@ extends Control
 @onready var fps_label: Label = %FPSLabel
 @onready var hud_test_button: Button = %HudTest
 @onready var edit_hud_button: Button = %EditHud
+@onready var graybox_button: Button = %GrayboxTest
 
 const UiThemeScript = preload("res://UI/UiTheme.gd")
 const HudShellScene = preload("res://UI/HudShell.tscn")
+const GrayboxScene = preload("res://World/Maps/Graybox.tscn")
 
 
 func _ready() -> void:
 	UiThemeScript.apply_text_style(title, 64, true)
 	_style_button(hud_test_button, "primary")
 	_style_button(edit_hud_button, "secondary")
+	_style_button(graybox_button, "secondary")
 	hud_test_button.pressed.connect(_open_hud.bind(false))
 	edit_hud_button.pressed.connect(_open_hud.bind(true))
+	graybox_button.pressed.connect(_open_graybox)
 
 
 func _style_button(button: Button, kind: String) -> void:
@@ -37,6 +41,17 @@ func _open_hud(edit_mode: bool) -> void:
 	get_tree().current_scene = shell
 	if edit_mode:
 		shell.open_editor()
+	if previous != null:
+		previous.queue_free()
+
+
+# M2 test entry: the HUD shell with the graybox world behind it (removed at M12, DEC-028).
+func _open_graybox() -> void:
+	var shell: Control = HudShellScene.instantiate()
+	var previous: Node = get_tree().current_scene
+	get_tree().root.add_child(shell)
+	get_tree().current_scene = shell
+	shell.attach_world(GrayboxScene)
 	if previous != null:
 		previous.queue_free()
 

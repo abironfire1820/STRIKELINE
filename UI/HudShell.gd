@@ -249,6 +249,16 @@ func hide_backdrop() -> void:
 		backdrop.visible = false
 
 
+# M2: hosts a 3D world behind the HUD. The graybox uses this until the real match scene arrives.
+func attach_world(scene: PackedScene) -> Node:
+	var world: Node = scene.instantiate()
+	world.name = "World"
+	add_child(world)
+	move_child(world, 0)
+	hide_backdrop()
+	return world
+
+
 func _process(delta: float) -> void:
 	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
 	if _toast_seconds > 0.0:

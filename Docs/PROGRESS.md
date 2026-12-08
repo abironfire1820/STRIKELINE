@@ -269,3 +269,21 @@ done: `PlayerInput` maps the shell's `move_input` (screen y inverted to forward)
       (walk ≤ 0.5 stick, jog above, sprint latched, ADS ×0.60) and keeps sprint off while crouched.
 files: Player/PlayerInput.gd, Player/PlayerController.gd, Tests/run_all.gd
 next: M02-T05 graybox map and placeholder visual.
+
+## M02-T05 · graybox map and placeholder visual
+done: `World/Maps/Graybox.tscn` is a 40 x 40 arena (floor, four 6 m walls, five crouch-cover barriers, a
+      1.30 m tunnel that blocks standing, a 0.6 m platform, a 2.5 m camera wall) built from boxes only, with
+      the player, camera rig, HUD wiring and the `PLACEHOLDER_do_not_ship` capsule + glowing team-color visor
+      that follows the stance height. `HudShell.attach_world()` hosts a 3D world behind the HUD and hides the
+      backdrop; the menu has a temporary `GRAYBOX TEST` entry (DEC-028).
+files: World/Maps/Graybox.gd, World/Maps/Graybox.tscn, UI/HudShell.gd, UI/MainMenu.gd, UI/MainMenu.tscn, Tests/run_all.gd
+next: M02-T06 screen-width projection and camera-in-wall acceptance.
+
+## M02-T06 · screen-width projection acceptance
+done: measured that the literal PRD offset x +0.55 m projects the character at 0.408 (16:9) and 0.426 (20:9),
+      outside the 0.28-0.40 acceptance band. The rig now derives the lateral offset from
+      `camera_character_screen_fraction = 0.34` at the current FOV/aspect (DEC-035) and keeps x +0.55 as the
+      fallback. Headless test checks the fraction on 1280x720, 1600x720 and 2340x1080 and that the camera
+      stays in front of a wall in stand and crouch.
+files: Player/CameraRig.gd, Data/controls.json, Tests/run_all.gd, Docs/DECISIONS.md, Docs/TASKS.md
+next: M2 done — run the full acceptance report and build an APK for the phone.

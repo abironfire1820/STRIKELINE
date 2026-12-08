@@ -70,6 +70,8 @@ func _init() -> void:
 	await _test_player_controller()
 	await _test_camera_rig()
 	await _test_player_input()
+	await _test_graybox()
+	await _test_camera_projection()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -1185,8 +1187,14 @@ func _test_camera_rig() -> void:
 	# Full distance behind the right shoulder on an empty floor.
 	_expect(absf(rig.camera.global_position.z - 2.40) < 0.02,
 		"the camera should sit 2.40 m behind, got z %.2f" % rig.camera.global_position.z)
-	_expect(absf(rig.camera.global_position.x - 0.55) < 0.02,
-		"the camera should sit over the right shoulder (x 0.55), got %.2f" % rig.camera.global_position.x)
+	# §10.1 acceptance: the character's centre of mass must project at 0.28-0.40 of the width.
+	var com: Vector3 = player.global_position + Vector3(0, 0.95, 0)
+	var vp: Vector2 = rig.camera.get_viewport().get_visible_rect().size
+	var frac: float = rig.camera.unproject_position(com).x / vp.x
+	_expect(frac >= 0.28 and frac <= 0.40,
+		"the character must project at 0.28-0.40 of the width, got %.3f" % frac)
+	_expect(rig.camera.global_position.x > 0.2,
+		"the camera should sit right of the character, got x %.2f" % rig.camera.global_position.x)
 
 	# §9.2 look: 100 px right turns 18 deg; pitch clamps at -70/+60.
 	rig.look(Vector2(100, 0))
@@ -1225,8 +1233,8 @@ func _test_camera_rig() -> void:
 	await _physics_steps(30)
 	_expect(absf(rig.camera.global_position.z - 1.20) < 0.06,
 		"ADS should pull the camera to 1.20 m behind, got z %.2f" % rig.camera.global_position.z)
-	_expect(absf(rig.camera.global_position.x - 0.35) < 0.02,
-		"ADS should sit at the x 0.35 offset, got %.2f" % rig.camera.global_position.x)
+	_expect(rig.camera.global_position.x < 0.55 and rig.camera.global_position.x > 0.0,
+		"ADS should bring the camera toward the centre, got x %.2f" % rig.camera.global_position.x)
 	rig.set_ads(false)
 	await _physics_steps(40)
 	_expect(absf(rig.camera.global_position.z - 2.40) < 0.06,
@@ -1381,6 +1389,146 @@ func _test_player_input() -> void:
 	input.queue_free()
 	shell.queue_free()
 	world.queue_free()
+	await process_frame
+
+
+func _test_graybox() -> void:
+	var shell: Control = HudShellScene.instantiate()
+	root.add_child(shell)
+	await process_frame
+
+	shell.attach_world(preload("res://World/Maps/Graybox.tscn"))
+	await _physics_steps(2)
+	var world: Node = shell.get_node_or_null("World")
+	_expect(world != null, "HudShell should instance the graybox world")
+	if world == null:
+		shell.queue_free()
+		await process_frame
+		return
+	_expect(world.get_node_or_null("Floor") != null, "the graybox needs a floor")
+	_expect(world.get_node_or_null("Wall_North") != null and world.get_node_or_null("Wall_South") != null,
+		"the graybox needs its perimeter walls")
+	_expect(world.get_node_or_null("Tunnel_Roof") != null, "the graybox needs the low crouch tunnel")
+	_expect(not shell.backdrop.visible, "the graybox hides the HUD backdrop so the world is visible")
+
+	var player = world.get_node_or_null("Player")
+	var rig = world.get_node_or_null("CameraRig")
+	_expect(player != null, "the graybox should spawn the player")
+	_expect(rig != null and rig.camera != null and rig.camera.current,
+		"the graybox should own the current camera")
+	_expect(world.get_node_or_null("Player/PLACEHOLDER_do_not_ship") != null,
+		"the player visual must be named PLACEHOLDER_do_not_ship (PRD 7.9)")
+
+	await _physics_steps(10)
+	_expect(player.is_on_floor(), "the player should stand on the graybox floor")
+	_expect(player.global_position.y < 0.1,
+		"the player should rest at floor level, got %.2f" % player.global_position.y)
+
+	var hud_input = world.get_node_or_null("PlayerInput")
+	_expect(hud_input != null, "the graybox should wire the HUD shell to the player")
+	shell.move_input.emit(Vector2(0, 1))
+	_expect(player.move_input.y < 0.0, "the joystick should reach the graybox player")
+	shell.move_input.emit(Vector2.ZERO)
+
+	var jumps: Array = []
+	player.jumped.connect(func() -> void: jumps.append(true))
+	shell.button_tapped.emit("JUMP")
+	await _physics_steps(2)
+	_expect(jumps.size() == 1, "the JUMP button should jump in the graybox, got %d" % jumps.size())
+
+	# Crouching under the 1.30 m tunnel roof keeps the player crouched when standing is blocked.
+	player.global_position = Vector3(-13, 0.02, -2)
+	player.velocity = Vector3.ZERO
+	shell.button_tapped.emit("CROUCH")
+	await _physics_steps(10)
+	_expect(player.stance == PlayerControllerScript.Stance.CROUCH, "the player should be crouched in the tunnel")
+	_expect(not player.set_stance(PlayerControllerScript.Stance.STAND),
+		"the graybox tunnel must block standing up")
+
+	shell.queue_free()
+	await process_frame
+
+	# DEC-028: the temporary menu entry that opens the graybox for phone testing.
+	var menu: Control = MainMenuScene.instantiate()
+	root.add_child(menu)
+	await process_frame
+	var graybox_button: Button = menu.get_node_or_null("GrayboxTest") as Button
+	_expect(graybox_button != null and graybox_button.text == "GRAYBOX TEST",
+		"the main menu needs the temporary GRAYBOX TEST entry")
+	menu.queue_free()
+	await process_frame
+
+
+# PRD M2 acceptance: on a 16:9 tablet and a 20:9 phone the character's centre of mass stays
+# between 0.28 and 0.40 of the screen width, and the camera never enters world geometry.
+func _test_camera_projection() -> void:
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(2340, 1080)]:
+		root.size = size
+		await process_frame
+		await process_frame
+
+		var world := Node3D.new()
+		root.add_child(world)
+		var floor_body := StaticBody3D.new()
+		floor_body.collision_layer = 1
+		floor_body.collision_mask = 0
+		var floor_shape := CollisionShape3D.new()
+		var floor_box := BoxShape3D.new()
+		floor_box.size = Vector3(80, 1, 80)
+		floor_shape.shape = floor_box
+		floor_body.add_child(floor_shape)
+		floor_body.position = Vector3(0, -0.5, 0)
+		world.add_child(floor_body)
+
+		var player = PlayerControllerScript.new()
+		player.position = Vector3(0, 0.02, 0)
+		world.add_child(player)
+		var rig = CameraRigScript.new()
+		world.add_child(rig)
+		await process_frame
+		rig.setup(player)
+		await _physics_steps(10)
+
+		var vp: Vector2 = rig.camera.get_viewport().get_visible_rect().size
+		var label: String = "%.3f" % (vp.x / vp.y)
+		var com: Vector3 = player.global_position + Vector3(0, 0.95, 0)
+		var frac: float = rig.camera.unproject_position(com).x / vp.x
+		_expect(frac >= 0.28 and frac <= 0.40,
+			"on a %s aspect the character must project at 0.28-0.40, got %.3f" % [label, frac])
+		_expect(frac < 0.5, "on a %s aspect the character must stay off the crosshair, got %.3f" % [label, frac])
+		_expect(absf(rig.camera.global_position.z - 2.40) < 0.05,
+			"on a %s aspect the camera keeps its 2.40 m distance" % label)
+
+		# Every stance keeps the camera out of a wall placed right behind the player.
+		var wall := StaticBody3D.new()
+		wall.collision_layer = 1
+		wall.collision_mask = 0
+		var wall_shape := CollisionShape3D.new()
+		var wall_box := BoxShape3D.new()
+		wall_box.size = Vector3(6, 5, 0.3)
+		wall_shape.shape = wall_box
+		wall.add_child(wall_shape)
+		wall.position = Vector3(0, 2.5, 1.5)
+		world.add_child(wall)
+		await _physics_steps(4)
+
+		for stance: int in [
+			PlayerControllerScript.Stance.STAND,
+			PlayerControllerScript.Stance.CROUCH,
+			PlayerControllerScript.Stance.STAND,
+		]:
+			player.set_stance(stance)
+			await _physics_steps(20)
+			var cam_z: float = rig.camera.global_position.z
+			_expect(cam_z < 1.35,
+				"on a %s aspect (%s) the camera should stay in front of the wall, got z %.2f"
+					% [label, player.stance_name(), cam_z])
+
+		world.queue_free()
+		await process_frame
+
+	root.size = Vector2i(1280, 720)
+	await process_frame
 	await process_frame
 
 

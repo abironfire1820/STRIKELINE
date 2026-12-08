@@ -36,7 +36,7 @@ offset_left = 80.0
 offset_top = 200.0
 offset_right = 700.0
 offset_bottom = 232.0
-text = "M1 INPUT / HUD SHELL — placeholder menu (M12 replaces this)"
+text = "M2 PLAYER / GRAYBOX — placeholder menu (M12 replaces this)"
 vertical_alignment = 1
 
 [node name="HudTest" type="Button" parent="."]
@@ -56,6 +56,15 @@ offset_top = 340.0
 offset_right = 360.0
 offset_bottom = 404.0
 text = "EDIT HUD"
+
+[node name="GrayboxTest" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 80.0
+offset_top = 420.0
+offset_right = 360.0
+offset_bottom = 484.0
+text = "GRAYBOX TEST"
 
 [node name="Version" type="Label" parent="."]
 layout_mode = 0

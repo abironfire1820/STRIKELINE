@@ -45,6 +45,10 @@ var pitch: float = 0.0
 var ads: bool = false
 var sprinting: bool = false
 var shoulder_side: float = 1.0
+# PRD §10.1 acceptance: the character's centre of mass projects between 0.28 and 0.40 of the
+# screen width. The literal x +0.55 m offset lands outside that on 16:9 (0.408) and 20:9 (0.426),
+# so the lateral offset is derived from this fraction instead (DEC-035).
+var character_screen_fraction: float = 0.34
 
 var _pivot_height: float = 1.55
 var _pivot_from: float = 1.55
@@ -99,6 +103,7 @@ func _load_config() -> void:
 	min_distance = float(controls.get("camera_min_distance", min_distance))
 	return_speed = float(controls.get("camera_return_speed", return_speed))
 	shoulder_swap_seconds = float(controls.get("camera_shoulder_swap_seconds", shoulder_swap_seconds))
+	character_screen_fraction = float(controls.get("camera_character_screen_fraction", character_screen_fraction))
 	yaw_deg_per_px = float(controls.get("look_yaw_deg_per_px", yaw_deg_per_px))
 	pitch_deg_per_px = float(controls.get("look_pitch_deg_per_px", pitch_deg_per_px))
 	pitch_min_deg = float(controls.get("look_pitch_min_deg", pitch_min_deg))
@@ -108,7 +113,7 @@ func _load_config() -> void:
 	_pivot_height = pivot_height_stand
 	_pivot_from = _pivot_height
 	_pivot_to = _pivot_height
-	_shoulder = shoulder_x * shoulder_side
+	_shoulder = _screen_offset(default_distance, shoulder_x) * shoulder_side
 	_shoulder_target = _shoulder
 	_distance = default_distance
 	_distance_target = default_distance
@@ -167,11 +172,32 @@ func _update_pivot(delta: float) -> void:
 	_pivot_height = lerpf(_pivot_from, _pivot_to, clampf(alpha, 0.0, 1.0))
 
 
+# Lateral camera offset that puts the character's centre at `character_screen_fraction` of the
+# screen width: frac = 0.5 - offset / (2 * distance * tan(fov/2) * aspect).
+func _screen_offset(distance: float, fallback: float) -> float:
+	if character_screen_fraction <= 0.02 or character_screen_fraction >= 0.48:
+		return fallback
+	var aspect: float = 16.0 / 9.0
+	var viewport: Viewport = get_viewport()
+	if viewport != null:
+		var size: Vector2 = viewport.get_visible_rect().size
+		if size.x > 1.0 and size.y > 1.0:
+			aspect = size.x / size.y
+	var tan_v: float = tan(deg_to_rad(_fov) * 0.5)
+	return 2.0 * (0.5 - character_screen_fraction) * distance * tan_v * aspect
+
+
 # Linear tweens: the rate is fixed when the target changes, so the move always finishes in
 # exactly `seconds` (an exponential ease would still be visibly short after 0.25 s).
 func _update_shoulder(delta: float) -> void:
-	var wanted: float = (ads_shoulder_x if ads else shoulder_x) * shoulder_side
-	if not is_equal_approx(wanted, _shoulder_target):
+	# The wanted offset depends on the current FOV and viewport aspect, so sprint FOV changes and
+	# rotated/short screens keep the character on the same screen fraction.
+	var wanted: float = _screen_offset(
+		ads_distance if ads else default_distance,
+		ads_shoulder_x if ads else shoulder_x
+	) * shoulder_side
+	# A 1 cm dead band keeps the sprint FOV ramp from restarting the tween every frame.
+	if absf(wanted - _shoulder_target) > 0.01:
 		_shoulder_target = wanted
 		_shoulder_speed = absf(wanted - _shoulder) / maxf(ads_tween if ads else shoulder_swap_seconds, 0.0001)
 	_shoulder = move_toward(_shoulder, _shoulder_target, _shoulder_speed * delta)

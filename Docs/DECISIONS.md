@@ -290,3 +290,18 @@ PRD §10.1 says the ADS camera offset follows `ads_time`, but that value lives o
 (`Data/weapons.json` → `ads`, 0.12 s for Sparrow P). M2 has no weapons yet. **Decision:** `CameraRig` uses
 0.12 s as the ADS tween until M5 sets `ads_tween` from the equipped weapon. Every other rig number comes
 from `Data/controls.json`.
+
+### DEC-035 · 2026-12-08 · Shoulder offset derived from the screen fraction, not x +0.55 m
+PRD §10.1 gives the camera offset as "x +0.55, distance 2.40 m" and, in the same paragraph, an acceptance
+test that the character's centre of mass projects between **0.28 and 0.40** of the screen width. With
+FOV 70°, x +0.55 m and 2.40 m the measured projection is **0.408** on 16:9 and **0.426** on 20:9 — both
+fail, and the second one is barely off the crosshair. The offset also has to hold while the sprint FOV
+(+6°) and the ADS distance (1.20 m) change.
+**Decision:** keep `camera_shoulder_offset_x 0.55` in `Data/controls.json` as the documented PRD value and
+the fallback, add `camera_character_screen_fraction 0.34`, and compute the lateral offset each frame from
+`offset = 2 × (0.5 − fraction) × distance × tan(fov/2) × aspect`. 0.34 sits in the middle of the acceptance
+band, so ±6 % of aspect or FOV error still lands inside 0.28–0.40.
+**Reason:** the acceptance test is the checkable one (DEC-001 already rules that way for the same paragraph),
+and deriving the offset is the only way it can hold on both a 16:9 tablet and a 20:9 phone.
+**Verified:** headless projection test on 1280×720, 1600×720 and 2340×1080 → inside the band; camera stays in
+front of a wall in every stance. On-device visual check is still `NOT VERIFIED` until the user confirms.
