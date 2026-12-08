@@ -286,6 +286,5 @@ func _input(event: InputEvent) -> void:
 		else:
 			handle_release(event.index, event.position)
 	elif event is InputEventScreenDrag:
-		if not event.pressed:
-			handle_release(event.index, event.position)
+		# ScreenDrag has no `pressed` property; a drag is never a release.
 		handle_drag(event.index, event.position)
