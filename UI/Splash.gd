@@ -15,7 +15,6 @@ var _underline_target_width: float = 0.0
 
 
 func _ready() -> void:
-	modulate = Color("#0E1116")  # ink background
 	_apply_data_driven_styles()
 	_animate_underline()
 	_show_version()
