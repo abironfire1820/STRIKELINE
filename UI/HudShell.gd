@@ -40,6 +40,12 @@ func _ready() -> void:
 
 
 func _build_from_data() -> void:
+	# The headless test window is square, which would fake a huge vertical inset; real phones are
+	# landscape, so only trust the real viewport outside headless runs.
+	if DisplayServer.get_name() != "headless":
+		HudLayoutScript.set_viewport(get_viewport_rect().size)
+	else:
+		HudLayoutScript.reset_viewport()
 	var hud_data: Dictionary = HudLayoutScript.data()
 	layout_insets = SafeAreaScript.get_safe_area()
 	var loaded: Dictionary = HudLayoutScript.load_layout()

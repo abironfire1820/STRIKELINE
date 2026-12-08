@@ -10,6 +10,25 @@ const SafeAreaScript = preload("res://Core/SafeArea.gd")
 const LAYOUT_VERSION: int = 1
 const LAYOUT_PATH: String = "user://hud_layout.json"
 
+# Actual viewport in design units. With `expand` stretch a 20:9 phone gives 1600x720; edge-anchored
+# elements must follow the real edge, not the 1280x720 nominal base.
+static var viewport_size: Vector2 = SafeAreaScript.BASE_SIZE
+
+
+static func set_viewport(size: Vector2) -> void:
+	viewport_size = Vector2(maxf(size.x, 1.0), maxf(size.y, 1.0))
+
+
+static func reset_viewport() -> void:
+	viewport_size = SafeAreaScript.BASE_SIZE
+
+
+static func viewport_extra() -> Vector2:
+	return Vector2(
+		maxf(viewport_size.x - SafeAreaScript.BASE_SIZE.x, 0.0),
+		maxf(viewport_size.y - SafeAreaScript.BASE_SIZE.y, 0.0)
+	)
+
 
 static func data() -> Dictionary:
 	return GameConfigScript.get_data("hud_default")
@@ -152,15 +171,23 @@ static func size(element_name: String, entry: Dictionary) -> Vector2:
 # Anchor-aware centre in design space, offset by the supplied insets (Rect2 pos=left/top, size=right/bottom).
 static func center(element_name: String, entry: Dictionary, insets: Rect2) -> Vector2:
 	var anchor: String = str(spec(element_name).get("anchor", "center"))
+	var extra: Vector2 = viewport_extra()
 	var result: Vector2 = Vector2(float(entry.get("x", 0.0)), float(entry.get("y", 0.0)))
-	if anchor.begins_with("left"):
+	var parts: PackedStringArray = anchor.split("_")
+	var horizontal: String = parts[0] if parts.size() > 0 else "center"
+	var vertical: String = parts[1] if parts.size() > 1 else "center"
+	if horizontal == "left":
 		result.x += insets.position.x
-	elif anchor.begins_with("right"):
-		result.x -= insets.size.x
-	if anchor.ends_with("top"):
+	elif horizontal == "right":
+		result.x += extra.x - insets.size.x
+	else:
+		result.x += extra.x * 0.5
+	if vertical == "top":
 		result.y += insets.position.y
-	elif anchor.ends_with("bottom"):
-		result.y -= insets.size.y
+	elif vertical == "bottom":
+		result.y += extra.y - insets.size.y
+	else:
+		result.y += extra.y * 0.5
 	return result
 
 
@@ -171,7 +198,7 @@ static func rect(element_name: String, entry: Dictionary, insets: Rect2) -> Rect
 
 
 static func clamp_rect_to_safe(rect_value: Rect2, insets: Rect2) -> Rect2:
-	var safe: Rect2 = Rect2(insets.position, SafeAreaScript.BASE_SIZE - insets.position - insets.size)
+	var safe: Rect2 = Rect2(insets.position, viewport_size - insets.position - insets.size)
 	var clamped_position: Vector2 = rect_value.position
 	clamped_position.x = clampf(clamped_position.x, safe.position.x, safe.position.x + safe.size.x - rect_value.size.x)
 	clamped_position.y = clampf(clamped_position.y, safe.position.y, safe.position.y + safe.size.y - rect_value.size.y)

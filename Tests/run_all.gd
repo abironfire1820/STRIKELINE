@@ -545,6 +545,18 @@ func _test_hud_layout() -> void:
 	_expect(unknown["reset"] == true, "an unknown layout version should ask for a reset (toast)")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
 
+	# A 20:9 phone gives a 1600x720 viewport with `expand`; edge-anchored controls must follow the edge.
+	HudLayoutScript.set_viewport(Vector2(1600, 720))
+	_expect(HudLayoutScript.center("FIRE", fire, Rect2()) == Vector2(1470, 520),
+		"right-anchored FIRE should move to the real right edge on a 1600-wide viewport")
+	_expect(HudLayoutScript.center("MINIMAP", minimap, Rect2()) == Vector2(118, 118),
+		"left-anchored MINIMAP should not move")
+	_expect(HudLayoutScript.center("CROSSHAIR", crosshair, Rect2()) == Vector2(800, 360),
+		"the crosshair should stay centred in the real viewport")
+	_expect(HudLayoutScript.center("SCORE_PANEL", HudLayoutScript.element("SCORE_PANEL", layout), Rect2()) == Vector2(800, 34),
+		"top-centre score panel should follow the real centre")
+	HudLayoutScript.reset_viewport()
+
 
 func _test_hud_editor_model() -> void:
 	var insets: Rect2 = Rect2(0, 24, 0, 20)

@@ -180,3 +180,11 @@ done: Android back (`NOTIFICATION_WM_GO_BACK_REQUEST`, plus Esc for desktop) clo
       headlessly through `handle_back()`.
 files: UI/HudShell.gd, Tests/run_all.gd
 next: M1 milestone report + phone test with the M1 APK (then M2 on user's "continue").
+
+## M01-T13 · real-viewport HUD anchoring
+done: `HudLayout` now keeps the actual design-space viewport (1600x720 on a 20:9 phone with `expand`)
+      and anchors right/bottom elements to that edge while left/top stay put; centre elements follow the
+      real centre, editor clamping uses the real safe rect. Headless (square) runs keep the 1280x720 base
+      so tests stay deterministic.
+files: Core/HudLayout.gd, UI/HudShell.gd, Tests/run_all.gd
+next: M01-T14 — joystick/look zones on the real viewport width.
