@@ -11,6 +11,7 @@ const SplashScene = preload("res://UI/Splash.tscn")
 const SafeAreaScript = preload("res://Core/SafeArea.gd")
 const MainMenuScene = preload("res://UI/MainMenu.tscn")
 const SplashScript = preload("res://UI/Splash.gd")
+const UiThemeScript = preload("res://UI/UiTheme.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -48,6 +49,7 @@ func _init() -> void:
 	_test_pool()
 	_test_safe_area()
 	_test_fonts()
+	_test_ui_theme()
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
@@ -335,6 +337,43 @@ func _test_fonts() -> void:
 	if FileAccess.file_exists(ofl_path):
 		var ofl: String = FileAccess.get_file_as_string(ofl_path)
 		_expect(ofl.contains("SIL Open Font License"), "OFL.txt should carry the SIL Open Font License text")
+
+
+func _test_ui_theme() -> void:
+	var hud_data: Dictionary = GameConfigScript.get_data("hud_default")
+	var colors: Dictionary = hud_data.get("colors", {})
+
+	var theme: Theme = UiThemeScript.build()
+	_expect(theme != null, "UiTheme.build should return a Theme")
+	_expect(theme.default_font_size == int(hud_data.get("text", {}).get("min_size_px", 14)),
+		"theme default font size should be the data minimum size")
+	_expect(theme.default_font != null and theme.default_font.get_font_name().begins_with("Rajdhani"),
+		"theme default font should be Rajdhani SemiBold")
+	_expect(theme.get_constant("outline_size", "Label") == int(hud_data.get("text", {}).get("outline_px", 2)),
+		"labels should use the data outline width")
+	_expect(_color_equals(theme.get_color("font_color", "Label"), Color(str(colors.get("text", "#F4F6F8")))),
+		"label font colour should be the `text` token")
+
+	var primary: StyleBoxFlat = UiThemeScript.button_style("primary")
+	_expect(_color_equals(primary.bg_color, Color(str(colors.get("fire", "#E8742A")))),
+		"primary button fill should be the `fire` token")
+	_expect(primary.corner_radius_top_left == 10, "buttons should have a 10 px radius (§17.2)")
+
+	var secondary: StyleBoxFlat = UiThemeScript.button_style("secondary")
+	_expect(_color_equals(secondary.border_color, Color(str(colors.get("accent", "#FF8A1F")))),
+		"secondary button border should be `accent`")
+	_expect(secondary.border_width_left == 2, "secondary button border should be 2 px")
+
+	var pressed: StyleBoxFlat = UiThemeScript.button_style("primary_pressed")
+	_expect(pressed.bg_color.v < primary.bg_color.v, "pressed primary button should be 12% darker")
+
+	var disabled: StyleBoxFlat = UiThemeScript.button_style("disabled")
+	_expect(is_equal_approx(disabled.bg_color.a, 0.4), "disabled button alpha should be 40%")
+
+	var label := Label.new()
+	UiThemeScript.apply_text_style(label, 12)
+	_expect(label.get_theme_font_size("font_size") >= 14, "text size should never go below 14 px")
+	label.free()
 
 
 func _test_main_menu() -> void:

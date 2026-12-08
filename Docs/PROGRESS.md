@@ -98,3 +98,9 @@ done: added Rajdhani Bold/SemiBold TTF files named in `Data/hud_default.json` pl
       headless test loads both fonts with `FontFile.load_dynamic_font` and checks the licence file.
 files: UI/Fonts/Rajdhani-Bold.ttf, UI/Fonts/Rajdhani-SemiBold.ttf, UI/Fonts/OFL.txt, Tests/run_all.gd
 next: M01-T02 — build the HUD `Theme` from `hud_default.json` (UI/UiTheme.gd).
+
+## M01-T02 · HUD Theme from data
+done: `UiTheme` builds a Theme plus primary/secondary/pressed/disabled button styles and the 2 px
+      outlined text style from `Data/hud_default.json`; no colour, font or size is hardcoded.
+files: UI/UiTheme.gd, Tests/run_all.gd
+next: M01-T03 — resolve HUD element rects from data + safe area (Core/HudLayout.gd).
