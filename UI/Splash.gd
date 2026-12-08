@@ -12,12 +12,18 @@ const GameConfigScript = preload("res://Core/GameConfig.gd")
 
 var _tween: Tween
 var _underline_target_width: float = 0.0
+var _splash_duration: float = 1.5
+var _splash_elapsed: float = 0.0
 
 
 func _ready() -> void:
 	_apply_data_driven_styles()
 	_animate_underline()
 	_show_version()
+
+	var game_data: Dictionary = GameConfigScript.get_data("game")
+	if not game_data.is_empty():
+		_splash_duration = float(game_data.get("splash_seconds", 1.5))
 
 	var hud_data: Dictionary = GameConfigScript.get_data("hud_default")
 	if not hud_data.is_empty():
@@ -88,3 +94,6 @@ func _on_destroyed() -> void:
 
 func _process(_delta: float) -> void:
 	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+	_splash_elapsed += _delta
+	if _splash_elapsed >= _splash_duration:
+		get_tree().change_scene_to_file("res://UI/MainMenu.tscn")

@@ -9,6 +9,7 @@ const AudioScript = preload("res://Core/Audio.gd")
 const PoolScript = preload("res://Core/Pool.gd")
 const SplashScene = preload("res://UI/Splash.tscn")
 const SafeAreaScript = preload("res://Core/SafeArea.gd")
+const MainMenuScene = preload("res://UI/MainMenu.tscn")
 const SplashScript = preload("res://UI/Splash.gd")
 
 const DATA_FILES: Array[String] = [
@@ -48,6 +49,7 @@ func _init() -> void:
 	_test_safe_area()
 	await _test_splash_scene()
 	_test_main_scene()
+	_test_main_menu()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -314,6 +316,15 @@ func _test_splash_scene() -> void:
 	_expect(animating_width >= initial_width, "Underline animation should increase width")
 	splash.queue_free()
 	await process_frame
+
+
+func _test_main_menu() -> void:
+	var main_menu: Control = MainMenuScene.instantiate()
+	_expect(main_menu != null, "MainMenu scene should instantiate")
+	if main_menu != null:
+		var title: Label = main_menu.get_node_or_null("Title")
+		_expect(title != null and title.text == "Main Menu", "MainMenu should show its title")
+		main_menu.queue_free()
 
 
 func _color_equals(a: Color, b: Color) -> bool:
