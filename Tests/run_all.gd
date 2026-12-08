@@ -315,7 +315,7 @@ func _test_safe_area() -> void:
 	_expect(adjusted.size.y <= base.size.y, "adjusted rect height should not exceed base")
 
 	var safe_rect: Rect2 = SafeAreaScript.get_safe_rect()
-	_expect(is_equal_approx(safe_rect.size.x, 1280.0 - safe.position.x - safe.size.x),
+	_expect(is_equal_approx(safe_rect.size.x, 1600.0 - safe.position.x - safe.size.x),
 		"safe rect width should subtract both horizontal insets")
 
 
@@ -620,7 +620,7 @@ func _test_hud_editor_model() -> void:
 	_expect(is_equal_approx(unsnapped["x"], 1153), "turning snap off should keep the exact centre")
 
 	var clamped: Dictionary = state.move("FIRE", Vector2(5000, 5000), false)
-	_expect(is_equal_approx(clamped["x"], 1220), "FIRE should stop at the right safe edge (1280−60)")
+	_expect(is_equal_approx(clamped["x"], 1220), "FIRE should stop at the right safe edge (1600−60)")
 	_expect(is_equal_approx(clamped["y"], 660), "FIRE should stop above the bottom safe inset (700−60) with anchor offset")
 
 	var scaled: Dictionary = state.set_scale("FIRE", 2.0)
@@ -726,7 +726,7 @@ func _test_joystick() -> void:
 	stick.setup(Vector2(170, 560), 75.0, 34.0, controls)
 
 	_expect(stick.zone.position == Vector2(0, 252) and stick.zone.size == Vector2(512, 468),
-		"joystick zone should be x 0–40%, y 35–100% of 1280x720")
+		"joystick zone should be x 0–40%, y 35–100% of 1600x720")
 	_expect(not stick.begin(0, Vector2(900, 300)), "a touch outside the zone must not start the joystick")
 	_expect(stick.begin(0, Vector2(200, 600)), "the first touch inside the zone starts the joystick")
 	_expect(stick.center == Vector2(200, 600), "floating joystick appears where the finger landed")
@@ -764,7 +764,7 @@ func _test_joystick() -> void:
 	stick.set_fixed_mode(true)
 	_expect(stick.center == Vector2(170, 560), "fixed joystick locks to the default HUD position")
 
-	# On a 20:9 phone the zone must cover 40% of 1600 px, not of the 1280 base width.
+	# On a 20:9 phone the zone must cover 40% of 1600 px, not of the 1600 base width.
 	HudLayoutScript.set_viewport(Vector2(1600, 720))
 	stick.set_fixed_mode(false)
 	stick.setup(Vector2(170, 560), 75.0, 34.0, controls)

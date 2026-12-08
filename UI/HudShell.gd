@@ -278,9 +278,11 @@ func _input(event: InputEvent) -> void:
 	if editing:
 		return
 	if event is InputEventScreenTouch:
+        # Ensure we release if the touch is outside or cancelled
 		if event.pressed:
 			handle_press(event.index, event.position)
 		else:
 			handle_release(event.index, event.position)
 	elif event is InputEventScreenDrag:
+        if not event.pressed: handle_release(event.index, event.position)
 		handle_drag(event.index, event.position)
