@@ -17,10 +17,12 @@ static var viewport_size: Vector2 = SafeAreaScript.BASE_SIZE
 
 static func set_viewport(size: Vector2) -> void:
 	viewport_size = Vector2(maxf(size.x, 1.0), maxf(size.y, 1.0))
+	SafeAreaScript.set_viewport(size)
 
 
 static func reset_viewport() -> void:
 	viewport_size = SafeAreaScript.BASE_SIZE
+	SafeAreaScript.reset_viewport()
 
 
 static func viewport_extra() -> Vector2:

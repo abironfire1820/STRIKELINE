@@ -6,7 +6,6 @@ class_name SafeArea
 # in the 1280x720 design space, so HUD elements can be anchored to the nearest edge.
 
 const BASE_SIZE: Vector2 = Vector2(1280, 720)
-const HudLayoutScript = preload("res://Core/HudLayout.gd")
 
 static var _cached_safe_area: Rect2 = Rect2()
 static var _has_cache: bool = false
@@ -73,8 +72,19 @@ static func get_right_inset() -> float:
 	return get_safe_area().size.x
 
 
+# Current real viewport in design units (may be larger than BASE_SIZE due to expand stretch).
+static var viewport_size: Vector2 = BASE_SIZE
+
+
+static func set_viewport(size: Vector2) -> void:
+	viewport_size = Vector2(maxf(size.x, 1.0), maxf(size.y, 1.0))
+
+
+static func reset_viewport() -> void:
+	viewport_size = BASE_SIZE
+
+
 # The drawable rectangle after subtracting all four insets.
 # Uses the current real viewport size (may be larger than BASE_SIZE due to expand stretch).
 static func get_safe_rect() -> Rect2:
-	var viewport: Vector2 = HudLayoutScript.viewport_size if HudLayoutScript.has_method("viewport_size") else BASE_SIZE
-	return apply_to_rect(Rect2(Vector2.ZERO, viewport))
+	return apply_to_rect(Rect2(Vector2.ZERO, viewport_size))
