@@ -314,9 +314,11 @@ func _test_safe_area() -> void:
 	_expect(adjusted.size.x <= base.size.x, "adjusted rect width should not exceed base")
 	_expect(adjusted.size.y <= base.size.y, "adjusted rect height should not exceed base")
 
+	SafeAreaScript.set_viewport(Vector2(1600, 720))
 	var safe_rect: Rect2 = SafeAreaScript.get_safe_rect()
 	_expect(is_equal_approx(safe_rect.size.x, 1600.0 - safe.position.x - safe.size.x),
 		"safe rect width should subtract both horizontal insets")
+	SafeAreaScript.reset_viewport()
 
 
 func _test_hud_editor() -> void:
