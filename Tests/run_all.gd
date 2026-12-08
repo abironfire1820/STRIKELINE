@@ -16,6 +16,7 @@ const UiThemeScript = preload("res://UI/UiTheme.gd")
 const HudButtonScript = preload("res://UI/HudButton.gd")
 const JoystickScript = preload("res://UI/Joystick.gd")
 const HudShellScene = preload("res://UI/HudShell.tscn")
+const PlayerControllerScript = preload("res://Player/PlayerController.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -64,6 +65,7 @@ func _init() -> void:
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
+	_test_player_controller()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -946,6 +948,21 @@ func _test_main_menu() -> void:
 		_expect(edit_hud != null and edit_hud.text == "EDIT HUD", "M1 temporary EDIT HUD entry should exist")
 		_expect(main_menu.has_method("_open_hud"), "MainMenu should route to the HUD shell")
 		main_menu.queue_free()
+
+
+func _test_player_controller() -> void:
+	var controller: Node = PlayerControllerScript.new()
+	root.add_child(controller)
+	await process_frame
+	_expect(controller != null, "PlayerController should instantiate")
+	_expect(controller is CharacterBody3D, "PlayerController must be a CharacterBody3D")
+	_expect(controller.walk_speed > 0.0, "walk_speed should be loaded from controls.json")
+	_expect(controller.jog_speed > 0.0, "jog_speed should be loaded from controls.json")
+	_expect(controller.sprint_speed > 0.0, "sprint_speed should be loaded from controls.json")
+	_expect(controller.gravity > 0.0, "gravity should be loaded from controls.json")
+	_expect(controller.jump_velocity > 0.0, "jump_velocity should be loaded from controls.json")
+	controller.queue_free()
+	await process_frame
 
 
 func _color_equals(a: Color, b: Color) -> bool:
