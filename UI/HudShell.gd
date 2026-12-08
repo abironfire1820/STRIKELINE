@@ -40,6 +40,8 @@ func _ready() -> void:
 
 
 func _build_from_data() -> void:
+	# Ensure all data files are loaded before building the HUD (fixes black screen on Android).
+	GameConfigScript.load_all()
 	# The headless test window is square, which would fake a huge vertical inset; real phones are
 	# landscape, so only trust the real viewport outside headless runs.
 	if DisplayServer.get_name() != "headless":
@@ -278,11 +280,12 @@ func _input(event: InputEvent) -> void:
 	if editing:
 		return
 	if event is InputEventScreenTouch:
-        # Ensure we release if the touch is outside or cancelled
+		# Ensure we release if the touch is outside or cancelled
 		if event.pressed:
 			handle_press(event.index, event.position)
 		else:
 			handle_release(event.index, event.position)
 	elif event is InputEventScreenDrag:
-        if not event.pressed: handle_release(event.index, event.position)
+		if not event.pressed:
+			handle_release(event.index, event.position)
 		handle_drag(event.index, event.position)
