@@ -29,7 +29,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 | Milestone | State | Next action |
 |---|---|---|
 | M0 repo/CI/skeleton | **done** — CI green, APK installs (35.3 MB), Splash shows, Main Menu + FPS display work on the reference phone | M0 report delivered; next M01-T02 |
-| M1 input/HUD shell | **in progress** | fonts done; then theme, HUD layout, widgets, touch routing, editor, phone test |
+| M1 input/HUD shell | **awaiting phone test** — M01-T01…T14 done, CI green (run 48037549265, APK `Strikeline-v39`), 11 buttons + joystick + editor built | user tests the APK; then M2 on "continue" |
 | M2 player controller | not started | **placeholder visual = `PLACEHOLDER_do_not_ship` of §7.9** (black capsule, glowing visor box, team-colour shader) |
 | M3 character import | blocked on user assets | **in this order:** (1) check `Characters/reference/` has the 4 images, else list them as missing; (2) import mesh; (3) `Tools/validate_character.gd` checks 1–9; (4) `Characters/operative_team.gdshader` + `set_team_color` + `set_expression`; (5) clip gallery PNGs; (6) `Preview/team_colors_front.png` + `Preview/team_colors_back.png`; (7) `D-ART-1` in `DECISIONS.md` |
 | M4 locomotion | not started | — |
