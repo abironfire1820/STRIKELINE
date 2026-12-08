@@ -8,6 +8,7 @@ const GameConfigScript = preload("res://Core/GameConfig.gd")
 @onready var title: Label = %Title
 @onready var underline: ColorRect = %Underline
 @onready var version_label: Label = %Version
+@onready var fps_version_label: Label = %FPSVersion
 @onready var fps_label: Label = %FPSLabel
 
 var _tween: Tween
@@ -94,6 +95,7 @@ func _on_destroyed() -> void:
 
 func _process(_delta: float) -> void:
 	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+	fps_version_label.text = "FPS: %d" % Engine.get_frames_per_second()
 	_splash_elapsed += _delta
 	if _splash_elapsed >= _splash_duration:
 		get_tree().change_scene_to_file("res://UI/MainMenu.tscn")
