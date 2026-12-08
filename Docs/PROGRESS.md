@@ -287,3 +287,5 @@ done: measured that the literal PRD offset x +0.55 m projects the character at 0
       stays in front of a wall in stand and crouch.
 files: Player/CameraRig.gd, Data/controls.json, Tests/run_all.gd, Docs/DECISIONS.md, Docs/TASKS.md
 next: M2 done — run the full acceptance report and build an APK for the phone.
+build: CI run 48165742329 green, artifact `Strikeline-v63`, APK copied to /storage/emulated/0/Download/Strikeline.apk
+       (35,789,604 bytes, versionCode 63, sha256 6e2ef81f…).
