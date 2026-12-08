@@ -169,26 +169,30 @@ static func size(element_name: String, entry: Dictionary) -> Vector2:
 
 
 # Anchor-aware centre in design space, offset by the supplied insets (Rect2 pos=left/top, size=right/bottom).
-static func center(element_name: String, entry: Dictionary, insets: Rect2) -> Vector2:
+static func anchor_offset(element_name: String, insets: Rect2) -> Vector2:
 	var anchor: String = str(spec(element_name).get("anchor", "center"))
 	var extra: Vector2 = viewport_extra()
-	var result: Vector2 = Vector2(float(entry.get("x", 0.0)), float(entry.get("y", 0.0)))
+	var offset: Vector2 = Vector2.ZERO
 	var parts: PackedStringArray = anchor.split("_")
 	var horizontal: String = parts[0] if parts.size() > 0 else "center"
 	var vertical: String = parts[1] if parts.size() > 1 else "center"
 	if horizontal == "left":
-		result.x += insets.position.x
+		offset.x += insets.position.x
 	elif horizontal == "right":
-		result.x += extra.x - insets.size.x
+		offset.x += extra.x - insets.size.x
 	else:
-		result.x += extra.x * 0.5
+		offset.x += extra.x * 0.5
 	if vertical == "top":
-		result.y += insets.position.y
+		offset.y += insets.position.y
 	elif vertical == "bottom":
-		result.y += extra.y - insets.size.y
+		offset.y += extra.y - insets.size.y
 	else:
-		result.y += extra.y * 0.5
-	return result
+		offset.y += extra.y * 0.5
+	return offset
+
+static func center(element_name: String, entry: Dictionary, insets: Rect2) -> Vector2:
+	return Vector2(float(entry.get("x", 0.0)), float(entry.get("y", 0.0))) + anchor_offset(element_name, insets)
+
 
 
 static func rect(element_name: String, entry: Dictionary, insets: Rect2) -> Rect2:
@@ -233,8 +237,10 @@ static func move_element(
 	var element_size: Vector2 = size(element_name, entry)
 	var desired: Vector2 = snap_center(target_center, snap)
 	var clamped: Rect2 = clamp_rect_to_safe(Rect2(desired - element_size * 0.5, element_size), insets)
-	entry["x"] = clamped.position.x + element_size.x * 0.5
-	entry["y"] = clamped.position.y + element_size.y * 0.5
+	var resolved_center: Vector2 = clamped.position + element_size * 0.5
+	var offset: Vector2 = anchor_offset(element_name, insets)
+	entry["x"] = resolved_center.x - offset.x
+	entry["y"] = resolved_center.y - offset.y
 	var slot_name: String = active_slot(layout)
 	if not layout.get("slots", {}).has(slot_name):
 		layout["slots"][slot_name] = {}

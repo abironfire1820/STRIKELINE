@@ -23,7 +23,7 @@ var size_slider: HSlider = null
 var alpha_slider: HSlider = null
 var size_value: Label = null
 var alpha_value: Label = null
-var slot_buttons: Dictionary = {}
+# var slot_buttons: Dictionary = {}
 var status_label: Label = null
 var confirm_dialog: ConfirmationDialog = null
 var _pending_save: bool = false
@@ -106,12 +106,12 @@ func _build_ui() -> void:
 	status_label.custom_minimum_size = Vector2(280, 0)
 	row_top.add_child(status_label)
 
-	for slot_name: String in ["A", "B", "C"]:
-		var slot_button := _make_button("SLOT " + slot_name)
-		slot_button.toggle_mode = true
-		slot_button.pressed.connect(func() -> void: set_slot(slot_name))
-		slot_buttons[slot_name] = slot_button
-		row_bottom.add_child(slot_button)
+#	for slot_name: String in ["A", "B", "C"]:
+#		var slot_button := _make_button("SLOT " + slot_name)
+#		slot_button.toggle_mode = true
+#		slot_button.pressed.connect(func() -> void: set_slot(slot_name))
+#		slot_buttons[slot_name] = slot_button
+#		# row_bottom.add_child(slot_button)
 
 	row_bottom.add_child(_make_button("RESET", reset_layout))
 	row_bottom.add_child(_make_button("UNDO", undo))
@@ -134,7 +134,7 @@ func _build_ui() -> void:
 	)
 	add_child(confirm_dialog)
 
-	_refresh_slot_buttons()
+#	_refresh_slot_buttons()
 
 
 func _make_label(text_value: String) -> Label:
@@ -167,18 +167,18 @@ func _make_slider(minimum: float, maximum: float, step: float) -> HSlider:
 	slider.value = 100
 	return slider
 
+#
+#func _refresh_slot_buttons() -> void:
+#	var active: String = HudLayoutScript.active_slot(state.layout)
+#	for slot_name: String in slot_buttons:
+#		slot_buttons[slot_name].button_pressed = slot_name == active
 
-func _refresh_slot_buttons() -> void:
-	var active: String = HudLayoutScript.active_slot(state.layout)
-	for slot_name: String in slot_buttons:
-		slot_buttons[slot_name].button_pressed = slot_name == active
 
-
-func set_slot(slot_name: String) -> void:
-	HudLayoutScript.set_active_slot(state.layout, slot_name)
+func set_slot(_slot_name: String) -> void:
+	HudLayoutScript.set_active_slot(state.layout, "A")
 	shell.layout = state.layout
 	shell.apply_layout()
-	_refresh_slot_buttons()
+#	_refresh_slot_buttons()
 	_update_sliders()
 	queue_redraw()
 
