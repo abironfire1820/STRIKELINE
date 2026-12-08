@@ -37,6 +37,8 @@ character's left. The drawing is the approved look; the agent must not mirror it
 | File | Source | Author | Licence | Licence text | Downloaded | Used for |
 |---|---|---|---|---|---|---|
 | `Audio/default_bus_layout.tres` | own work | Strikeline | OWN | — | 2026-12-07 | Master → SFX / UI / Music / Ambient buses |
+| `World/Maps/Graybox.gd` | own work | Strikeline | OWN | — | 2026-12-08 | M2 test arena script (boxes generated in code) |
+| `World/Maps/Graybox.tscn` | own work | Strikeline | OWN | — | 2026-12-08 | M2 test arena scene, temporary until M7 |
 
 ## Planned slots (must be filled before the milestone that needs them)
 
