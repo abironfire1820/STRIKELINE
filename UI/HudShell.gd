@@ -246,7 +246,28 @@ func _process(delta: float) -> void:
 			toast_label.visible = false
 
 
+func handle_back() -> String:
+	# PRD §17.1: Android back goes one step back — editor first, then the menu.
+	if editing:
+		var editor: Node = get_node_or_null("HudEditor")
+		if editor != null and editor.has_method("cancel_edit"):
+			editor.cancel_edit()
+		else:
+			close_editor(false)
+		return "editor"
+	get_tree().change_scene_to_file("res://UI/MainMenu.tscn")
+	return "menu"
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		handle_back()
+
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		handle_back()
+		return
 	if editing:
 		return
 	if event is InputEventScreenTouch:

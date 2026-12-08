@@ -173,3 +173,10 @@ done: the placeholder Main Menu now follows the §17.3 left column at x 80 and c
       overlay; both are removed at M12.
 files: UI/MainMenu.tscn, UI/MainMenu.gd, Tests/run_all.gd
 next: M01-T12 — Android back from the HUD shell returns to the placeholder menu.
+
+## M01-T12 · back navigation from the HUD shell
+done: Android back (`NOTIFICATION_WM_GO_BACK_REQUEST`, plus Esc for desktop) closes the HUD editor first
+      and otherwise returns to the placeholder Main Menu, following the §17.1 one-step-back rule; tested
+      headlessly through `handle_back()`.
+files: UI/HudShell.gd, Tests/run_all.gd
+next: M1 milestone report + phone test with the M1 APK (then M2 on user's "continue").

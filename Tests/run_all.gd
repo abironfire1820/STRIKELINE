@@ -394,6 +394,14 @@ func _test_hud_editor() -> void:
 	_expect(fire_center.distance_to(Vector2(1150, 520)) < 0.5,
 		"Cancel should reload the last saved layout")
 
+	shell.open_editor()
+	await process_frame
+	_expect(shell.handle_back() == "editor", "Android back should close the editor first (§17.1)")
+	await process_frame
+	_expect(not shell.editing and shell.get_node_or_null("HudEditor") == null,
+		"back from the editor should return to the HUD shell")
+	_expect(shell.has_method("handle_back"), "HUD shell should expose the back step")
+
 	shell.queue_free()
 	if FileAccess.file_exists(layout_path):
 		DirAccess.remove_absolute(absolute_path)
