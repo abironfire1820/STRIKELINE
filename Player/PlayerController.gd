@@ -32,6 +32,8 @@ var ground_accel: float = 25.0
 var ground_decel: float = 30.0
 var air_control: float = 0.35
 var max_slope_deg: float = 40.0
+var stick_walk_threshold: float = 0.5
+var ads_speed_mult: float = 0.60
 
 # §9.1 stance transitions
 var stance_durations: Dictionary = {
@@ -47,6 +49,8 @@ var prone_enabled: bool = false
 var stance: int = Stance.STAND
 var capsule_height: float = 1.75
 var current_speed: float = 0.0
+var sprint_latched: bool = false
+var ads: bool = false
 # Local wish direction (x right, y forward), fed by PlayerInput (M02-T04).
 var move_input: Vector2 = Vector2.ZERO
 var collision_shape: CollisionShape3D = null
@@ -96,6 +100,8 @@ func _load_config() -> void:
 	ground_decel = float(controls.get("ground_decel", ground_decel))
 	air_control = float(controls.get("air_control", air_control))
 	max_slope_deg = float(controls.get("max_slope_deg", max_slope_deg))
+	stick_walk_threshold = float(controls.get("stick_walk_threshold", stick_walk_threshold))
+	ads_speed_mult = float(controls.get("ads_speed_mult", ads_speed_mult))
 	stance_durations["stand_crouch"] = float(controls.get("stance_stand_to_crouch", 0.20))
 	stance_durations["crouch_stand"] = float(controls.get("stance_crouch_to_stand", 0.25))
 	stance_durations["crouch_prone"] = float(controls.get("stance_crouch_to_prone", 0.35))
@@ -234,6 +240,8 @@ func set_stance(target: int) -> bool:
 
 	var previous: int = stance
 	stance = target
+	if target != Stance.STAND:
+		sprint_latched = false
 	_from_height = capsule_height
 	_to_height = stance_height(target)
 	_transition_duration = _transition_seconds(previous, target)
@@ -264,16 +272,33 @@ func stance_name(value: int = -1) -> String:
 			return "stand"
 
 
-# PRD §9.1: the minimum applies when several speed sources are active; ADS and sprint
-# multipliers arrive with M02-T04 / M05.
+# PRD §9.1: the minimum applies when several sources are active — gait (walk ≤ 0.5 stick,
+# jog above it, sprint when latched), stance speed, then the ADS multiplier.
 func speed_limit() -> float:
+	var magnitude: float = move_input.length()
+	var base: float = jog_speed
 	match stance:
 		Stance.CROUCH:
-			return crouch_speed
+			base = crouch_speed * clampf(magnitude, 0.5, 1.0)
 		Stance.PRONE:
-			return prone_speed
+			base = prone_speed * clampf(magnitude, 0.5, 1.0)
 		_:
-			return jog_speed
+			if sprint_latched:
+				base = sprint_speed
+			elif magnitude <= stick_walk_threshold:
+				base = walk_speed
+	return base * (ads_speed_mult if ads else 1.0)
+
+
+# Sprint is only valid standing (PRD §9.2) and ADS cancels it (§9.4).
+func set_sprint(on: bool) -> void:
+	sprint_latched = on and stance == Stance.STAND
+
+
+func set_ads(on: bool) -> void:
+	ads = on
+	if on:
+		sprint_latched = false
 
 
 # PRD §9.1: a stand-up is blocked when a ceiling is lower than stand_headroom_required.

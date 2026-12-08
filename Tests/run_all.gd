@@ -18,6 +18,7 @@ const JoystickScript = preload("res://UI/Joystick.gd")
 const HudShellScene = preload("res://UI/HudShell.tscn")
 const PlayerControllerScript = preload("res://Player/PlayerController.gd")
 const CameraRigScript = preload("res://Player/CameraRig.gd")
+const PlayerInputScript = preload("res://Player/PlayerInput.gd")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -68,6 +69,7 @@ func _init() -> void:
 	_test_main_menu()
 	await _test_player_controller()
 	await _test_camera_rig()
+	await _test_player_input()
 
 	if failures > 0:
 		push_error("TESTS FAILED: %d check(s) failed" % failures)
@@ -986,8 +988,12 @@ func _test_player_controller() -> void:
 	_expect(is_equal_approx(controller.capsule_height, 1.75), "the stand capsule should be 1.75 m")
 	_expect(controller.collision_shape != null and controller.collision_shape.shape is CapsuleShape3D,
 		"the controller should own a capsule collider")
+	_expect(is_equal_approx(controller.speed_limit(), 2.4),
+		"an idle stick should use walk speed 2.4, got %.2f" % controller.speed_limit())
+	controller.move_input = Vector2(0, 1)
 	_expect(is_equal_approx(controller.speed_limit(), 4.2),
-		"the default gait is jog (4.2 m/s), got %.2f" % controller.speed_limit())
+		"a stick above 0.5 should use jog 4.2 m/s, got %.2f" % controller.speed_limit())
+	controller.move_input = Vector2.ZERO
 
 	# §0.2: the numbers live in controls.json and must stay consistent with each other.
 	var controls: Dictionary = GameConfigScript.get_data("controls")
@@ -1017,9 +1023,8 @@ func _test_player_controller() -> void:
 	await _physics_steps(8)
 	_expect(absf(controller.capsule_height - 1.20) < 0.01,
 		"the crouch capsule should end at 1.20 m, got %.2f" % controller.capsule_height)
-	_expect(is_equal_approx(controller.speed_limit(), 2.3), "crouch speed should be 2.3 m/s")
-
 	controller.move_input = Vector2(0, 1)
+	_expect(is_equal_approx(controller.speed_limit(), 2.3), "crouch speed should be 2.3 m/s at full stick")
 	await _physics_steps(30)
 	_expect(absf(controller.current_speed - 2.3) < 2.3 * 0.03,
 		"crouch movement should reach 2.3 m/s within 3%%, got %.2f" % controller.current_speed)
@@ -1062,7 +1067,9 @@ func _test_player_controller() -> void:
 	await _physics_steps(25)
 	_expect(absf(controller.capsule_height - 0.50) < 0.01,
 		"the prone logical height should be 0.50 m, got %.2f" % controller.capsule_height)
-	_expect(is_equal_approx(controller.speed_limit(), 1.1), "prone speed should be 1.1 m/s")
+	controller.move_input = Vector2(0, 1)
+	_expect(is_equal_approx(controller.speed_limit(), 1.1), "prone speed should be 1.1 m/s at full stick")
+	controller.move_input = Vector2.ZERO
 	var prone_capsule: CapsuleShape3D = controller.collision_shape.shape
 	_expect(absf(prone_capsule.height - 0.70) < 0.001,
 		"the prone collider is clamped to 2x radius (DEC-033), got %.2f" % prone_capsule.height)
@@ -1270,6 +1277,109 @@ func _test_camera_rig() -> void:
 	_expect(hit_point.z < -1.5 and hit_point.z > -2.3,
 		"the aim point should stop at the wall 4.4 m ahead, got %s" % hit_point)
 
+	world.queue_free()
+	await process_frame
+
+
+func _test_player_input() -> void:
+	var world := Node3D.new()
+	world.name = "InputTestWorld"
+	root.add_child(world)
+
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = 1
+	floor_body.collision_mask = 0
+	var floor_collision := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(60, 1, 60)
+	floor_collision.shape = floor_box
+	floor_body.add_child(floor_collision)
+	floor_body.position = Vector3(0, -0.5, 0)
+	world.add_child(floor_body)
+
+	var player = PlayerControllerScript.new()
+	player.position = Vector3(0, 0.02, 0)
+	world.add_child(player)
+	var rig = CameraRigScript.new()
+	world.add_child(rig)
+
+	var shell: Control = HudShellScene.instantiate()
+	root.add_child(shell)
+	await process_frame
+	rig.setup(player)
+
+	var input = PlayerInputScript.new()
+	root.add_child(input)
+	input.setup(player, rig, shell)
+	await _physics_steps(5)
+
+	shell.move_input.emit(Vector2(1, 0))
+	_expect(player.move_input.is_equal_approx(Vector2(1, 0)), "stick right should move right")
+	shell.move_input.emit(Vector2(0, 1))
+	_expect(player.move_input.is_equal_approx(Vector2(0, -1)),
+		"pushing the stick down should move backwards, got %s" % player.move_input)
+	_expect(is_equal_approx(player.speed_limit(), 4.2), "a full stick should jog at 4.2 m/s")
+	shell.move_input.emit(Vector2(0.2, 0))
+	_expect(is_equal_approx(player.speed_limit(), 2.4), "a stick at 0.2 should walk at 2.4 m/s")
+	shell.move_input.emit(Vector2.ZERO)
+
+	var yaw_before: float = rig.yaw
+	shell.look_delta.emit(Vector2(100, 0))
+	_expect(absf(rig.yaw - yaw_before + deg_to_rad(18.0)) < 0.001,
+		"a 100 px look drag should turn the rig 18 degrees")
+	rig.yaw = 0.0
+
+	shell.button_tapped.emit("CROUCH")
+	_expect(player.stance == PlayerControllerScript.Stance.CROUCH, "CROUCH tap should crouch")
+	_expect(shell.joystick.crouched, "the joystick should know about the crouch (no sprint latch)")
+	shell.button_tapped.emit("CROUCH")
+	_expect(player.stance == PlayerControllerScript.Stance.STAND, "CROUCH tap again should stand")
+
+	shell.button_tapped.emit("SPRINT")
+	_expect(input.sprint_latched and player.sprint_latched, "SPRINT tap should latch sprint")
+	_expect(rig.sprinting, "the rig should widen the FOV while sprinting")
+	shell.move_input.emit(Vector2(0, 1))
+	_expect(is_equal_approx(player.speed_limit(), 6.4), "sprinting should use 6.4 m/s")
+	shell.move_input.emit(Vector2.ZERO)
+
+	shell.button_tapped.emit("ADS")
+	_expect(input.ads and player.ads and rig.ads, "ADS tap should enable ADS everywhere")
+	_expect(not player.sprint_latched and not input.sprint_latched, "ADS must cancel the sprint")
+	shell.move_input.emit(Vector2(0, 1))
+	_expect(absf(player.speed_limit() - 2.52) < 0.01,
+		"ADS should scale the jog speed to 0.60, got %.2f" % player.speed_limit())
+	shell.move_input.emit(Vector2.ZERO)
+	shell.button_tapped.emit("ADS")
+	_expect(not input.ads and not rig.ads, "a second ADS tap should leave ADS")
+
+	var side_before: float = rig.shoulder_side
+	shell.button_tapped.emit("SHOULDER")
+	_expect(is_equal_approx(rig.shoulder_side, -side_before), "SHOULDER should mirror the camera rig")
+
+	shell.button_held.emit("FIRE")
+	_expect(input.firing, "holding FIRE should set the firing flag")
+	shell.button_released.emit("FIRE")
+	_expect(not input.firing, "releasing FIRE should clear the firing flag")
+
+	shell.button_tapped.emit("PRONE")
+	_expect(player.stance == PlayerControllerScript.Stance.STAND,
+		"PRONE must do nothing while game.json hides it")
+
+	shell.button_tapped.emit("SPRINT")
+	_expect(input.sprint_latched, "sprint should latch again")
+	shell.button_tapped.emit("CROUCH")
+	_expect(not input.sprint_latched, "crouching must drop the sprint latch")
+	shell.button_tapped.emit("CROUCH")
+	await _physics_steps(3)
+
+	var jumps: Array = []
+	player.jumped.connect(func() -> void: jumps.append(true))
+	shell.button_tapped.emit("JUMP")
+	await _physics_steps(2)
+	_expect(jumps.size() == 1, "the JUMP button should jump, got %d" % jumps.size())
+
+	input.queue_free()
+	shell.queue_free()
 	world.queue_free()
 	await process_frame
 

@@ -261,3 +261,11 @@ done: `CameraRig` sits 1.55/1.05/0.45 m above the feet (0.20 s tween), 0.55 m ov
       `player_bodies` layer so the camera cast never hits its own body.
 files: Player/CameraRig.gd, Player/PlayerController.gd, Tests/run_all.gd
 next: M02-T04 input routing from the HUD shell.
+
+## M02-T04 · HUD input routing
+done: `PlayerInput` maps the shell's `move_input` (screen y inverted to forward), `look_delta`, and the
+      JUMP/CROUCH/PRONE/SPRINT/ADS/SHOULDER taps onto the controller and rig; auto-sprint latches from the
+      joystick, is dropped when crouched, and ADS cancels it. `PlayerController` now applies the §9.1 gait
+      (walk ≤ 0.5 stick, jog above, sprint latched, ADS ×0.60) and keeps sprint off while crouched.
+files: Player/PlayerInput.gd, Player/PlayerController.gd, Tests/run_all.gd
+next: M02-T05 graybox map and placeholder visual.
