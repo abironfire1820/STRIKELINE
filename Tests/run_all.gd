@@ -15,6 +15,7 @@ const UiThemeScript = preload("res://UI/UiTheme.gd")
 const HudLayoutScript = preload("res://Core/HudLayout.gd")
 const HudButtonScript = preload("res://UI/HudButton.gd")
 const JoystickScript = preload("res://UI/Joystick.gd")
+const HudShellScene = preload("res://UI/HudShell.tscn")
 
 const DATA_FILES: Array[String] = [
 	"game",
@@ -56,6 +57,7 @@ func _init() -> void:
 	_test_hud_layout()
 	_test_hud_button()
 	_test_joystick()
+	await _test_hud_shell()
 	await _test_splash_scene()
 	_test_main_scene()
 	_test_main_menu()
@@ -546,6 +548,69 @@ func _test_joystick() -> void:
 	stick.set_fixed_mode(true)
 	_expect(stick.center == Vector2(170, 560), "fixed joystick locks to the default HUD position")
 	stick.queue_free()
+
+
+func _test_hud_shell() -> void:
+	var shell: Control = HudShellScene.instantiate()
+	get_root().add_child(shell)
+	await process_frame
+
+	_expect(shell.buttons.size() == 11, "HUD shell should build 11 buttons, got %d" % shell.buttons.size())
+	_expect(not shell.buttons.has("PRONE"), "PRONE must be hidden while prone_enabled is false (game.json)")
+	_expect(shell.buttons.has("FIRE") and shell.buttons.has("FIRE_LEFT"), "both fire buttons should exist")
+	_expect(shell.joystick != null, "HUD shell should create the joystick")
+
+	var fire: Control = shell.buttons["FIRE"]
+	var fire_center: Vector2 = fire.global_position + fire.size * 0.5
+	_expect(fire_center.distance_to(Vector2(1150, 520)) < 0.5,
+		"FIRE should sit at its §16.2 centre, got %s" % fire_center)
+	_expect(fire.touch_diameter >= 44.0, "FIRE touch target should meet the 44 px minimum")
+
+	var held: Array = []
+	var released: Array = []
+	var tapped: Array = []
+	shell.button_held.connect(func(name: String) -> void: held.append(name))
+	shell.button_released.connect(func(name: String) -> void: released.append(name))
+	shell.button_tapped.connect(func(name: String) -> void: tapped.append(name))
+	var looks: Array[Vector2] = []
+	shell.look_delta.connect(func(value: Vector2) -> void: looks.append(value))
+	var moves: Array[Vector2] = []
+	shell.move_input.connect(func(value: Vector2) -> void: moves.append(value))
+
+	_expect(shell.handle_press(0, fire_center) == "button", "a touch on FIRE belongs to FIRE")
+	_expect(fire.is_pressed, "FIRE should be pressed by finger 0")
+	shell.handle_release(0, fire_center)
+	_expect(tapped.size() == 1 and tapped[0] == "FIRE", "a short FIRE touch should tap")
+
+	_expect(shell.handle_press(1, Vector2(100, 600)) == "joystick", "a left-zone touch starts the joystick")
+	shell.handle_drag(1, Vector2(170, 600))
+	_expect(moves.size() >= 1 and moves[moves.size() - 1].y == 0.0 and moves[moves.size() - 1].x > 0.0,
+		"joystick drag should emit a move")
+	shell.handle_release(1, Vector2(170, 600))
+
+	# A look finger that slides over FIRE must keep looking and never press the button.
+	_expect(shell.handle_press(2, Vector2(800, 300)) == "look", "a right-zone touch is a look finger")
+	shell.handle_drag(2, fire_center)
+	_expect(looks.size() == 1 and looks[0] == fire_center - Vector2(800, 300),
+		"look finger should emit the pixel delta")
+	_expect(not fire.is_pressed, "sliding a look finger over FIRE must not press it")
+	_expect(held.size() == 1, "only the deliberate FIRE touch should emit held")
+	_expect(shell.active_fingers() == 1, "only the look finger should remain bound")
+
+	# Three simultaneous fingers: joystick + look + FIRE.
+	shell.handle_release(2, Vector2(800, 300))
+	_expect(shell.handle_press(0, Vector2(120, 600)) == "joystick", "finger 0 joystick")
+	_expect(shell.handle_press(1, Vector2(700, 300)) == "look", "finger 1 look")
+	_expect(shell.handle_press(2, fire_center) == "button", "finger 2 FIRE")
+	_expect(shell.active_fingers() == 3, "three fingers should stay bound to their own controls")
+	_expect(fire.is_pressed, "FIRE stays pressed while the other two fingers move")
+	shell.handle_release(0, Vector2(120, 600))
+	shell.handle_release(1, Vector2(700, 300))
+	shell.handle_release(2, fire_center)
+	_expect(shell.active_fingers() == 0 and not fire.is_pressed, "all fingers should release cleanly")
+
+	shell.queue_free()
+	await process_frame
 
 
 func _test_main_menu() -> void:

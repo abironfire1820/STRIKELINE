@@ -1,0 +1,200 @@
+extends Control
+class_name HudShell
+
+# M1 HUD shell: builds every §16.2 button + joystick from data and routes multi-touch:
+# a touch that starts on a button belongs to that button, then the joystick zone, then the look zone.
+
+signal move_input(vector: Vector2)
+signal look_delta(relative_px: Vector2)
+signal button_held(button_name: String)
+signal button_released(button_name: String)
+signal button_tapped(button_name: String)
+signal sprint_changed(on: bool)
+
+const HudLayoutScript = preload("res://Core/HudLayout.gd")
+const HudButtonScript = preload("res://UI/HudButton.gd")
+const JoystickScript = preload("res://UI/Joystick.gd")
+const SafeAreaScript = preload("res://Core/SafeArea.gd")
+const UiThemeScript = preload("res://UI/UiTheme.gd")
+const GameConfigScript = preload("res://Core/GameConfig.gd")
+
+@onready var backdrop: ColorRect = %Backdrop
+@onready var button_layer: Control = %ButtonLayer
+@onready var joystick_layer: Control = %JoystickLayer
+@onready var fps_label: Label = %FPSLabel
+@onready var toast_label: Label = %Toast
+
+var layout: Dictionary = {}
+var layout_insets: Rect2 = Rect2()
+var joystick: Control = null
+var buttons: Dictionary = {}
+var _fingers: Dictionary = {}
+var _toast_seconds: float = 0.0
+
+
+func _ready() -> void:
+	_build_from_data()
+	set_process(true)
+
+
+func _build_from_data() -> void:
+	var hud_data: Dictionary = HudLayoutScript.data()
+	layout_insets = SafeAreaScript.get_safe_area()
+	var loaded: Dictionary = HudLayoutScript.load_layout()
+	layout = loaded["layout"]
+	if loaded["reset"]:
+		show_toast("HUD layout was reset")
+
+	var text_cfg: Dictionary = hud_data.get("text", {})
+	fps_label.position = HudLayoutScript.center(
+		"FPS_COUNTER", HudLayoutScript.element("FPS_COUNTER", layout), layout_insets
+	)
+	UiThemeScript.apply_text_style(fps_label, int(text_cfg.get("min_size_px", 14)))
+	UiThemeScript.apply_text_style(toast_label, int(text_cfg.get("min_size_px", 14)))
+
+	_build_joystick(hud_data)
+	_build_buttons(hud_data)
+
+
+func _build_joystick(hud_data: Dictionary) -> void:
+	var elements: Dictionary = hud_data.get("slots", {}).get("A", {})
+	if not elements.has("JOYSTICK"):
+		return
+	joystick = JoystickScript.new()
+	joystick.name = "JOYSTICK"
+	joystick_layer.add_child(joystick)
+	var entry: Dictionary = HudLayoutScript.element("JOYSTICK", layout)
+	var center_point: Vector2 = HudLayoutScript.center("JOYSTICK", entry, layout_insets)
+	var ring_radius: float = float(hud_data.get("spec", {}).get("JOYSTICK", {}).get("diameter", 150)) * 0.5
+	var knob_radius: float = float(hud_data.get("spec", {}).get("JOYSTICK", {}).get("knob", 68)) * 0.5
+	var controls: Dictionary = GameConfigScript.get_data("controls")
+	joystick.setup(center_point, ring_radius, knob_radius, controls)
+	joystick.moved.connect(func(value: Vector2) -> void: move_input.emit(value))
+	joystick.sprint_latched.connect(func(on: bool) -> void: sprint_changed.emit(on))
+
+
+func _build_buttons(hud_data: Dictionary) -> void:
+	var specs: Dictionary = hud_data.get("spec", {})
+	var prone_enabled: bool = bool(GameConfigScript.get_data("game").get("prone_enabled", false))
+	for element_name: String in specs:
+		var element_spec: Dictionary = specs[element_name]
+		if str(element_spec.get("kind", "")) != "button":
+			continue
+		if element_name == "PRONE" and not prone_enabled:
+			continue
+		var entry: Dictionary = HudLayoutScript.element(element_name, layout)
+		var diameter: float = HudLayoutScript.size(element_name, entry).x
+		var center_point: Vector2 = HudLayoutScript.center(element_name, entry, layout_insets)
+		var fill: Color = UiThemeScript.color(str(element_spec.get("fill", "navy")))
+		var button: Control = HudButtonScript.new()
+		button.name = element_name
+		button_layer.add_child(button)
+		button.setup(
+			element_name,
+			diameter,
+			fill,
+			str(element_spec.get("icon", "dot")),
+			HudLayoutScript.clamp_alpha(float(entry.get("alpha", element_spec.get("alpha", 0.55))))
+		)
+		button.position = center_point - button.size * 0.5
+		button.tapped.connect(func(name: String) -> void: button_tapped.emit(name))
+		button.held_down.connect(func(name: String) -> void: button_held.emit(name))
+		button.released.connect(func(name: String) -> void: button_released.emit(name))
+		buttons[element_name] = button
+
+
+func _in_look_zone(point: Vector2) -> bool:
+	var controls: Dictionary = GameConfigScript.get_data("controls")
+	var zone_min: float = float(controls.get("look_zone_x_min", 0.4)) * SafeAreaScript.BASE_SIZE.x
+	return point.x >= zone_min and point.x <= SafeAreaScript.BASE_SIZE.x
+
+
+func _button_at(point: Vector2) -> Control:
+	for element_name: String in buttons:
+		var button: Control = buttons[element_name]
+		if button.visible and button.contains_point(point):
+			return button
+	return null
+
+
+func handle_press(finger: int, point: Vector2) -> String:
+	if _fingers.has(finger):
+		return ""
+	var button: Control = _button_at(point)
+	if button != null:
+		if button.press(finger):
+			_fingers[finger] = {"kind": "button", "button": button, "start": point}
+			return "button"
+		return ""
+	if joystick != null and not joystick.active and joystick.in_zone(point):
+		if joystick.begin(finger, point):
+			_fingers[finger] = {"kind": "joystick"}
+			return "joystick"
+	if _in_look_zone(point):
+		_fingers[finger] = {"kind": "look", "last": point}
+		return "look"
+	return ""
+
+
+func handle_drag(finger: int, point: Vector2) -> void:
+	if not _fingers.has(finger):
+		return
+	var binding: Dictionary = _fingers[finger]
+	match str(binding["kind"]):
+		"joystick":
+			joystick.drag(finger, point)
+		"look":
+			var label_position: Vector2 = binding["last"]
+			look_delta.emit(point - label_position)
+			binding["last"] = point
+			_fingers[finger] = binding
+
+
+func handle_release(finger: int, point: Vector2 = Vector2(-1, -1)) -> void:
+	if not _fingers.has(finger):
+		return
+	var binding: Dictionary = _fingers[finger]
+	match str(binding["kind"]):
+		"button":
+			var button: Control = binding["button"]
+			var start_point: Vector2 = binding["start"]
+			var end_point: Vector2 = point if point.x >= 0.0 else start_point
+			button.release(finger, start_point.distance_to(end_point))
+		"joystick":
+			joystick.end(finger)
+	_fingers.erase(finger)
+
+
+func active_fingers() -> int:
+	return _fingers.size()
+
+
+func show_toast(message: String) -> void:
+	if toast_label == null:
+		return
+	toast_label.text = message
+	toast_label.visible = true
+	_toast_seconds = 2.0
+
+
+func hide_backdrop() -> void:
+	if backdrop != null:
+		backdrop.visible = false
+
+
+func _process(delta: float) -> void:
+	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+	if _toast_seconds > 0.0:
+		_toast_seconds -= delta
+		if _toast_seconds <= 0.0:
+			toast_label.visible = false
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			handle_press(event.index, event.position)
+		else:
+			handle_release(event.index, event.position)
+	elif event is InputEventScreenDrag:
+		handle_drag(event.index, event.position)

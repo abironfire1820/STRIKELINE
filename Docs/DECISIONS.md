@@ -229,3 +229,12 @@ The first real export (run 47843900019) produced **35,273,728 bytes = 33.6 MB** 
 claim ≤ 20 MB.
 **Reason:** 20 MB is arithmetically impossible with the stripped arm64 template; the number that matters is
 S3, and an APK-size test that can never pass is worse than none.
+
+### DEC-026 · 2026-12-08 · FPS counter 12 px vs the 14 px minimum
+§16.2 lists the FPS counter at 12 px, §16.1 says minimum text size is 14 px in base space.
+**Decision:** the FPS counter draws at **14 px** (= `text.min_size_px`) because §16.1 is a hard readability
+rule and the row is marked "optional, off by default". No other label goes below 14 px.
+
+### DEC-027 · 2026-12-08 · No separate SWAP button in the HUD
+§9.3 lists a SWAP button, but §16.2's element table has no SWAP element; it says "tapping a weapon-bar
+slot swaps". **Decision:** follow §16.2 — the weapon bar is the swap control, no extra button is drawn.

@@ -68,8 +68,8 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 
 | M01-T05 | Add the reusable HUD button widget (tap/hold, pressed scale, slide-off, haptics, icons) · PRD §9.3, §16.2 · `UI/HudButton.gd` + test · headless button checks | done |
 | M01-T06 | Add the floating joystick (zone, deadzone response, knob return, sprint latch) · PRD §9.2, §16.2 · `UI/Joystick.gd` + test · headless joystick checks | done |
-| M01-T07 | Assemble the HUD shell and touch routing (buttons first, then joystick/look zones) · PRD §9.2, §9.3, §16.2 · `UI/HudShell.tscn`, `UI/HudShell.gd` (+ test) · headless scene checks | next |
-| M01-T08 | Simulate 2- and 3-finger touches; prove a button never steals the look finger · PRD §9.2, §20.1 M1 · `Tests/run_all.gd` · headless multi-touch checks | pending |
+| M01-T07 | Assemble the HUD shell and touch routing (buttons first, then joystick/look zones) · PRD §9.2, §9.3, §16.2 · `UI/HudShell.tscn`, `UI/HudShell.gd` (+ test) · headless scene checks | done |
+| M01-T08 | Simulate 2- and 3-finger touches; prove a button never steals the look finger · PRD §9.2, §20.1 M1 · `Tests/run_all.gd` · headless multi-touch checks | next |
 | M01-T09 | HUD editor model: select/drag/snap 8 px/safe clamp/overlap detection/undo 20 · PRD §16.3 · `Core/HudLayout.gd` + test · headless editor-model checks | pending |
 | M01-T10 | HUD editor overlay UI: handles, size/opacity sliders, Reset/Undo/Save/Cancel/Test, 3 slots · PRD §16.3 · `UI/HudEditor.gd` + test · headless editor checks | pending |
 | M01-T11 | Temporary "HUD TEST" entry from the placeholder Main Menu so the phone can open the M1 shell · PRD §16.3, §20.1 M1 · `UI/MainMenu.tscn`, `UI/MainMenu.gd` (+ test) · CI APK + phone test | pending |

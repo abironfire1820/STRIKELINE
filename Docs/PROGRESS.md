@@ -134,3 +134,11 @@ done: `Joystick` is a full-rect control that appears where the first touch lands
       returns the knob in 0.08 s; fixed-joystick mode locks it to the data position.
 files: UI/Joystick.gd, Tests/run_all.gd
 next: M01-T07 — HUD shell scene + touch routing (UI/HudShell.tscn, UI/HudShell.gd).
+
+## M01-T07 · HUD shell and touch routing
+done: `HudShell` builds the 11 visible §16.2 buttons (PRONE stays hidden because `game.json`
+      `prone_enabled` is false) plus the floating joystick from data, positions them with safe-area insets,
+      applies the theme and routes each finger to button → joystick zone → look zone, with look fingers
+      never pressing buttons; FPS label and reset toast included.
+files: UI/HudShell.tscn, UI/HudShell.gd, Tests/run_all.gd
+next: M01-T08 — explicit 2- and 3-finger multi-touch tests.
