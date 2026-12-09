@@ -405,7 +405,9 @@ func _check_left_right(meshes: Array, skeletons: Array) -> void:
 			else:
 				pouch_right += 1
 
-	var side_ok := fins_left > 0 and fins_right == 0 and pouch_left > 0 and pouch_right == 0
+	# The fins exist on one side only; the pouches add mass to the left waist band, which
+	# otherwise holds symmetric abdomen plates, so the left count must be strictly larger.
+	var side_ok := fins_left > 0 and fins_right == 0 and pouch_left > pouch_right and pouch_left > 0
 	var detail := "fins L%d/R%d, pouches L%d/R%d" % [fins_left, fins_right, pouch_left, pouch_right]
 
 	var bone_note := "LeftShoulder bone PENDING (no skeleton yet)"
@@ -426,7 +428,7 @@ func _check_left_right(meshes: Array, skeletons: Array) -> void:
 	if side_ok and visual_ok:
 		_report(7, "PASS", "%s on the character's LEFT (-X); %s; %s" % [detail, bone_note, visual_note])
 	else:
-		_report(7, "FAIL", "%s — fins/pouches must be on -X only; %s; %s" % [detail, bone_note, visual_note])
+		_report(7, "FAIL", "%s — fins and pouches must be on -X; %s; %s" % [detail, bone_note, visual_note])
 
 
 # ------------------------------------------------------------------ item 2

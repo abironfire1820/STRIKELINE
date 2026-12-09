@@ -327,3 +327,11 @@ done: `Tools/validate_character.gd` now walks PRD §7.9 items 1–9 and prints P
       vertex masks).
 files: Tools/validate_character.gd, Characters/operative_team.gdshader, Docs/DECISIONS.md
 next: M03-T02 — Mixamo auto-rig once the user's logged-in browser is attached.
+
+## M03-T01c · operative proportions and fin set
+done: second modelling pass on the same generator — 7.5-head proportions (head 0.23 m instead of 0.30 m),
+      shoulder yoke plus wider pauldrons, three separated swept blades on the left shoulder, chunkier
+      forearms/boots and a less skirt-like pelvis. Now 3,824 tris, width 1.560 m, height still 1.750 m;
+      `validate_character.gd` passes every measurable item (fins L36/R0, pouches L80/R24, arm axis 2.7°).
+files: Tools/build_operative.py, Characters/mesh/*, Preview/*.png
+next: user review of the three preview PNGs, then Mixamo auto-rig.

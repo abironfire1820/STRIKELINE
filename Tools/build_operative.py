@@ -167,143 +167,145 @@ def mirror_x(obj: bpy.types.Object, name: str) -> bpy.types.Object:
 # --------------------------------------------------------------------------- body
 
 def build_torso() -> None:
-    # Pelvis and belt.
-    add_box("pelvis", Vector((0, 0, 0.985)), Vector((0.30, 0.20, 0.14)), bevel=0.012)
-    add_box("belt", Vector((0, 0, 1.065)), Vector((0.33, 0.225, 0.045)), bevel=0.006)
-    add_cyl("belt_buckle", Vector((0, 0.118, 1.065)), 0.030, 0.020,
+    # Pelvis and belt. The whole body follows a 7.5-head build: head 0.23 m, shoulders 1.45 m,
+    # waist 1.06 m, crotch 0.86 m, so the silhouette matches the reference's bulky armour.
+    add_frustum("pelvis", Vector((0, 0, 0.972)), Vector((0.310, 0.205, 0.160)), 1.00, bevel=0.012)
+    add_box("belt", Vector((0, 0, 1.062)), Vector((0.352, 0.238, 0.048)), bevel=0.006)
+    add_cyl("belt_buckle", Vector((0, 0.124, 1.062)), 0.032, 0.020,
             rot=Vector((math.radians(90), 0, 0)), bevel=0.004)
     for side in (-1, 1):
-        add_box("belt_pouch_%d" % side, Vector((0.125 * side, 0.108, 1.055)),
-                Vector((0.055, 0.035, 0.045)), bevel=0.004)
+        add_box("belt_pouch_%d" % side, Vector((0.140 * side, 0.114, 1.055)),
+                Vector((0.060, 0.038, 0.048)), bevel=0.004)
     # Magazine pouches sit on the character's LEFT (PRD 7.9 item 7): -X.
-    add_box("mag_pouch_a", Vector((-0.155, 0.105, 1.115)), Vector((0.055, 0.045, 0.075)), bevel=0.004)
-    add_box("mag_pouch_b", Vector((-0.155, 0.062, 1.115)), Vector((0.055, 0.035, 0.070)), bevel=0.004)
+    add_box("mag_pouch_a", Vector((-0.163, 0.112, 1.122)), Vector((0.060, 0.048, 0.080)), bevel=0.004)
+    add_box("mag_pouch_b", Vector((-0.163, 0.066, 1.122)), Vector((0.060, 0.036, 0.074)), bevel=0.004)
 
     # Abdomen (quilted under-suit) and chest plates.
-    add_frustum("abdomen", Vector((0, 0, 1.165)), Vector((0.315, 0.20, 0.16)), 1.22,
+    add_frustum("abdomen", Vector((0, 0, 1.175)), Vector((0.330, 0.208, 0.175)), 1.24,
                 bevel=0.010, suit=1.0)
-    add_frustum("chest", Vector((0, -0.005, 1.332)), Vector((0.475, 0.250, 0.195)), 1.10,
+    add_frustum("chest", Vector((0, -0.005, 1.348)), Vector((0.500, 0.262, 0.205)), 1.08,
                 bevel=0.014)
-    add_box("chest_ridge", Vector((0, 0.108, 1.335)), Vector((0.036, 0.030, 0.190)), bevel=0.005)
-    add_frustum("hips", Vector((0, 0, 0.928)), Vector((0.33, 0.215, 0.115)), 1.14, bevel=0.010)
-    add_box("chest_plate_r", Vector((-0.100, 0.112, 1.372)), Vector((0.195, 0.032, 0.150)),
+    add_box("chest_ridge", Vector((0, 0.114, 1.352)), Vector((0.038, 0.032, 0.200)), bevel=0.005)
+    add_frustum("hips", Vector((0, 0, 0.930)), Vector((0.330, 0.212, 0.112)), 1.10, bevel=0.010)
+    add_box("chest_plate_r", Vector((-0.108, 0.118, 1.388)), Vector((0.205, 0.034, 0.158)),
             rot=Vector((0, 0, math.radians(-4))), bevel=0.008)
-    add_box("chest_plate_l", Vector((0.100, 0.112, 1.372)), Vector((0.195, 0.032, 0.150)),
+    add_box("chest_plate_l", Vector((0.108, 0.118, 1.388)), Vector((0.205, 0.034, 0.158)),
             rot=Vector((0, 0, math.radians(4))), bevel=0.008)
-    add_box("ab_plate", Vector((0, 0.098, 1.185)), Vector((0.200, 0.028, 0.115)), bevel=0.006)
+    add_box("ab_plate", Vector((0, 0.104, 1.192)), Vector((0.210, 0.030, 0.120)), bevel=0.006)
     for side in (-1, 1):
-        add_box("flank_plate_%d" % side, Vector((0.145 * side, 0.045, 1.160)),
-                Vector((0.040, 0.120, 0.130)), bevel=0.006)
+        add_box("flank_plate_%d" % side, Vector((0.154 * side, 0.048, 1.168)),
+                Vector((0.042, 0.126, 0.136)), bevel=0.006)
     # Back: spine plate and a left magazine pouch (reference back view).
-    add_box("back_plate", Vector((0, -0.122, 1.335)), Vector((0.36, 0.030, 0.165)), bevel=0.008)
-    add_box("back_pouch", Vector((-0.145, -0.128, 1.175)), Vector((0.075, 0.040, 0.085)), bevel=0.004)
+    add_box("back_plate", Vector((0, -0.128, 1.352)), Vector((0.378, 0.032, 0.172)), bevel=0.008)
+    add_box("back_pouch", Vector((-0.152, -0.134, 1.182)), Vector((0.078, 0.042, 0.090)), bevel=0.004)
+    # Shoulder yoke: one plate bridging both pauldrons, which is what makes the reference read wide.
+    add_box("yoke", Vector((0, -0.010, 1.452)), Vector((0.440, 0.230, 0.070)), bevel=0.010)
 
     # Glowing chest seams (reference: a V from each shoulder to the sternum and down the abdomen).
-    add_bar("glow_chest_r", Vector((-0.20, 0.115, 1.425)), Vector((-0.015, 0.118, 1.320)), 0.010, 0.006)
-    add_bar("glow_chest_l", Vector((0.20, 0.115, 1.425)), Vector((0.015, 0.118, 1.320)), 0.010, 0.006)
-    add_bar("glow_abdomen_r", Vector((-0.10, 0.100, 1.220)), Vector((-0.055, 0.100, 1.120)), 0.008, 0.005)
-    add_bar("glow_abdomen_l", Vector((0.10, 0.100, 1.220)), Vector((0.055, 0.100, 1.120)), 0.008, 0.005)
-    add_bar("glow_waist", Vector((-0.16, 0.098, 1.055)), Vector((0.16, 0.098, 1.055)), 0.007, 0.005)
-    add_bar("glow_back_r", Vector((-0.17, -0.122, 1.400)), Vector((-0.035, -0.122, 1.245)), 0.009, 0.005)
-    add_bar("glow_back_l", Vector((0.17, -0.122, 1.400)), Vector((0.035, -0.122, 1.245)), 0.009, 0.005)
+    add_bar("glow_chest_r", Vector((-0.212, 0.121, 1.446)), Vector((-0.018, 0.124, 1.336)), 0.010, 0.006)
+    add_bar("glow_chest_l", Vector((0.212, 0.121, 1.446)), Vector((0.018, 0.124, 1.336)), 0.010, 0.006)
+    add_bar("glow_abdomen_r", Vector((-0.108, 0.106, 1.232)), Vector((-0.060, 0.106, 1.128)), 0.008, 0.005)
+    add_bar("glow_abdomen_l", Vector((0.108, 0.106, 1.232)), Vector((0.060, 0.106, 1.128)), 0.008, 0.005)
+    add_bar("glow_waist", Vector((-0.170, 0.104, 1.052)), Vector((0.170, 0.104, 1.052)), 0.007, 0.005)
+    add_bar("glow_back_r", Vector((-0.180, -0.128, 1.418)), Vector((-0.038, -0.128, 1.258)), 0.009, 0.005)
+    add_bar("glow_back_l", Vector((0.180, -0.128, 1.418)), Vector((0.038, -0.128, 1.258)), 0.009, 0.005)
 
     # Collar.
-    add_cyl("collar", Vector((0, 0, 1.455)), 0.105, 0.075, vertices=12, bevel=0.006)
+    add_cyl("collar", Vector((0, 0, 1.496)), 0.112, 0.072, vertices=12, bevel=0.006)
 
 
 def build_head() -> None:
-    add_cyl("neck", Vector((0, 0, 1.455)), 0.060, 0.090, vertices=10, bevel=0.0, suit=1.0)
-    # Angular helmet: a main dome plus a face plate and a chin guard.
-    add_sphere("helmet", Vector((0, 0.005, 1.640)), 0.122, segments=12, rings=6,
-               scale=Vector((1.0, 1.10, 1.18)), bevel=0.0)
-    add_box("face_plate", Vector((0, 0.104, 1.615)), Vector((0.175, 0.048, 0.160)),
+    add_cyl("neck", Vector((0, 0, 1.496)), 0.066, 0.086, vertices=10, bevel=0.0, suit=1.0)
+    # Angular helmet: a dome, a forward face plate and a chin guard.
+    add_sphere("helmet", Vector((0, 0.006, 1.651)), 0.104, segments=12, rings=6,
+               scale=Vector((1.0, 1.10, 1.12)), bevel=0.0)
+    add_box("face_plate", Vector((0, 0.094, 1.630)), Vector((0.152, 0.044, 0.142)),
             rot=Vector((math.radians(-8), 0, 0)), bevel=0.006)
-    add_box("chin_guard", Vector((0, 0.080, 1.515)), Vector((0.130, 0.065, 0.060)), bevel=0.005)
-    add_box("helmet_crest", Vector((0, -0.010, 1.735)), Vector((0.040, 0.190, 0.035)), bevel=0.004)
-    add_box("helmet_ear_r", Vector((-0.118, 0.005, 1.615)), Vector((0.024, 0.095, 0.080)), bevel=0.004)
-    add_box("helmet_ear_l", Vector((0.118, 0.005, 1.615)), Vector((0.024, 0.095, 0.080)), bevel=0.004)
+    add_box("chin_guard", Vector((0, 0.072, 1.542)), Vector((0.118, 0.058, 0.052)), bevel=0.005)
+    add_box("helmet_crest", Vector((0, -0.010, 1.744)), Vector((0.036, 0.172, 0.032)), bevel=0.004)
+    add_box("helmet_ear_r", Vector((-0.102, 0.005, 1.630)), Vector((0.022, 0.086, 0.072)), bevel=0.004)
+    add_box("helmet_ear_l", Vector((0.102, 0.005, 1.630)), Vector((0.022, 0.086, 0.072)), bevel=0.004)
     # V visor (the only strongly emissive part of the head).
-    add_bar("visor_r", Vector((-0.075, 0.125, 1.640)), Vector((0.0, 0.135, 1.585)), 0.020, 0.010)
-    add_bar("visor_l", Vector((0.075, 0.125, 1.640)), Vector((0.0, 0.135, 1.585)), 0.020, 0.010)
+    add_bar("visor_r", Vector((-0.066, 0.112, 1.658)), Vector((0.0, 0.122, 1.610)), 0.019, 0.010)
+    add_bar("visor_l", Vector((0.066, 0.112, 1.658)), Vector((0.0, 0.122, 1.610)), 0.019, 0.010)
 
 
 def build_shoulders() -> None:
     # Left pauldron gets the reference's 3 swept fins (character's left = -X).
-    add_frustum("pauldron_left", Vector((-0.272, 0.000, 1.432)), Vector((0.185, 0.225, 0.115)),
-                0.72, rot=Vector((0, math.radians(-14), 0)), bevel=0.010)
-    # 3 swept fins rooted on the pauldron top, reaching up and back (PRD 7.9 item 7: LEFT side).
-    # Three separate blades that fan out so they read from the front view too.
-    for index, (base, tip) in enumerate([
-        (Vector((-0.300, 0.070, 1.470)), Vector((-0.435, 0.050, 1.700))),
-        (Vector((-0.320, 0.000, 1.455)), Vector((-0.520, -0.020, 1.640))),
-        (Vector((-0.310, -0.070, 1.470)), Vector((-0.470, -0.090, 1.575))),
+    add_frustum("pauldron_left", Vector((-0.305, 0.000, 1.462)), Vector((0.205, 0.250, 0.135)),
+                0.70, rot=Vector((0, math.radians(-14), 0)), bevel=0.010)
+    # Three broad swept blades, spread along Y so they stay separate in the front view.
+    for index, (base, tip, height) in enumerate([
+        (Vector((-0.392, 0.102, 1.512)), Vector((-0.470, 0.072, 1.746)), 0.044),
+        (Vector((-0.398, 0.000, 1.500)), Vector((-0.540, -0.030, 1.702)), 0.048),
+        (Vector((-0.386, -0.102, 1.506)), Vector((-0.530, -0.120, 1.648)), 0.042),
     ]):
-        add_bar("shoulder_fin_%d" % index, base, tip, 0.050, 0.016, glow=0.0)
-    add_bar("glow_pauldron", Vector((-0.335, 0.108, 1.400)), Vector((-0.205, 0.108, 1.400)), 0.009, 0.005)
+        add_bar("shoulder_fin_%d" % index, base, tip, height, 0.020, glow=0.0)
+    add_bar("glow_pauldron", Vector((-0.372, 0.118, 1.406)), Vector((-0.232, 0.118, 1.406)), 0.009, 0.005)
 
-    add_frustum("pauldron_right", Vector((0.272, 0.000, 1.432)), Vector((0.185, 0.225, 0.115)),
-                0.72, rot=Vector((0, math.radians(14), 0)), bevel=0.010)
-    add_bar("glow_pauldron_r", Vector((0.205, 0.108, 1.400)), Vector((0.335, 0.108, 1.400)), 0.009, 0.005)
+    add_frustum("pauldron_right", Vector((0.305, 0.000, 1.462)), Vector((0.205, 0.250, 0.135)),
+                0.70, rot=Vector((0, math.radians(14), 0)), bevel=0.010)
+    add_bar("glow_pauldron_r", Vector((0.232, 0.118, 1.406)), Vector((0.372, 0.118, 1.406)), 0.009, 0.005)
 
 
 def build_arm(side: int) -> None:
     """side = -1 is the character's LEFT (-X); +1 is the right."""
     x = lambda value: value * side  # noqa: E731
-    add_box("shoulder_cap_%d" % side, Vector((x(0.315), 0.000, 1.462)),
-            Vector((0.115, 0.190, 0.055)), bevel=0.008)
-    add_cyl("upper_arm_%d" % side, Vector((x(0.360), 0, 1.432)), 0.072, 0.155,
+    add_box("shoulder_cap_%d" % side, Vector((x(0.352), 0.000, 1.494)),
+            Vector((0.130, 0.212, 0.060)), bevel=0.008)
+    add_cyl("upper_arm_%d" % side, Vector((x(0.402), 0, 1.452)), 0.078, 0.160,
             rot=Vector((0, math.radians(90), 0)), vertices=10, bevel=0.006, suit=1.0)
-    add_box("elbow_%d" % side, Vector((x(0.445), 0, 1.432)), Vector((0.078, 0.108, 0.108)), bevel=0.008)
-    add_cyl("forearm_%d" % side, Vector((x(0.535), 0, 1.432)), 0.066, 0.120,
+    add_box("elbow_%d" % side, Vector((x(0.492), 0, 1.452)), Vector((0.084, 0.116, 0.114)), bevel=0.008)
+    add_cyl("forearm_%d" % side, Vector((x(0.585), 0, 1.452)), 0.072, 0.132,
             rot=Vector((0, math.radians(90), 0)), vertices=10, bevel=0.006)
-    add_box("forearm_plate_%d" % side, Vector((x(0.545), 0.058, 1.432)),
-            Vector((0.125, 0.030, 0.078)), bevel=0.005)
-    add_cyl("wrist_%d" % side, Vector((x(0.605), 0, 1.432)), 0.056, 0.030,
+    add_box("forearm_plate_%d" % side, Vector((x(0.596), 0.062, 1.452)),
+            Vector((0.140, 0.032, 0.086)), bevel=0.005)
+    add_cyl("wrist_%d" % side, Vector((x(0.662), 0, 1.452)), 0.060, 0.032,
             rot=Vector((0, math.radians(90), 0)), vertices=10, bevel=0.004)
-    add_box("hand_%d" % side, Vector((x(0.650), 0, 1.428)), Vector((0.070, 0.100, 0.052)), bevel=0.006)
+    add_box("hand_%d" % side, Vector((x(0.708), 0, 1.448)), Vector((0.076, 0.106, 0.056)), bevel=0.006)
     # 5 fingers, short boxes, T-pose (spread along Y).
     for finger in range(5):
         add_box("finger_%d_%d" % (side, finger),
-                Vector((x(0.700), 0.040 - finger * 0.020, 1.428)),
-                Vector((0.052, 0.015, 0.023)), bevel=0.0, glow=0.0, suit=0.0)
-    add_bar("glow_forearm_%d" % side, Vector((x(0.485), 0.062, 1.452)),
-            Vector((x(0.600), 0.062, 1.452)), 0.008, 0.005)
-    add_bar("glow_wrist_%d" % side, Vector((x(0.605), 0.056, 1.390)),
-            Vector((x(0.605), 0.056, 1.470)), 0.007, 0.005)
+                Vector((x(0.760), 0.042 - finger * 0.021, 1.448)),
+                Vector((0.056, 0.016, 0.025)), bevel=0.0, glow=0.0, suit=0.0)
+    add_bar("glow_forearm_%d" % side, Vector((x(0.532), 0.068, 1.474)),
+            Vector((x(0.656), 0.068, 1.474)), 0.008, 0.005)
+    add_bar("glow_wrist_%d" % side, Vector((x(0.662), 0.062, 1.406)),
+            Vector((x(0.662), 0.062, 1.496)), 0.007, 0.005)
 
 
 def build_leg(side: int) -> None:
     x = lambda value: value * side  # noqa: E731
-    add_frustum("thigh_%d" % side, Vector((x(0.110), 0, 0.790)), Vector((0.155, 0.170, 0.320)),
-                1.10, bevel=0.010, suit=1.0)
+    add_frustum("thigh_%d" % side, Vector((x(0.116), 0, 0.788)), Vector((0.168, 0.182, 0.330)),
+                1.08, bevel=0.010, suit=1.0)
     # Thigh guard on the outside, wrapping slightly to the front.
-    add_box("thigh_guard_%d" % side, Vector((x(0.190), 0.030, 0.755)),
-            Vector((0.045, 0.150, 0.300)), bevel=0.008)
-    add_box("thigh_plate_%d" % side, Vector((x(0.120), 0.098, 0.770)),
-            Vector((0.130, 0.030, 0.240)), bevel=0.008)
-    add_box("knee_%d" % side, Vector((x(0.112), 0.060, 0.540)), Vector((0.130, 0.070, 0.120)),
+    add_box("thigh_guard_%d" % side, Vector((x(0.204), 0.032, 0.752)),
+            Vector((0.048, 0.158, 0.310)), bevel=0.008)
+    add_box("thigh_plate_%d" % side, Vector((x(0.128), 0.104, 0.768)),
+            Vector((0.140, 0.032, 0.248)), bevel=0.008)
+    add_box("knee_%d" % side, Vector((x(0.118), 0.062, 0.540)), Vector((0.138, 0.074, 0.126)),
             bevel=0.010)
-    add_box("knee_plate_%d" % side, Vector((x(0.110), 0.100, 0.545)), Vector((0.085, 0.035, 0.080)),
+    add_box("knee_plate_%d" % side, Vector((x(0.116), 0.104, 0.545)), Vector((0.090, 0.036, 0.086)),
             bevel=0.006)
-    add_frustum("shin_%d" % side, Vector((x(0.108), 0.005, 0.350)), Vector((0.145, 0.160, 0.330)),
-                0.78, bevel=0.010, suit=1.0)
-    add_box("greave_%d" % side, Vector((x(0.108), 0.088, 0.355)), Vector((0.120, 0.032, 0.285)),
+    add_frustum("shin_%d" % side, Vector((x(0.114), 0.005, 0.352)), Vector((0.156, 0.172, 0.336)),
+                0.76, bevel=0.010, suit=1.0)
+    add_box("greave_%d" % side, Vector((x(0.114), 0.094, 0.358)), Vector((0.130, 0.034, 0.292)),
             bevel=0.008)
-    add_box("boot_%d" % side, Vector((x(0.108), 0.040, 0.115)), Vector((0.150, 0.255, 0.125)),
+    add_box("boot_%d" % side, Vector((x(0.114), 0.044, 0.118)), Vector((0.162, 0.268, 0.132)),
             bevel=0.010)
-    add_box("sole_%d" % side, Vector((x(0.108), 0.045, 0.026)), Vector((0.160, 0.270, 0.052)),
+    add_box("sole_%d" % side, Vector((x(0.114), 0.048, 0.026)), Vector((0.172, 0.284, 0.052)),
             bevel=0.006)
-    add_box("ankle_%d" % side, Vector((x(0.108), 0.022, 0.192)), Vector((0.135, 0.160, 0.062)),
+    add_box("ankle_%d" % side, Vector((x(0.114), 0.024, 0.196)), Vector((0.146, 0.170, 0.064)),
             bevel=0.006)
     # Glow seams: down the thigh guard, the shin and around the boot.
-    add_bar("glow_thigh_%d" % side, Vector((x(0.190), 0.078, 0.880)),
-            Vector((x(0.185), 0.078, 0.640)), 0.008, 0.005)
-    add_bar("glow_knee_%d" % side, Vector((x(0.150), 0.100, 0.585)),
-            Vector((x(0.070), 0.100, 0.585)), 0.007, 0.005)
-    add_bar("glow_shin_%d" % side, Vector((x(0.150), 0.092, 0.430)),
-            Vector((x(0.150), 0.092, 0.290)), 0.008, 0.005)
-    add_bar("glow_ankle_%d" % side, Vector((x(0.045), 0.105, 0.190)),
-            Vector((x(0.170), 0.105, 0.190)), 0.009, 0.005)
+    add_bar("glow_thigh_%d" % side, Vector((x(0.206), 0.084, 0.886)),
+            Vector((x(0.200), 0.084, 0.634)), 0.008, 0.005)
+    add_bar("glow_knee_%d" % side, Vector((x(0.164), 0.104, 0.588)),
+            Vector((x(0.072), 0.104, 0.588)), 0.007, 0.005)
+    add_bar("glow_shin_%d" % side, Vector((x(0.162), 0.098, 0.436)),
+            Vector((x(0.162), 0.098, 0.286)), 0.008, 0.005)
+    add_bar("glow_ankle_%d" % side, Vector((x(0.048), 0.112, 0.194)),
+            Vector((x(0.184), 0.112, 0.194)), 0.009, 0.005)
 
 
 # --------------------------------------------------------------------------- assembly
@@ -458,7 +460,7 @@ def render_previews(body_name: str) -> list[str]:
         material.node_tree.nodes["TeamColor"].outputs["Color"].default_value = (*color, 1.0)
         for view_name, y in views:
             camera = _add_camera("camera_" + view_name + "_" + team_name,
-                                 Vector((0.0, y * 1.6, 0.95)), Vector((0.0, 0.0, 0.92)))
+                                 Vector((0.0, y * 1.95, 0.90)), Vector((0.0, 0.0, 0.88)))
             scene.camera = camera
             path = os.path.join(PREVIEW_DIR, view_name + ".png") if team_name == "cyan" \
                 else os.path.join(PREVIEW_DIR, view_name + ".png")

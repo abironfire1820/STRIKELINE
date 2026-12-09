@@ -4,6 +4,9 @@
 export.cfg
 export_credentials.cfg
 
+# Blender backups
+*.blend1
+
 # Build output
 build/
 *.apk
