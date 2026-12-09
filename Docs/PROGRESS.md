@@ -305,3 +305,5 @@ done: the editor toolbar is now a 570 x 190 PUBG-style panel in the top-centre b
       more; the headless editor test asserts the panel size, centring and that every row fits inside it.
 files: UI/HudEditor.gd, Tests/run_all.gd, Docs/DECISIONS.md
 next: build an APK so the user can check the new panel on the phone.
+build: CI run 48316128835 green, artifact `Strikeline-v78`, APK replaced at /storage/emulated/0/Download/Strikeline.apk
+       (35,799,033 bytes, versionCode 78, sha256 292371fa…, same stable signer).
