@@ -335,3 +335,9 @@ done: second modelling pass on the same generator — 7.5-head proportions (head
       `validate_character.gd` passes every measurable item (fins L36/R0, pouches L80/R24, arm axis 2.7°).
 files: Tools/build_operative.py, Characters/mesh/*, Preview/*.png
 next: user review of the three preview PNGs, then Mixamo auto-rig.
+
+## fix · keep source assets out of the Godot import scan
+done: `Characters/mesh/`, `Characters/reference/` and `Preview/` now have a `.gdignore`. The `.blend`/`.fbx`/
+      `.glb` sources are raw files for the tools only, and Godot's `--import` step no longer hangs on them.
+files: Characters/mesh/.gdignore, Characters/reference/.gdignore, Preview/.gdignore, Docs/DECISIONS.md
+next: confirm the CI import step is back to ~15 s and the APK builds.

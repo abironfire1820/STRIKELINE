@@ -334,3 +334,12 @@ x < −0.10 m) — i.e. on the character's LEFT, which is −X in Godot. The hum
 `Characters/operative_team.gdshader` was also repaired: its `team_color` uniform default was written as
 `vec2(...) vec4(...)`, which is not valid GLSL, and it now reads the vertex masks (R = glow, G = under-suit)
 so the §7.6 single-material team recolour actually works.
+
+### DEC-039 · 2026-12-09 · Source asset folders are excluded from Godot's import scan
+Adding `Characters/mesh/operative_source.blend` (and the .glb/.fbx beside it) made the CI step
+`godot --headless --import` hang: it used to take 15 s and ran 45+ min without finishing, because Godot tries
+to run the Blender/FBX importers over these files. **Decision:** `Characters/mesh/`, `Characters/reference/`
+and `Preview/` each carry a `.gdignore`, so Godot never imports them. Nothing in the game loads them:
+`Tools/validate_character.gd` and `Tools/check_assets.py` read them as raw files, which `.gdignore` does not
+block. From M03-T04 the **game-ready** rigged mesh will live at `Characters/Operative.glb` (outside
+`mesh/`), which is imported normally — the checklist still runs against the source file in `mesh/`.
