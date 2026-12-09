@@ -76,3 +76,8 @@ character's left. The drawing is the approved look; the agent must not mirror it
 The user-visible credits are generated from this table at M12: every CC-BY row, the font, and any
 `OWN` asset whose author is not the project itself. CC0 assets are listed for honesty but are not required
 by their licence.
+
+| Characters/Operative.tscn | Original | CC0 | 2026-12-09 | internal |
+| Characters/CharacterVisual.gd | Original | CC0 | 2026-12-09 | internal |
+| Characters/operative_team.gdshader | Original | CC0 | 2026-12-09 | internal |
+| Weapons/WeaponView.gd | Original | CC0 | 2026-12-09 | internal |
