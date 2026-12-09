@@ -296,3 +296,5 @@ done: `Core/Audio.gd` again applies `audio.json` bus volumes and runtime percent
       no longer logs "already has a parent" on every open. Full headless suite green again.
 files: Core/Audio.gd, UI/HudEditor.gd, Docs/PROGRESS.md
 next: build a new APK from this green state for the M2 phone test.
+build: CI run 48283977360 green, artifact `Strikeline-v76`, APK copied to /storage/emulated/0/Download/Strikeline.apk
+       (35,799,033 bytes, versionCode 76, sha256 9c39d865…, signer CN=STRIKELINE Test 1f733244…).
