@@ -307,3 +307,12 @@ files: UI/HudEditor.gd, Tests/run_all.gd, Docs/DECISIONS.md
 next: build an APK so the user can check the new panel on the phone.
 build: CI run 48316128835 green, artifact `Strikeline-v78`, APK replaced at /storage/emulated/0/Download/Strikeline.apk
        (35,799,033 bytes, versionCode 78, sha256 292371fa…, same stable signer).
+
+## M03-T01a · operative mesh in Blender
+done: `Tools/build_operative.py` builds the operative from parametric plates (pelvis, tapered chest/abdomen,
+      helmet + V visor, pauldrons with the 3 left-side fins, arm/leg armour, belt + left magazine pouches,
+      chunky boots) with team-colour seams built as thin glowing strips. Output: 3,780 tris, 1 material,
+      height 1.75 m, feet at 0, plus `Characters/mesh/operative_source.{blend,glb,fbx}` and three Cycles
+      preview PNGs (validate_front, team_colors_front AMBER, team_colors_back CYAN).
+files: Tools/build_operative.py, Characters/mesh/*, Preview/*.png, Docs/ASSETS.md
+next: M03-T01b — import the GLB in Godot, check it against `Tools/validate_character.gd` item by item.

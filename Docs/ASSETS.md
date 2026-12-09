@@ -81,3 +81,11 @@ by their licence.
 | `Characters/CharacterVisual.gd` | own work | Strikeline | OWN | — | 2026-12-09 | M3/M4 visual + animation stub |
 | `Characters/operative_team.gdshader` | own work | Strikeline | OWN | — | 2026-12-09 | team-colour shader for the operative mesh |
 | `Weapons/WeaponView.gd` | own work | Strikeline | OWN | — | 2026-12-09 | M5 weapon view stub |
+
+## Generated character sources (M3)
+
+| File | Source | Author | Licence | Credits text | Date | Notes |
+|---|---|---|---|---|---|---|
+| `Characters/mesh/operative_source.blend` | own work, `Tools/build_operative.py` | Strikeline | OWN | — | 2026-12-09 | editable Blender scene of the operative mesh |
+| `Characters/mesh/operative_source.glb` | own work, `Tools/build_operative.py` | Strikeline | OWN | — | 2026-12-09 | mesh only (no rig yet), 3,780 tris, one material |
+| `Characters/mesh/operative_source.fbx` | own work, `Tools/build_operative.py` | Strikeline | OWN | — | 2026-12-09 | upload file for the Mixamo auto-rigger |

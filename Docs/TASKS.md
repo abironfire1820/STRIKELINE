@@ -89,7 +89,7 @@ One task = at most 2 files created or edited (plus its test). After every task: 
 
 | ID | Goal · PRD sections · files · pass check | Status |
 |---|---|---|
-| M03-T01 | Import user's mesh into `Characters/mesh/` and validate against reference images · PRD §7.9, §7.10 · `Characters/mesh/*`, `Tools/validate_character.gd` · checklist 7.9 items 1–9 pass | blocked on user assets |
+| M03-T01 | Import user's mesh into `Characters/mesh/` and validate against reference images · PRD §7.9, §7.10 · `Characters/mesh/*`, `Tools/validate_character.gd` · checklist 7.9 items 1–9 pass | mesh authored (M03-T01a done); import + validate + Mixamo rig pending |
 | M03-T02 | Add `operative_team.gdshader` with team color parameter and `set_team_color` · PRD §7.6, §8.4 · `Characters/operative_team.gdshader`, `Characters/CharacterVisual.gd` · headless shader check | not started |
 | M03-T03 | Generate `Preview/team_colors_front.png`, `Preview/team_colors_back.png`, and clip gallery PNGs · PRD §8.9 · `Tools/clip_gallery.tscn`, `Tools/pose_report.gd` · PNG files exist | blocked on user assets |
 | M03-T04 | Write `anim_speeds.json` from measured clip speeds · PRD §8.2 · `Tools/measure_clip_speed.gd`, `Data/anim_speeds.json` · headless speed check | blocked on user assets |

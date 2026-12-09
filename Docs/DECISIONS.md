@@ -311,3 +311,12 @@ User request (marked area on the phone screenshot): the editor toolbar must fit 
 PUBG-like look. **Decision:** the panel is 570 x 190 at y 12 (18 px / 10 px smaller than before), laid out as
 four rows — SIZE, OPACITY, SNAP + selected name, and the five actions sharing the width evenly. Everything
 else in §16.3 (snap 8 px, size 70–150 %, opacity 20–100 %, Reset/Undo 20/Save/Cancel/Test) is unchanged.
+
+### DEC-037 · 2026-12-09 · Operative mesh is authored in Blender, not image-to-3D
+PRD §7.10 assumes the user supplies a mesh from an image-to-3D tool. The user instead asked the agent to
+build it. **Decision:** `Tools/build_operative.py` (Blender 4.0.2, headless) generates the operative from
+parametric hard-surface parts — 1.75 m, feet at z 0, T-pose, ≤ 7,000 tris, ONE material driven by two
+vertex-colour masks (R = team-colour glow, G = quilted under-suit), so §7.6 recolouring needs no second
+material. The 3 swept fins and the magazine pouches are on the character's LEFT (-X in Blender, which is
+Godot's left after the glTF export). Mixamo auto-rigging and the §8.3 clips are still required and need the
+user's logged-in browser; the agent never works around that login (PRD §7.10).
