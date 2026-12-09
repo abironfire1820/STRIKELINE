@@ -280,6 +280,12 @@ func pivot_height() -> float:
 	return _pivot_height
 
 
+# The current camera yaw in radians (0 looks down -Z). PlayerInput reads it so the joystick
+# can be turned into world space.
+func get_yaw() -> float:
+	return yaw
+
+
 func camera_distance() -> float:
 	return _effective_distance
 

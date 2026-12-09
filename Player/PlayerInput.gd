@@ -30,6 +30,14 @@ func setup(player_node, camera_rig, hud_shell) -> void:
 	if player != null and player.has_signal("stance_changed"):
 		player.stance_changed.connect(_on_stance_changed)
 	_sync_crouch()
+	_sync_camera_yaw()
+	set_process(true)
+
+
+# The camera yaw can change without a joystick move (a look drag while standing still),
+# so it is re-read every frame to keep the wish direction camera-relative.
+func _process(_delta: float) -> void:
+	_sync_camera_yaw()
 
 
 func _on_move(value: Vector2) -> void:
@@ -37,11 +45,22 @@ func _on_move(value: Vector2) -> void:
 		return
 	# The joystick is screen space (y down); the controller wants y forward.
 	player.move_input = Vector2(value.x, -value.y)
+	_sync_camera_yaw()
+
+
+# The joystick is screen space, so the controller needs the camera yaw to turn the wish
+# direction into world space (PRD §9.2: forward must mean away from the camera).
+func _sync_camera_yaw() -> void:
+	if player == null or rig == null:
+		return
+	if rig.has_method("get_yaw"):
+		player.camera_yaw = float(rig.get_yaw())
 
 
 func _on_look(relative_px: Vector2) -> void:
 	if rig != null and rig.has_method("look"):
 		rig.look(relative_px)
+	_sync_camera_yaw()
 
 
 func _on_tap(button_name: String) -> void:

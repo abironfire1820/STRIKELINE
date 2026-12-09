@@ -34,6 +34,11 @@ var air_control: float = 0.35
 var max_slope_deg: float = 40.0
 var stick_walk_threshold: float = 0.5
 var ads_speed_mult: float = 0.60
+# §8.2 body yaw: the body follows the camera yaw while moving, and turns at 360°/s once
+# the camera is more than 70° away while standing still.
+var body_yaw_max_rate_deg: float = 540.0
+var body_yaw_idle_rate_deg: float = 360.0
+var body_yaw_idle_threshold_deg: float = 70.0
 
 # §9.1 stance transitions
 var stance_durations: Dictionary = {
@@ -53,6 +58,9 @@ var sprint_latched: bool = false
 var ads: bool = false
 # Local wish direction (x right, y forward), fed by PlayerInput (M02-T04).
 var move_input: Vector2 = Vector2.ZERO
+# Camera yaw in radians, written by PlayerInput from the CameraRig. The joystick is relative
+# to the camera, so the controller needs the yaw to turn the wish direction into world space.
+var camera_yaw: float = 0.0
 var collision_shape: CollisionShape3D = null
 
 var _from_height: float = 1.75
@@ -102,6 +110,9 @@ func _load_config() -> void:
 	max_slope_deg = float(controls.get("max_slope_deg", max_slope_deg))
 	stick_walk_threshold = float(controls.get("stick_walk_threshold", stick_walk_threshold))
 	ads_speed_mult = float(controls.get("ads_speed_mult", ads_speed_mult))
+	body_yaw_max_rate_deg = float(controls.get("body_yaw_max_rate_deg", body_yaw_max_rate_deg))
+	body_yaw_idle_rate_deg = float(controls.get("body_yaw_idle_rate_deg", body_yaw_idle_rate_deg))
+	body_yaw_idle_threshold_deg = float(controls.get("body_yaw_idle_threshold_deg", body_yaw_idle_threshold_deg))
 	stance_durations["stand_crouch"] = float(controls.get("stance_stand_to_crouch", 0.20))
 	stance_durations["crouch_stand"] = float(controls.get("stance_crouch_to_stand", 0.25))
 	stance_durations["crouch_prone"] = float(controls.get("stance_crouch_to_prone", 0.35))
@@ -149,6 +160,7 @@ func _physics_process(delta: float) -> void:
 
 	current_speed = Vector2(velocity.x, velocity.z).length()
 	_update_landing()
+	_update_body_yaw(delta)
 
 
 func _update_stance_height(delta: float) -> void:
@@ -175,17 +187,44 @@ func _apply_shape() -> void:
 
 
 func _wish_velocity(delta: float) -> Vector3:
+	# The joystick is screen space: "forward" must mean "away from the camera", so the
+	# wish direction is rotated by the camera yaw before it becomes a world vector.
 	var direction: Vector2 = move_input.limit_length(1.0)
-	var target: Vector3 = Vector3(direction.x, 0.0, -direction.y) * speed_limit()
+	var wish: Vector3 = _camera_relative(direction) * speed_limit()
 	var rate: float = ground_accel
 	if not is_on_floor():
 		rate = ground_accel * air_control
 	elif direction.length() < 0.01:
 		rate = ground_decel
 	var horizontal: Vector2 = Vector2(velocity.x, velocity.z).move_toward(
-		Vector2(target.x, target.z), rate * delta
+		Vector2(wish.x, wish.z), rate * delta
 	)
 	return Vector3(horizontal.x, velocity.y, horizontal.y)
+
+
+# Rotates a screen-space joystick vector (x right, y forward) into the camera's yaw frame.
+# Camera yaw 0 looks down -Z, so a forward push must go to -Z and a right push to +X.
+func _camera_relative(direction: Vector2) -> Vector3:
+	var yaw: float = camera_yaw
+	var forward: Vector3 = Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var right: Vector3 = Vector3(cos(yaw), 0.0, -sin(yaw))
+	return (right * direction.x + forward * direction.y).limit_length(1.0)
+
+
+# PRD §8.2: the body yaw follows the camera while moving, aiming or firing. Standing still and
+# not aiming, the body waits until the camera is more than 70° away, then turns at 360°/s.
+func _update_body_yaw(delta: float) -> void:
+	var target_yaw: float = camera_yaw
+	var difference: float = wrapf(target_yaw - rotation.y, -PI, PI)
+	var magnitude: float = absf(rad_to_deg(difference))
+	var moving: bool = current_speed > 0.1
+	var rate_deg: float = body_yaw_max_rate_deg
+	if not moving:
+		if magnitude <= body_yaw_idle_threshold_deg:
+			return
+		rate_deg = body_yaw_idle_rate_deg
+	var max_step: float = deg_to_rad(rate_deg) * delta
+	rotation.y += clampf(difference, -max_step, max_step)
 
 
 func _update_landing() -> void:

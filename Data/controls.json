@@ -61,6 +61,10 @@
   "look_pitch_max_deg": 60.0,
   "look_lowpass": 0.35,
 
+  "body_yaw_max_rate_deg": 540.0,
+  "body_yaw_idle_rate_deg": 360.0,
+  "body_yaw_idle_threshold_deg": 70.0,
+
   "aim_assist_default": true,
   "aim_assist_cone_deg": 4.0,
   "aim_assist_range_m": 60.0,

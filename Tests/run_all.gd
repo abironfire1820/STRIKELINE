@@ -1386,10 +1386,29 @@ func _test_player_input() -> void:
 	await _physics_steps(2)
 	_expect(jumps.size() == 1, "the JUMP button should jump, got %d" % jumps.size())
 
-	input.queue_free()
-	shell.queue_free()
-	world.queue_free()
-	await process_frame
+	# Test camera-relative joystick movement
+	rig.yaw = deg_to_rad(90.0) # Look right
+	shell.move_input.emit(Vector2(0, 1)) # Joystick forward
+	# Camera forward is +X, so player should move on world +X
+	_expect(player.move_input.is_equal_approx(Vector2(0, 1)), "Joystick forward is local. Wish needs to rotate.")
+	# Wait, PlayerController._wish_velocity logic: wish = _camera_relative(input)
+	# If input is (0,1) and yaw is 90 deg (PI/2), camera_relative should give (+1,0) world.
+	# Let's verify the world velocity.
+	await _physics_steps(2)
+	_expect(player.velocity.x > 0.0, "Moving forward at 90 deg yaw should move on world +X")
+	_expect(absf(player.velocity.z) < 0.1, "Moving forward at 90 deg yaw should have no Z movement")
+
+	# Test body yaw
+	var initial_rot: float = player.rotation.y
+	rig.yaw = deg_to_rad(45.0)
+	# Turn camera, player shouldn't turn instantly
+	await _physics_steps(2)
+	_expect(absf(player.rotation.y - initial_rot) < 0.01, "Body shouldn't turn instantly")
+	# Turn enough to cross threshold (70 deg)
+	rig.yaw = deg_to_rad(100.0)
+	await _physics_steps(30)
+	_expect(player.rotation.y > initial_rot, "Body should turn to follow the camera")
+	rig.yaw = 0.0
 
 
 func _test_graybox() -> void:
