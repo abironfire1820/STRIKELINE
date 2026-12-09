@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource path="res://Characters/CharacterVisual.gd" type="Script" id="1"]
+
+[node name="Operative" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Skeleton3D" type="Skeleton3D" parent="."]
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Skeleton3D")
