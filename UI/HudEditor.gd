@@ -78,8 +78,6 @@ func _build_ui() -> void:
 	var column := VBoxContainer.new()
 	column.position = Vector2(16, 12)
 	column.size = Vector2(toolbar_size.x - 32, toolbar_size.y - 24)
-	column.add_theme_constant_override("separation", 8)
-	toolbar.add_child(column)
 	column.add_theme_constant_override("separation", 6)
 	toolbar.add_child(column)
 

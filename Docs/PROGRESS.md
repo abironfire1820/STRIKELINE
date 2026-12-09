@@ -289,3 +289,10 @@ files: Player/CameraRig.gd, Data/controls.json, Tests/run_all.gd, Docs/DECISIONS
 next: M2 done — run the full acceptance report and build an APK for the phone.
 build: CI run 48165742329 green, artifact `Strikeline-v63`, APK copied to /storage/emulated/0/Download/Strikeline.apk
        (35,789,604 bytes, versionCode 63, sha256 6e2ef81f…).
+
+## fix · restore green suite after the M3–M13 stubs
+done: `Core/Audio.gd` again applies `audio.json` bus volumes and runtime percent control (the stub commit
+      had removed them and failed 6 audio checks); `HudEditor` adds its toolbar column once, so the editor
+      no longer logs "already has a parent" on every open. Full headless suite green again.
+files: Core/Audio.gd, UI/HudEditor.gd, Docs/PROGRESS.md
+next: build a new APK from this green state for the M2 phone test.
