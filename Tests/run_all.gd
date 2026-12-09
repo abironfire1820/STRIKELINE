@@ -1237,8 +1237,8 @@ func _test_camera_rig() -> void:
 		"ADS should bring the camera toward the centre, got x %.2f" % rig.camera.global_position.x)
 	rig.set_ads(false)
 	await _physics_steps(40)
-	_expect(absf(rig.camera.global_position.z - 2.40) < 0.06,
-		"leaving ADS should return the camera to 2.40 m, got z %.2f" % rig.camera.global_position.z)
+	_expect(absf(rig.camera.global_position.z - 1.80) < 0.06,
+		"leaving ADS should return the camera to 1.80 m, got z %.2f" % rig.camera.global_position.z)
 
 	# A wall behind the player shortens the camera and the camera never enters it.
 	var wall := StaticBody3D.new()
@@ -1266,8 +1266,8 @@ func _test_camera_rig() -> void:
 	_expect(mid_z > 0.9 and mid_z < 2.2,
 		"the camera should return gradually, got z %.2f" % mid_z)
 	await _physics_steps(40)
-	_expect(absf(rig.camera.global_position.z - 2.40) < 0.06,
-		"the camera should be back at 2.40 m, got z %.2f" % rig.camera.global_position.z)
+	_expect(absf(rig.camera.global_position.z - 1.80) < 0.06,
+		"the camera should be back at 1.80 m, got z %.2f" % rig.camera.global_position.z)
 
 	# §10.4 aim point stops at world geometry on layers 1-2.
 	var front_wall := StaticBody3D.new()
@@ -1527,8 +1527,8 @@ func _test_camera_projection() -> void:
 		_expect(frac >= 0.28 and frac <= 0.40,
 			"on a %s aspect the character must project at 0.28-0.40, got %.3f" % [label, frac])
 		_expect(frac < 0.5, "on a %s aspect the character must stay off the crosshair, got %.3f" % [label, frac])
-		_expect(absf(rig.camera.global_position.z - 2.40) < 0.05,
-			"on a %s aspect the camera keeps its 2.40 m distance" % label)
+		_expect(absf(rig.camera.global_position.z - 1.80) < 0.05,
+			"on a %s aspect the camera keeps its 1.80 m distance" % label)
 
 		# Every stance keeps the camera out of a wall placed right behind the player.
 		var wall := StaticBody3D.new()
