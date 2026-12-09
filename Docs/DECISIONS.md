@@ -320,3 +320,17 @@ vertex-colour masks (R = team-colour glow, G = quilted under-suit), so §7.6 rec
 material. The 3 swept fins and the magazine pouches are on the character's LEFT (-X in Blender, which is
 Godot's left after the glTF export). Mixamo auto-rigging and the §8.3 clips are still required and need the
 user's logged-in browser; the agent never works around that login (PRD §7.10).
+
+### DEC-038 · 2026-12-09 · How item 6 / item 7 are measured before the rig exists
+`Tools/validate_character.gd` loads the GLB through `GLTFDocument` (the editor importer crashes on this
+ARM64 headless build with "double free or corruption"). While there is no skeleton, PRD §7.9 items 2, 4 and
+8 are reported **PENDING** — never as a pass. Item 6 measures the exposed arm chain (|x| ≥ 0.56 m) because
+the 3 pauldron fins occlude the upper arm in the left-side vertex region; upper arm and forearm are built
+colinear at z 1.432 m, so the fitted axis is the upper-arm axis, and once Mixamo adds the rig the validator
+switches to the bone rest positions automatically. Item 7 is tested geometrically instead of by eye: the fins
+must exist only at (y > 1.55 m, x < −0.35 m) and the magazine pouches only at (z < −0.08 m, 1.09 < y < 1.19 m,
+x < −0.10 m) — i.e. on the character's LEFT, which is −X in Godot. The human check of
+`Preview/validate_front.png` is still required and stays NOT VERIFIED until the user looks at it.
+`Characters/operative_team.gdshader` was also repaired: its `team_color` uniform default was written as
+`vec2(...) vec4(...)`, which is not valid GLSL, and it now reads the vertex masks (R = glow, G = under-suit)
+so the §7.6 single-material team recolour actually works.

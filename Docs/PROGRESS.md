@@ -316,3 +316,14 @@ done: `Tools/build_operative.py` builds the operative from parametric plates (pe
       preview PNGs (validate_front, team_colors_front AMBER, team_colors_back CYAN).
 files: Tools/build_operative.py, Characters/mesh/*, Preview/*.png, Docs/ASSETS.md
 next: M03-T01b — import the GLB in Godot, check it against `Tools/validate_character.gd` item by item.
+
+## M03-T01b · Godot-side character validation
+done: `Tools/validate_character.gd` now walks PRD §7.9 items 1–9 and prints PASS/FAIL/PENDING per item with
+      the measurement behind it. On the current mesh: 1 MeshInstance3D + 1 material + 3,780 tris; height
+      1.750 m with the feet at y 0; toes point to -Z (Godot forward); no texture (vertex masks); arm axis
+      2.0° off horizontal on both sides; fins L30/R0 and pouches L48/R0 (LEFT only, -X); team shader exposes
+      the team_color emission and both evidence PNGs exist. Items 2, 4, 8 are PENDING until Mixamo adds the
+      65-bone rig. `Characters/operative_team.gdshader` fixed (invalid uniform default, now uses the R/G
+      vertex masks).
+files: Tools/validate_character.gd, Characters/operative_team.gdshader, Docs/DECISIONS.md
+next: M03-T02 — Mixamo auto-rig once the user's logged-in browser is attached.
