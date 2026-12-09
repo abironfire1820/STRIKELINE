@@ -305,3 +305,9 @@ band, so ±6 % of aspect or FOV error still lands inside 0.28–0.40.
 and deriving the offset is the only way it can hold on both a 16:9 tablet and a 20:9 phone.
 **Verified:** headless projection test on 1280×720, 1600×720 and 2340×1080 → inside the band; camera stays in
 front of a wall in every stance. On-device visual check is still `NOT VERIFIED` until the user confirms.
+
+### DEC-036 · 2026-12-09 · Compact PUBG-style HUD editor panel
+User request (marked area on the phone screenshot): the editor toolbar must fit the top-centre band with a
+PUBG-like look. **Decision:** the panel is 570 x 190 at y 12 (18 px / 10 px smaller than before), laid out as
+four rows — SIZE, OPACITY, SNAP + selected name, and the five actions sharing the width evenly. Everything
+else in §16.3 (snap 8 px, size 70–150 %, opacity 20–100 %, Reset/Undo 20/Save/Cancel/Test) is unchanged.

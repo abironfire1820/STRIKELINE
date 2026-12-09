@@ -344,6 +344,23 @@ func _test_hud_editor() -> void:
 	_expect(editor != null, "HudShell.open_editor should add the editor overlay")
 	_expect(shell.editing, "the shell should stop routing touches while the editor is open")
 	_expect(editor.toolbar.visible and editor.dim.visible, "the editor should show its toolbar over a dimmed HUD")
+
+	# User request: the compact PUBG-style panel must fit the marked top-centre area.
+	_expect(editor.toolbar.size.is_equal_approx(Vector2(570, 190)),
+		"the editor panel should be 570 x 190, got %s" % editor.toolbar.size)
+	var viewport_width: float = root.get_visible_rect().size.x
+	_expect(absf(editor.toolbar.position.x + editor.toolbar.size.x * 0.5 - viewport_width * 0.5) < 1.5,
+		"the editor panel should stay horizontally centred, got x %.1f" % editor.toolbar.position.x)
+	_expect(editor.toolbar.position.y >= 0.0 and editor.toolbar.position.y + editor.toolbar.size.y < 240.0,
+		"the editor panel should sit inside the top band, got y %.1f" % editor.toolbar.position.y)
+	var rows: Node = editor.toolbar.get_child(0)
+	_expect(rows != null and rows.get_child_count() == 4, "the panel should hold the four rows")
+	for row: Node in rows.get_children():
+		var row_control: Control = row as Control
+		_expect(row_control.position.x + row_control.size.x <= editor.toolbar.size.x - 12.0,
+			"every panel row must stay inside the panel width, got right %.1f" % (row_control.position.x + row_control.size.x))
+	_expect(rows.get_child(3).get_child_count() == 5, "the action row should hold five buttons")
+
 	# Slots A/B/C removed from the UI by user request (DEC-031); the editor always edits slot A.
 	_expect(HudLayoutScript.active_slot(shell.layout) == "A", "the editor should always edit slot A")
 

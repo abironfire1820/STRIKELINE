@@ -58,69 +58,87 @@ func _build_ui() -> void:
 	shell.move_child(dim, 1)
 
 	toolbar = Panel.new()
-	# PUBG/Modern style centered quadrilateral (rectangular box) toolbar at the top center.
-	var toolbar_size: Vector2 = Vector2(760, 140)
+	# Compact PUBG-style panel that fits the marked top-centre area (about 570 x 190).
+	var toolbar_size: Vector2 = Vector2(570, 190)
 	toolbar.size = toolbar_size
 	var viewport_size: Vector2 = get_viewport_rect().size
-	toolbar.position = Vector2((viewport_size.x - toolbar_size.x) * 0.5, 16)
+	toolbar.position = Vector2((viewport_size.x - toolbar_size.x) * 0.5, 12)
 
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(ink.r, ink.g, ink.b, 0.96)
+	panel_style.bg_color = Color(ink.r, ink.g, ink.b, 0.92)
 	panel_style.border_color = accent
 	panel_style.set_border_width_all(2)
-	panel_style.corner_radius_top_left = 12
-	panel_style.corner_radius_top_right = 12
-	panel_style.corner_radius_bottom_left = 12
-	panel_style.corner_radius_bottom_right = 12
+	panel_style.corner_radius_top_left = 10
+	panel_style.corner_radius_top_right = 10
+	panel_style.corner_radius_bottom_left = 10
+	panel_style.corner_radius_bottom_right = 10
 	toolbar.add_theme_stylebox_override("panel", panel_style)
 	add_child(toolbar)
 
 	var column := VBoxContainer.new()
-	column.position = Vector2(16, 12)
-	column.size = Vector2(toolbar_size.x - 32, toolbar_size.y - 24)
-	column.add_theme_constant_override("separation", 6)
+	column.position = Vector2(14, 12)
+	column.size = Vector2(toolbar_size.x - 28, toolbar_size.y - 24)
+	column.add_theme_constant_override("separation", 8)
 	toolbar.add_child(column)
 
-	var row_top := HBoxContainer.new()
-	row_top.add_theme_constant_override("separation", 10)
-	column.add_child(row_top)
-	var row_bottom := HBoxContainer.new()
-	row_bottom.add_theme_constant_override("separation", 8)
-	column.add_child(row_bottom)
-
-	row_top.add_child(_make_label("SIZE"))
+	# SIZE row
+	var row_size := HBoxContainer.new()
+	row_size.add_theme_constant_override("separation", 8)
+	column.add_child(row_size)
+	row_size.add_child(_make_label("SIZE", 46))
 	size_slider = _make_slider(70, 150, 5)
 	size_slider.value_changed.connect(_on_size_changed)
-	row_top.add_child(size_slider)
-	size_value = _make_label("100%")
-	size_value.custom_minimum_size = Vector2(52, 0)
-	row_top.add_child(size_value)
+	row_size.add_child(size_slider)
+	size_value = _make_label("100%", 52)
+	row_size.add_child(size_value)
 
-	row_top.add_child(_make_label("OPACITY"))
+	# OPACITY row
+	var row_alpha := HBoxContainer.new()
+	row_alpha.add_theme_constant_override("separation", 8)
+	column.add_child(row_alpha)
+	row_alpha.add_child(_make_label("OPACITY", 68))
 	alpha_slider = _make_slider(20, 100, 5)
 	alpha_slider.value_changed.connect(_on_alpha_changed)
-	row_top.add_child(alpha_slider)
-	alpha_value = _make_label("100%")
-	alpha_value.custom_minimum_size = Vector2(52, 0)
-	row_top.add_child(alpha_value)
+	row_alpha.add_child(alpha_slider)
+	alpha_value = _make_label("100%", 52)
+	row_alpha.add_child(alpha_value)
+
+	# STATUS row: snap toggle on the left, the selected control name on the right.
+	var row_status := HBoxContainer.new()
+	row_status.add_theme_constant_override("separation", 8)
+	column.add_child(row_status)
 
 	var snap_check := CheckBox.new()
 	snap_check.text = "SNAP 8 px"
 	snap_check.button_pressed = true
-	snap_check.add_theme_font_size_override("font_size", 14)
+	snap_check.add_theme_font_size_override("font_size", 13)
 	snap_check.add_theme_color_override("font_color", UiThemeScript.color("text"))
 	snap_check.toggled.connect(func(on: bool) -> void: snap_enabled = on)
-	row_top.add_child(snap_check)
+	row_status.add_child(snap_check)
 
-	status_label = _make_label("Tap a control to select it")
-	status_label.custom_minimum_size = Vector2(280, 0)
-	row_top.add_child(status_label)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_status.add_child(spacer)
 
-	row_bottom.add_child(_make_button("RESET", reset_layout))
-	row_bottom.add_child(_make_button("UNDO", undo))
-	row_bottom.add_child(_make_button("SAVE", func() -> void: save(false)))
-	row_bottom.add_child(_make_button("CANCEL", cancel_edit))
-	row_bottom.add_child(_make_button("TEST", start_test))
+	status_label = _make_label("Tap a control to select it", 190)
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row_status.add_child(status_label)
+
+	# ACTION row: the five buttons share the panel width evenly.
+	var row_bottom := HBoxContainer.new()
+	row_bottom.add_theme_constant_override("separation", 8)
+	column.add_child(row_bottom)
+
+	for action: Array in [
+		["RESET", Callable(self, "reset_layout")],
+		["UNDO", Callable(self, "undo")],
+		["SAVE", Callable(self, "save").bind(false)],
+		["CANCEL", Callable(self, "cancel_edit")],
+		["TEST", Callable(self, "start_test")],
+	]:
+		var button: Button = _make_button(str(action[0]), action[1], 0)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row_bottom.add_child(button)
 
 	test_exit = _make_button("EXIT TEST")
 	test_exit.position = Vector2((viewport_size.x - 160) * 0.5, 20)
@@ -138,17 +156,19 @@ func _build_ui() -> void:
 	add_child(confirm_dialog)
 
 
-func _make_label(text_value: String) -> Label:
+func _make_label(text_value: String, min_width: int = 0) -> Label:
 	var label := Label.new()
 	label.text = text_value
 	UiThemeScript.apply_text_style(label, 14)
+	if min_width > 0:
+		label.custom_minimum_size = Vector2(min_width, 0)
 	return label
 
 
-func _make_button(text_value: String, callback: Callable = Callable()) -> Button:
+func _make_button(text_value: String, callback: Callable = Callable(), min_width: int = 104) -> Button:
 	var button := Button.new()
 	button.text = text_value
-	button.custom_minimum_size = Vector2(104, 40)
+	button.custom_minimum_size = Vector2(min_width, 40)
 	button.add_theme_font_size_override("font_size", 14)
 	button.add_theme_color_override("font_color", UiThemeScript.color("text"))
 	button.add_theme_stylebox_override("normal", UiThemeScript.button_style("secondary"))
@@ -164,7 +184,8 @@ func _make_slider(minimum: float, maximum: float, step: float) -> HSlider:
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = step
-	slider.custom_minimum_size = Vector2(180, 32)
+	slider.custom_minimum_size = Vector2(100, 30)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value = 100
 	return slider
 

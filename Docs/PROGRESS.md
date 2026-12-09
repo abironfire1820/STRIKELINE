@@ -298,3 +298,10 @@ files: Core/Audio.gd, UI/HudEditor.gd, Docs/PROGRESS.md
 next: build a new APK from this green state for the M2 phone test.
 build: CI run 48283977360 green, artifact `Strikeline-v76`, APK copied to /storage/emulated/0/Download/Strikeline.apk
        (35,799,033 bytes, versionCode 76, sha256 9c39d865…, signer CN=STRIKELINE Test 1f733244…).
+
+## fix · compact HUD editor panel
+done: the editor toolbar is now a 570 x 190 PUBG-style panel in the top-centre band: SIZE row, OPACITY row,
+      SNAP + selected name row, and five equal-width action buttons. No duplicate children are added any
+      more; the headless editor test asserts the panel size, centring and that every row fits inside it.
+files: UI/HudEditor.gd, Tests/run_all.gd, Docs/DECISIONS.md
+next: build an APK so the user can check the new panel on the phone.
