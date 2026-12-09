@@ -58,18 +58,25 @@ func _build_ui() -> void:
 	shell.move_child(dim, 1)
 
 	toolbar = Panel.new()
-	toolbar.position = Vector2(0, 600)
-	toolbar.size = Vector2(1280, 120)
+	# PUBG-style centered quadrilateral toolbar at the top center of the screen.
+	var toolbar_size: Vector2 = Vector2(800, 150)
+	toolbar.size = toolbar_size
+	var viewport_size: Vector2 = get_viewport_rect().size
+	toolbar.position = Vector2((viewport_size.x - toolbar_size.x) * 0.5, 12)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(ink.r, ink.g, ink.b, 0.94)
 	panel_style.border_color = accent
-	panel_style.border_width_top = 2
+	panel_style.set_border_width_all(2)
+	panel_style.corner_radius_top_left = 16
+	panel_style.corner_radius_top_right = 16
+	panel_style.corner_radius_bottom_left = 16
+	panel_style.corner_radius_bottom_right = 16
 	toolbar.add_theme_stylebox_override("panel", panel_style)
 	add_child(toolbar)
 
 	var column := VBoxContainer.new()
-	column.position = Vector2(16, 8)
-	column.size = Vector2(1248, 104)
+	column.position = Vector2(16, 10)
+	column.size = Vector2(toolbar_size.x - 32, toolbar_size.y - 20)
 	column.add_theme_constant_override("separation", 6)
 	toolbar.add_child(column)
 
@@ -115,7 +122,7 @@ func _build_ui() -> void:
 	row_bottom.add_child(_make_button("TEST", start_test))
 
 	test_exit = _make_button("EXIT TEST")
-	test_exit.position = Vector2(560, 40)
+	test_exit.position = Vector2((viewport_size.x - 160) * 0.5, 20)
 	test_exit.size = Vector2(160, 48)
 	test_exit.visible = false
 	test_exit.pressed.connect(end_test)

@@ -1184,9 +1184,9 @@ func _test_camera_rig() -> void:
 	_expect(absf(rig.pivot_height() - 1.55) < 0.01,
 		"the stand pivot should be 1.55 m, got %.2f" % rig.pivot_height())
 
-	# Full distance behind the right shoulder on an empty floor.
-	_expect(absf(rig.camera.global_position.z - 2.40) < 0.02,
-		"the camera should sit 2.40 m behind, got z %.2f" % rig.camera.global_position.z)
+	# Full distance behind the right shoulder on an empty floor (PUBG-like closer view).
+	_expect(absf(rig.camera.global_position.z - 1.80) < 0.02,
+		"the camera should sit 1.80 m behind, got z %.2f" % rig.camera.global_position.z)
 	# §10.1 acceptance: the character's centre of mass must project at 0.28-0.40 of the width.
 	var com: Vector3 = player.global_position + Vector3(0, 0.95, 0)
 	var vp: Vector2 = rig.camera.get_viewport().get_visible_rect().size
