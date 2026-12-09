@@ -77,7 +77,7 @@ The user-visible credits are generated from this table at M12: every CC-BY row, 
 `OWN` asset whose author is not the project itself. CC0 assets are listed for honesty but are not required
 by their licence.
 
-| Characters/Operative.tscn | Original | CC0 | 2026-12-09 | internal |
-| Characters/CharacterVisual.gd | Original | CC0 | 2026-12-09 | internal |
-| Characters/operative_team.gdshader | Original | CC0 | 2026-12-09 | internal |
-| Weapons/WeaponView.gd | Original | CC0 | 2026-12-09 | internal |
+| `Characters/Operative.tscn` | own work | Strikeline | OWN | — | 2026-12-09 | M3 stub scene, replaced by the imported mesh |
+| `Characters/CharacterVisual.gd` | own work | Strikeline | OWN | — | 2026-12-09 | M3/M4 visual + animation stub |
+| `Characters/operative_team.gdshader` | own work | Strikeline | OWN | — | 2026-12-09 | team-colour shader for the operative mesh |
+| `Weapons/WeaponView.gd` | own work | Strikeline | OWN | — | 2026-12-09 | M5 weapon view stub |
