@@ -1387,28 +1387,40 @@ func _test_player_input() -> void:
 	_expect(jumps.size() == 1, "the JUMP button should jump, got %d" % jumps.size())
 
 	# Test camera-relative joystick movement
-	rig.yaw = deg_to_rad(90.0) # Look right
-	shell.move_input.emit(Vector2(0, 1)) # Joystick forward
-	# Camera forward is +X, so player should move on world +X
-	_expect(player.move_input.is_equal_approx(Vector2(0, 1)), "Joystick forward is local. Wish needs to rotate.")
-	# Wait, PlayerController._wish_velocity logic: wish = _camera_relative(input)
-	# If input is (0,1) and yaw is 90 deg (PI/2), camera_relative should give (+1,0) world.
-	# Let's verify the world velocity.
+	# In Godot, turning right is negative yaw around +Y.
+	# Shell sends (0, -1) for forward (up), which PlayerInput converts to (0, 1)
+	rig.yaw = deg_to_rad(-90.0) # Look right
+	input._sync_camera_yaw()
+	shell.move_input.emit(Vector2(0, -1)) # Joystick forward
+	_expect(player.move_input.is_equal_approx(Vector2(0, 1)), "Joystick forward is local Vector2(0, 1)")
 	await _physics_steps(2)
-	_expect(player.velocity.x > 0.0, "Moving forward at 90 deg yaw should move on world +X")
-	_expect(absf(player.velocity.z) < 0.1, "Moving forward at 90 deg yaw should have no Z movement")
+	# At yaw -90 deg, camera forward is +X, so world velocity.x should be positive
+	_expect(player.velocity.x > 0.0, "Moving forward at -90 deg yaw (facing right) should move on world +X")
+	_expect(absf(player.velocity.z) < 0.1, "Moving forward at -90 deg yaw should have no Z movement")
 
-	# Test body yaw
-	var initial_rot: float = player.rotation.y
-	rig.yaw = deg_to_rad(45.0)
-	# Turn camera, player shouldn't turn instantly
-	await _physics_steps(2)
-	_expect(absf(player.rotation.y - initial_rot) < 0.01, "Body shouldn't turn instantly")
-	# Turn enough to cross threshold (70 deg)
-	rig.yaw = deg_to_rad(100.0)
-	await _physics_steps(30)
-	_expect(player.rotation.y > initial_rot, "Body should turn to follow the camera")
+	# Stop movement and let player decelerate before testing idle body yaw
+	shell.move_input.emit(Vector2.ZERO)
+	await _physics_steps(25)
+	_expect(player.current_speed < 0.05, "Player should come to a stop")
+
+	# Reset both rig and player rotation to 0 for a clean body yaw test
 	rig.yaw = 0.0
+	input._sync_camera_yaw()
+	player.rotation.y = 0.0
+
+	# Test idle body yaw: shouldn't turn if difference <= 70 deg
+	rig.yaw = deg_to_rad(45.0)
+	input._sync_camera_yaw()
+	await _physics_steps(3)
+	_expect(absf(player.rotation.y) < 0.01, "Body shouldn't turn below 70 deg threshold")
+
+	# Turn enough to cross threshold (70 deg) -> body should start turning towards camera
+	rig.yaw = deg_to_rad(100.0)
+	input._sync_camera_yaw()
+	await _physics_steps(30)
+	_expect(player.rotation.y > 0.05, "Body should turn to follow the camera once over threshold")
+	rig.yaw = 0.0
+	input._sync_camera_yaw()
 
 
 func _test_graybox() -> void:
