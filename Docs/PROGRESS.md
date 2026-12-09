@@ -351,3 +351,11 @@ next: rerun CI to confirm the import step and the APK.
 build: CI run 48325903915 green (import back to normal), artifact `Strikeline-v82`, APK replaced at
        /storage/emulated/0/Download/Strikeline.apk — 28,145,749 bytes, versionCode 82, sha256 acdddb84…,
        same stable signer. The APK is 7.6 MB smaller because reference/preview PNGs are no longer imported.
+
+## M03-T02 · Mixamo auto-rig attempt (blocked)
+done: filled the Mixamo auto-rigger path end to end — upload accepted, Orient and Marker steps pass, then the
+      rig job always fails with "Unknown error while generating motion". A minimal control model fails the
+      same way, so the service is at fault, not the mesh (DEC-040). Scene fix kept: normals are recalculated
+      outwards before export, which removed ten inside-out shells.
+files: Tools/build_operative.py, Characters/mesh/*, Preview/*.png, Docs/DECISIONS.md
+next: rig in Blender instead (Mixamo-compatible bone names) or retry the service later.

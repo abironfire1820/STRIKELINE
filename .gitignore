@@ -29,3 +29,6 @@ Thumbs.db
 # Downloaded CI artifacts must never be committed
 build-artifacts/
 Strikeline-v*/
+
+# Scratch area for throwaway probes
+.tmpdiag/

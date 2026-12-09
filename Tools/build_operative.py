@@ -496,6 +496,18 @@ def main() -> None:
     stats = report(body)
     print("OPERATIVE_STATS", stats)
 
+    # The mesh is built from many separate boxes; some were wound inside out, which makes
+    # Mixamo's auto-rigger fail with "Unknown error while generating motion". Recalculate the
+    # normals outwards shell by shell before any export.
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    print("NORMALS_REBUILT", body.name)
+
     blend_path = os.path.join(MESH_DIR, "operative_source.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 

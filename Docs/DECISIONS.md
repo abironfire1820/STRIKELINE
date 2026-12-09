@@ -343,3 +343,14 @@ and `Preview/` each carry a `.gdignore`, so Godot never imports them. Nothing in
 `Tools/validate_character.gd` and `Tools/check_assets.py` read them as raw files, which `.gdignore` does not
 block. From M03-T04 the **game-ready** rigged mesh will live at `Characters/Operative.glb` (outside
 `mesh/`), which is imported normally — the checklist still runs against the source file in `mesh/`.
+
+### DEC-040 · 2026-12-09 · Mixamo auto-rig is blocked by the service, not by our mesh
+Uploading `Characters/mesh/operative_source.fbx` to Mixamo creates a character, gets through the Orient and
+Marker steps, and then every rig job ends with `job_result: "ERROR occured on rig: Unknown error while
+generating motion"` (HTTP 200, `status: failed`). Two versions of the operative mesh were tried, plus a
+deliberately simple control model (one watertight shell, 5,248 tris, plain T-pose, no separate parts, no
+second material). **The control model failed identically**, so the cause is on Mixamo's side, not the
+geometry, the winding, the shell count or the materials. **Consequence:** the rig cannot be produced by the
+automatic rigger today. Retrying the same upload is pointless. The two ways forward are (a) wait for Mixamo's
+rigger to recover, or (b) rig in Blender with a hand-built 65-bone armature (Rigify/`armature_automatic` +
+Mixamo-compatible names) and then retarget the Mixamo clips, which need no rigging at all — only a character.
