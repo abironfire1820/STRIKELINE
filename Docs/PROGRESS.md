@@ -341,3 +341,10 @@ done: `Characters/mesh/`, `Characters/reference/` and `Preview/` now have a `.gd
       `.glb` sources are raw files for the tools only, and Godot's `--import` step no longer hangs on them.
 files: Characters/mesh/.gdignore, Characters/reference/.gdignore, Preview/.gdignore, Docs/DECISIONS.md
 next: confirm the CI import step is back to ~15 s and the APK builds.
+
+## fix · asset checker ignores .gdignore, preview labels read from both sides
+done: `Tools/check_assets.py` skips the `.gdignore` markers (CI run 48325509780 failed only on those two
+      files, not on an asset). The preview labels are now created per view with the right rotation, so the
+      back render no longer shows mirrored "LEFT"/"RIGHT".
+files: Tools/check_assets.py, Tools/build_operative.py
+next: rerun CI to confirm the import step and the APK.

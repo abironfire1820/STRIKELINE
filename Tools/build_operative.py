@@ -448,9 +448,6 @@ def render_previews(body_name: str) -> list[str]:
     scene.render.film_transparent = False
     scene.render.image_settings.file_format = "PNG"
 
-    _label("LEFT", Vector((-0.52, 1.30, 1.980)), Vector((math.radians(90), 0, math.radians(180))))
-    _label("RIGHT", Vector((0.60, 1.30, 1.980)), Vector((math.radians(90), 0, math.radians(180))))
-
     written: list[str] = []
     material = bpy.data.materials["operative_team"]
     for team_name, color, views in [
@@ -459,6 +456,10 @@ def render_previews(body_name: str) -> list[str]:
     ]:
         material.node_tree.nodes["TeamColor"].outputs["Color"].default_value = (*color, 1.0)
         for view_name, y in views:
+            # Labels must read correctly from whichever side the camera is on.
+            turn: float = math.radians(180) if y > 0.0 else 0.0
+            _label("LEFT", Vector((-0.52, y * 0.72, 1.980)), Vector((math.radians(90), 0, turn)))
+            _label("RIGHT", Vector((0.60, y * 0.72, 1.980)), Vector((math.radians(90), 0, turn)))
             camera = _add_camera("camera_" + view_name + "_" + team_name,
                                  Vector((0.0, y * 1.95, 0.90)), Vector((0.0, 0.0, 0.88)))
             scene.camera = camera
@@ -474,10 +475,10 @@ def render_previews(body_name: str) -> list[str]:
             bpy.ops.render.render(write_still=True)
             written.append(path)
             bpy.data.objects.remove(camera, do_unlink=True)
-    for name in ("label_LEFT", "label_RIGHT"):
-        object_to_remove = bpy.data.objects.get(name)
-        if object_to_remove is not None:
-            bpy.data.objects.remove(object_to_remove, do_unlink=True)
+            for label_name in ("label_LEFT", "label_RIGHT"):
+                label_object = bpy.data.objects.get(label_name)
+                if label_object is not None:
+                    bpy.data.objects.remove(label_object, do_unlink=True)
     return written
 
 

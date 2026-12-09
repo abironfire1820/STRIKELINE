@@ -10,7 +10,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS_MD = os.path.join(ROOT, "Docs", "ASSETS.md")
 WATCHED_DIRS = ["Audio", "Characters", "Weapons", "World"]
-IGNORED_NAMES = {".gitkeep", ".DS_Store", "Thumbs.db"}
+IGNORED_NAMES = {".gitkeep", ".gdignore", ".DS_Store", "Thumbs.db"}
 IGNORED_EXT = {".import", ".md", ".tmp"}
 ALLOWED_LICENCES = {"CC0", "CC-BY-4.0", "OFL-1.1", "OWN", "MIXAMO", "PLACEHOLDER", "USER-OWNED"}
 
